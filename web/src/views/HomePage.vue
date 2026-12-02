@@ -123,12 +123,12 @@ const heroFeatures = [
 ]
 
 const sourceNodes = [
-  { name: 'OpenAI', latency: '28 ms', icon: '/model-icons/model-gateway.png' },
-  { name: 'Claude', latency: '36 ms', icon: '/model-icons/anthropic.svg' },
-  { name: 'Gemini', latency: '42 ms', icon: '/model-icons/gemini.svg' },
-  { name: 'Llama', latency: '53 ms', icon: '/model-icons/meta.svg' },
-  { name: 'Mistral', latency: '46 ms', icon: '/model-icons/mistral.svg' },
-  { name: 'Qwen', latency: '38 ms', icon: '/model-icons/qwen.svg' }
+  { name: 'OpenAI', latency: 'OpenAI 兼容', icon: '/model-icons/model-gateway.png' },
+  { name: 'Claude', latency: 'Anthropic 协议', icon: '/model-icons/anthropic.svg' },
+  { name: 'Gemini', latency: 'Gemini 协议', icon: '/model-icons/gemini.svg' },
+  { name: 'DeepSeek', latency: '推理与对话', icon: '/model-icons/meta.svg' },
+  { name: 'Mistral', latency: '多语言与代码', icon: '/model-icons/mistral.svg' },
+  { name: 'Qwen', latency: '通义千问生态', icon: '/model-icons/qwen.svg' }
 ]
 
 const outputNodes = [

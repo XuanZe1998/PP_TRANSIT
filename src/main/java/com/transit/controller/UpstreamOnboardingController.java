@@ -1,5 +1,6 @@
 package com.transit.controller;
 
+import com.transit.provider.ProviderPresetCatalog;
 import com.transit.service.AdminAuditService;
 import com.transit.service.CurrentUserService;
 import com.transit.service.NewApiOnboardingService;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -17,6 +19,12 @@ public class UpstreamOnboardingController {
     private final CurrentUserService users;
     private final OpenAiCompatibleOnboarding onboarding;
     private final AdminAuditService audit;
+
+    @GetMapping("/presets")
+    public List<ProviderPresetCatalog.Preset> presets(@RequestHeader(HttpHeaders.AUTHORIZATION) String auth) {
+        users.requireAdmin(auth);
+        return ProviderPresetCatalog.all();
+    }
 
     @PostMapping("/preview")
     public NewApiOnboardingService.Preview preview(@RequestHeader(HttpHeaders.AUTHORIZATION) String auth,

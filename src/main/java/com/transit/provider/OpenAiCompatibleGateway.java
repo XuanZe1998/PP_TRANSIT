@@ -26,18 +26,40 @@ public class OpenAiCompatibleGateway implements ProviderGateway {
     private static final Set<String> SUPPORTED_TYPES = Set.of(
             "openai",
             "openai-compatible",
+            "azure-openai",
             "deepseek",
             "xai",
             "openrouter",
+            "mistral",
+            "groq",
+            "together",
+            "fireworks",
+            "deepinfra",
+            "cerebras",
             "siliconflow",
             "aliyun-compatible",
-            "tencent-compatible",
-            "qwen",
-            "kimi",
+            "aliyun-bailian",
+            "dashscope",
+            "volcengine-ark",
+            "ark",
+            "zhipu",
             "glm",
-            "mistral",
+            "minimax",
+            "kimi",
+            "moonshot",
+            "tencent-compatible",
+            "hunyuan",
+            "baidu-qianfan",
+            "qianfan",
+            "stepfun",
+            "huawei-maas",
+            "xfyun-spark",
+            "qwen",
             "meta",
-            "nvidia"
+            "nvidia",
+            "ollama",
+            "vllm",
+            "sglang"
     );
     private static final Set<String> NVIDIA_NON_STREAMING_MODELS = Set.of(
             "deepseek-ai/deepseek-v4-flash-0731",
@@ -164,7 +186,7 @@ public class OpenAiCompatibleGateway implements ProviderGateway {
         }
     }
 
-    private String chatCompletionsUrl(Channel channel) {
+    static String chatCompletionsUrl(Channel channel) {
         String baseUrl = channel.getBaseUrl() == null ? "" : channel.getBaseUrl().replaceAll("/+$", "");
         if (baseUrl.endsWith("/chat/completions")) {
             return baseUrl;
@@ -173,7 +195,7 @@ public class OpenAiCompatibleGateway implements ProviderGateway {
         if ("deepseek".equals(type) || baseUrl.contains("api.deepseek.com")) {
             return baseUrl + "/chat/completions";
         }
-        if (baseUrl.endsWith("/v1")) {
+        if (baseUrl.matches("(?i).*/v\\d+(?:/openai)?$")) {
             return baseUrl + "/chat/completions";
         }
         return baseUrl + "/v1/chat/completions";

@@ -6,9 +6,25 @@
     <el-step title="填写地址和 Key" /><el-step title="选择要导入的模型" />
     </el-steps>
     <el-form v-if="!preview" label-position="top" @submit.prevent="readModels">
+      <el-form-item label="供应商预设（选择后自动填充官方接口地址，也可手动自定义）">
+        <el-select v-model="selectedPresetId" clearable filterable placeholder="选择国际 / 国内 / 私有部署供应商预设" style="width: 100%" :disabled="busy" @change="applyPreset">
+          <el-option-group v-for="group in presetGroups" :key="group.label" :label="group.label">
+            <el-option v-for="item in group.items" :key="item.id" :label="item.name" :value="item.id">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                <span>{{ item.name }}</span>
+                <span style="font-size:12px;opacity:0.7">{{ item.protocol }}</span>
+              </div>
+            </el-option>
+          </el-option-group>
+        </el-select>
+        <p v-if="activePreset" style="margin:6px 0 0;font-size:12px;color:var(--lnx-text-muted)">
+          {{ activePreset.note }} · 认证方式：{{ activePreset.authHeader }}
+          <a v-if="activePreset.docsUrl" :href="activePreset.docsUrl" target="_blank" rel="noopener noreferrer" style="margin-left:8px">官方文档 ↗</a>
+        </p>
+      </el-form-item>
       <el-form-item label="归属站点（留空创建新站点）"><el-select v-model="siteId" clearable filterable remote :remote-method="searchSites" @visible-change="(shown: boolean) => shown && searchSites('')"><el-option v-for="site in sites" :key="site.id" :value="site.id" :label="site.name"/></el-select><ListPagination v-if="siteTotal > siteSize || sitePage > 1 || siteSize !== 10" v-model:page="sitePage" v-model:size="siteSize" :total="siteTotal" :allow-all="false" @change="loadSites"/></el-form-item>
       <el-form-item label="站点地址">
-        <el-input v-model="baseUrl" placeholder="https://example.com（也支持 /v1 地址）" :disabled="busy" />
+        <el-input v-model="baseUrl" placeholder="https://api.openai.com/v1 或任意 OpenAI 兼容地址" :disabled="busy" />
       </el-form-item>
       <el-form-item label="上游推理 API Key">
         <el-input v-model="apiKey" type="password" show-password autocomplete="off" :disabled="busy" />
@@ -48,11 +64,44 @@ import { ElMessage } from 'element-plus'
 import http, { getHttpErrorMessage } from '../utils/http'
 
 type Preview = { baseUrl: string; suggestedName: string; models: string[] }
+type ProviderPreset = {
+  id: string; name: string; region: string; protocol: string;
+  baseUrl: string; authHeader: string; supportsModelDiscovery: boolean;
+  docsUrl: string; note: string
+}
 const emit = defineEmits<{ connected: [] }>()
 const visible = ref(false)
 const busy = ref(false)
 const baseUrl = ref('')
 const apiKey = ref('')
+const presets = ref<ProviderPreset[]>([])
+const selectedPresetId = ref('')
+const activePreset = computed(() => presets.value.find(p => p.id === selectedPresetId.value) || null)
+const presetGroups = computed(() => {
+  const labels: Record<string, string> = {
+    international: '国际官方模型供应商',
+    domestic: '国内官方模型供应商',
+    'self-hosted': '私有化推理引擎',
+    custom: '自定义兼容接口'
+  }
+  return ['international', 'domestic', 'self-hosted', 'custom']
+    .map(region => ({ label: labels[region], items: presets.value.filter(p => p.region === region) }))
+    .filter(group => group.items.length > 0)
+})
+async function loadPresets() {
+  if (presets.value.length > 0) return
+  try {
+    const { data } = await http.get<ProviderPreset[]>(endpoint + '/presets')
+    presets.value = Array.isArray(data) ? data : []
+  } catch {
+    presets.value = []
+  }
+}
+function applyPreset(id: string) {
+  const item = presets.value.find(p => p.id === id)
+  if (!item) return
+  if (item.baseUrl) baseUrl.value = item.baseUrl
+}
 const endpoint = '/api/admin/api/gateway/onboard/openai-compatible'
 const siteId=ref<number>()
 const sites = ref<{ id: number; name: string }[]>([])
@@ -92,6 +141,7 @@ function reset() {
   sitePage.value = 1
   siteId.value = undefined
   siteQuery.value = ''
+  selectedPresetId.value = ''
   baseUrl.value = ''
   apiKey.value = ''
   name.value = ''
@@ -99,7 +149,7 @@ function reset() {
   preview.value = null
   error.value = ''
 }
-function open() { reset(); visible.value = true }
+function open() { reset(); visible.value = true; void loadPresets() }
 function requestData() {
   return { siteId: siteId.value, baseUrl: baseUrl.value, apiKey: apiKey.value }
 }

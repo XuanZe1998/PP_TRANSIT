@@ -69,4 +69,30 @@ class OpenAiCompatibleGatewayTests {
         assertThat(response.getChoices().get(0).getMessage().getContent()).isEqualTo("OK");
         assertThat(response.getUsage().getTotalTokens()).isEqualTo(5);
     }
+
+    @Test
+    void resolvesVersionedDomesticAndInternationalEndpointsWithoutDuplicateV1() {
+        OpenAiCompatibleGateway gateway = new OpenAiCompatibleGateway(WebClient.create(), new ObjectMapper());
+        assertThat(gateway.supports("volcengine-ark")).isTrue();
+        assertThat(gateway.supports("aliyun-bailian")).isTrue();
+        assertThat(gateway.supports("zhipu")).isTrue();
+        assertThat(gateway.supports("groq")).isTrue();
+        assertThat(gateway.supports("ollama")).isTrue();
+
+        assertThat(OpenAiCompatibleGateway.chatCompletionsUrl(
+                Channel.builder().type("volcengine-ark").baseUrl("https://ark.cn-beijing.volces.com/api/v3").build()))
+                .isEqualTo("https://ark.cn-beijing.volces.com/api/v3/chat/completions");
+        assertThat(OpenAiCompatibleGateway.chatCompletionsUrl(
+                Channel.builder().type("zhipu").baseUrl("https://open.bigmodel.cn/api/paas/v4").build()))
+                .isEqualTo("https://open.bigmodel.cn/api/paas/v4/chat/completions");
+        assertThat(OpenAiCompatibleGateway.chatCompletionsUrl(
+                Channel.builder().type("deepinfra").baseUrl("https://api.deepinfra.com/v1/openai").build()))
+                .isEqualTo("https://api.deepinfra.com/v1/openai/chat/completions");
+        assertThat(OpenAiCompatibleGateway.chatCompletionsUrl(
+                Channel.builder().type("baidu-qianfan").baseUrl("https://qianfan.baidubce.com/v2").build()))
+                .isEqualTo("https://qianfan.baidubce.com/v2/chat/completions");
+        assertThat(OpenAiCompatibleGateway.chatCompletionsUrl(
+                Channel.builder().type("openai").baseUrl("https://api.openai.com").build()))
+                .isEqualTo("https://api.openai.com/v1/chat/completions");
+    }
 }
