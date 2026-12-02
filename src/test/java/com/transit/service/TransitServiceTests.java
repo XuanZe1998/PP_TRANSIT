@@ -174,6 +174,31 @@ class TransitServiceTests {
     }
 
     @Test
+    void settlementFailureAfterUpstreamSuccessMarksUnknownInsteadOfRefundingReservation() {
+        Token token = token(13L);
+        User user = user(130L);
+        GatewaySettlementService.Reservation reservation = reservation(token, user);
+        ModelMapping primaryMapping = mapping(1L, 11L, 100);
+        arrangeBillableRequest(token, user, reservation);
+        when(apiKeyService.findBySecret("sk-overrun")).thenReturn(token);
+        when(mappingMapper.selectList(any())).thenReturn(List.of(primaryMapping));
+        when(channelMapper.selectById(11L)).thenReturn(channel(11L, "primary", "primary"));
+        when(gatewayFactory.resolve("primary")).thenReturn(primaryGateway);
+        when(primaryGateway.chatCompletions(any(), any(), anyString(), anyString()))
+                .thenReturn(Mono.just(response()));
+        org.mockito.Mockito.doThrow(new ResponseStatusException(
+                org.springframework.http.HttpStatus.PAYMENT_REQUIRED, "Actual usage exceeded the reserved account balance"))
+                .when(settlementService).settle(eq(reservation), anyInt(), anyLong(), anyString());
+
+        StepVerifier.create(service.chatCompletions("Bearer sk-overrun", request(), "203.0.113.10"))
+                .expectError(ResponseStatusException.class)
+                .verify();
+
+        verify(settlementService).markUnknown(eq(reservation), argThat(msg -> msg.contains("exceeded")));
+        verify(settlementService, never()).release(any(), anyString());
+    }
+
+    @Test
     void reservationFailureStopsBeforeCallingAnyUpstream() {
         Token token = token(11L);
         User user = user(110L);

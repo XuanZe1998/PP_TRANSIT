@@ -13,6 +13,13 @@ class ChannelUrlPolicyTests {
         ChannelUrlPolicy policy = new ChannelUrlPolicy(false);
         assertThrows(ResponseStatusException.class, () -> policy.validate("http://example.com"));
         assertThrows(ResponseStatusException.class, () -> policy.validate("https://127.0.0.1"));
+        assertThrows(ResponseStatusException.class, () -> policy.validate("https://100.64.0.1"));
+        assertThrows(ResponseStatusException.class, () -> policy.validate("https://100.100.100.200"));
+        assertThrows(ResponseStatusException.class, () -> policy.validate("https://169.254.169.254"));
+        assertThrows(ResponseStatusException.class, () -> policy.validate("https://[fd00::1]"));
+        assertThrows(ResponseStatusException.class, () -> policy.validate("https://[::ffff:127.0.0.1]"));
+        assertThrows(ResponseStatusException.class, () -> policy.validate("https://0.0.0.0"));
+        assertThrows(ResponseStatusException.class, () -> policy.validate("https://198.18.0.1"));
     }
 
     @Test

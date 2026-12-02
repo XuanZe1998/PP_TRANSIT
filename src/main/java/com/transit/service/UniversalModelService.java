@@ -85,22 +85,35 @@ public class UniversalModelService {
         String path = route.mapping().getEndpointPath() == null || route.mapping().getEndpointPath().isBlank()
                 ? defaultPath : route.mapping().getEndpointPath();
         long started = System.currentTimeMillis();
+        AtomicBoolean upstreamSucceeded = new AtomicBoolean(false);
         return haoee.invoke(route.channel(), route.mapping().getChannelModelName(), path, HttpMethod.POST, payload)
                 .publishOn(Schedulers.boundedElastic())
                 .map(response -> {
                     if ("responses".equals(protocol) && "failed".equalsIgnoreCase(response.path("status").asText())) {
                         throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, responseFailureMessage(response));
                     }
+                    upstreamSucceeded.set(true);
                     Usage usage = usage(response, estimatedInput);
                     PricingQuote actualQuote = quote(route.mapping(), payload, usage.input(), usage.output(), usage.cacheRead(), usage.cacheWrite());
                     long actualAmount = actualQuote.saleAmount();
-                    settlement.settle(reservation, Math.max(1, usage.input() + usage.output()), actualAmount, "API usage " + auth.model() + " (" + traceId + ")");
+                    try {
+                        settlement.settle(reservation, Math.max(1, usage.input() + usage.output()), actualAmount, "API usage " + auth.model() + " (" + traceId + ")");
+                    } catch (RuntimeException settlementError) {
+                        settlement.markUnknown(reservation, safe(settlementError));
+                        writeLog(auth, route, usage, actualQuote, traceId, started, "UNKNOWN", safe(settlementError));
+                        idempotency.unknown(claim, settlementError, "MODEL_RESPONSE", traceId);
+                        credentials.releaseUnknown(route.credentialId());
+                        throw settlementError;
+                    }
                     writeLog(auth, route, usage, actualQuote, traceId, started, "SUCCESS", null);
                     idempotency.complete(claim, 200, response, "MODEL_RESPONSE", traceId);
                     credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
                     return response;
                 })
                 .onErrorResume(error -> {
+                    if (upstreamSucceeded.get()) {
+                        return Mono.error(error);
+                    }
                     boolean unknown = ambiguousTimeout(error);
                     if (unknown) settlement.markUnknown(reservation, safe(error));
                     else settlement.release(reservation, safe(error));

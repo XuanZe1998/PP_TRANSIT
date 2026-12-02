@@ -295,6 +295,7 @@ public class TransitService {
         }
 
         Channel firstChannel = routes.get(0).channel();
+        java.util.concurrent.atomic.AtomicBoolean settlementHandled = new java.util.concurrent.atomic.AtomicBoolean(false);
         return attemptRoute(routes, 0, request, publicModel, traceId, false)
                 // WebClient emits on a Netty event-loop. All JDBC settlement and
                 // audit work must run on a worker that permits blocking I/O.
@@ -318,13 +319,31 @@ public class TransitService {
                     resp.setBilling(billingDetails(routeMapping, prompt, cacheRead, cacheWrite, customerPriceRatio,
                             billing, traceId));
                     String settlementRemark = "API usage " + publicModel + " (" + traceId + ")";
-                    settlementService.settle(reservation, total, billing.settlementAmount(), settlementRemark);
+                    try {
+                        settlementService.settle(reservation, total, billing.settlementAmount(), settlementRemark);
+                    } catch (RuntimeException settlementError) {
+                        settlementHandled.set(true);
+                        // Upstream has already fulfilled the request and incurred cost.
+                        // Never release/refund the reservation; hold it as UNKNOWN for reconciliation.
+                        try {
+                            settlementService.markUnknown(reservation, safeMessage(settlementError));
+                        } catch (RuntimeException markFailure) {
+                            log.error("Unable to mark reservation {} UNKNOWN after settlement failure", traceId, markFailure);
+                        }
+                        updateQuotaAndLog(callerToken, routeChannel, tokenKey, publicModel, prompt,
+                                completion, cacheRead, cacheWrite, total, "UNKNOWN",
+                                traceId, startedAt, safeMessage(settlementError), billing);
+                        return Mono.error(settlementError);
+                    }
                     updateQuotaAndLog(callerToken, routeChannel, tokenKey, publicModel, prompt,
                             completion, cacheRead, cacheWrite, total, estimatedUsage ? "SUCCESS_ESTIMATED" : "SUCCESS",
                             traceId, startedAt, null, billing);
                     return Mono.just(resp);
                 })
                 .onErrorResume(e -> {
+                    if (settlementHandled.get()) {
+                        return Mono.error(e);
+                    }
                     if (isAmbiguousTimeout(e)) {
                         settlementService.markUnknown(reservation, safeMessage(e));
                         updateQuotaAndLog(callerToken, firstChannel, tokenKey, publicModel, 0, 0,

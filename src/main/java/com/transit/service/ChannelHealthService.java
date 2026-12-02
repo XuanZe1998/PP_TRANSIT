@@ -85,7 +85,16 @@ public class ChannelHealthService {
         if (error == null) return "Unknown upstream failure";
         String message = error.getMessage();
         if (message == null || message.isBlank()) message = error.getClass().getSimpleName();
+        message = redactSecrets(message);
         return message.substring(0, Math.min(1000, message.length()));
+    }
+
+    static String redactSecrets(String value) {
+        if (value == null || value.isBlank()) return value;
+        String sanitized = value.replaceAll("(?i)(bearer\\s+)[A-Za-z0-9._\\-+/=]+", "$1[REDACTED]");
+        sanitized = sanitized.replaceAll("(?i)([?&](?:api[_-]?key|key|token|access_token|secret)=)[^&\\s]+", "$1[REDACTED]");
+        sanitized = sanitized.replaceAll("\\b(sk-[A-Za-z0-9_\\-]{8,}|AIza[0-9A-Za-z_\\-]{20,})\\b", "[REDACTED]");
+        return sanitized;
     }
 
     private int number(Object value, int fallback) {

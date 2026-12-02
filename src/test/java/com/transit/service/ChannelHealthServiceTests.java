@@ -59,4 +59,13 @@ class ChannelHealthServiceTests {
         assertThat(registry.get("gateway.channel.latency").timer().totalTime(java.util.concurrent.TimeUnit.MILLISECONDS))
                 .isEqualTo(42);
     }
+
+    @Test
+    void redactsSecretsBeforePersistingLastError() {
+        String redacted = ChannelHealthService.redactSecrets(
+                "401 Unauthorized for https://api.example.com/v1?key=AIzaSySecretKey1234567890123456 with Bearer sk-proj-secret123456789");
+        assertThat(redacted).doesNotContain("AIzaSySecretKey");
+        assertThat(redacted).doesNotContain("sk-proj-secret123456789");
+        assertThat(redacted).contains("[REDACTED]");
+    }
 }

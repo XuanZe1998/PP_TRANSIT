@@ -25,6 +25,8 @@ public class GatewaySettlementService {
     private final WalletBalanceService walletBalanceService;
     @Autowired(required = false)
     private AgentDistributionService agentDistributionService;
+    @Autowired(required = false)
+    private org.springframework.transaction.support.TransactionTemplate transactionTemplate;
 
     @Value("${billing.reservation-expiry-seconds:600}")
     private long reservationExpirySeconds;
@@ -207,7 +209,6 @@ public class GatewaySettlementService {
 
     @Scheduled(fixedDelayString = "${billing.reservation-cleanup-ms:60000}",
             initialDelayString = "${billing.reservation-cleanup-initial-delay-ms:60000}")
-    @Transactional
     public void releaseExpiredReservations() {
         List<String> expired = jdbcTemplate.queryForList("""
                 SELECT reservation_id FROM gateway_reservations
@@ -216,7 +217,12 @@ public class GatewaySettlementService {
                 """, String.class);
         for (String reservationId : expired) {
             try {
-                releaseInternal(reservationId, "Reservation expired before settlement");
+                if (transactionTemplate != null) {
+                    transactionTemplate.executeWithoutResult(status ->
+                            releaseInternal(reservationId, "Reservation expired before settlement"));
+                } else {
+                    releaseInternal(reservationId, "Reservation expired before settlement");
+                }
             } catch (Exception exception) {
                 log.warn("Unable to release expired gateway reservation {}", reservationId);
             }

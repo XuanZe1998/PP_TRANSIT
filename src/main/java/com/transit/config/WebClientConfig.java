@@ -35,6 +35,7 @@ public class WebClientConfig {
                                @Value("${gateway.http.response-timeout-seconds:90}") long responseTimeoutSeconds,
                                @Value("${gateway.http.max-in-memory-bytes:8388608}") int maxInMemoryBytes) {
         HttpClient client = HttpClient.create(upstreamConnectionProvider)
+                .followRedirect(false)
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, Math.max(1_000, connectTimeoutMs))
                 .responseTimeout(Duration.ofSeconds(Math.max(3, responseTimeoutSeconds)));
         return builder
