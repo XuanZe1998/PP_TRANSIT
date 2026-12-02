@@ -30,6 +30,11 @@
     </section>
 
     <template v-if="module === 'dashboard'">
+      <el-alert v-if="dashboardInversionCount" type="error" :closable="false" show-icon style="margin-bottom: 14px" :title="dashboardInversionTitle">
+        <template #default>
+          <el-button link type="danger" @click="router.push('/admin/model-gateway')">前往模型网关核对定价 →</el-button>
+        </template>
+      </el-alert>
       <section class="admin-grid">
         <article class="panel">
           <div class="panel-head">
@@ -67,6 +72,36 @@
           <el-button link type="primary" @click="loadDashboardUsage">重试用量图表</el-button>
         </div>
         <AdminUsageCharts :data="dashboardUsage" :kpi-totals="dashboardTodayUsage.totals" :pie-rows="dashboardTodayUsage.dailyByModel" :title="`${dashboardRangeLabel}模型 Token、成本与收益`" />
+      </section>
+      <section class="panel" style="margin-top: 16px">
+        <div class="panel-head">
+          <h3>运营排行（Top 10）</h3>
+          <el-radio-group v-model="dashboardRankTab" size="small">
+            <el-radio-button value="models">模型消费排行</el-radio-button>
+            <el-radio-button value="channels">渠道调用排行</el-radio-button>
+            <el-radio-button value="users">用户消费排行</el-radio-button>
+          </el-radio-group>
+        </div>
+        <PagedTable v-if="dashboardRankTab === 'models'" :data="dashboard.topModels || []" size="small" list-id="AdminConsole-top-models">
+          <el-table-column prop="model" label="模型" min-width="200" />
+          <el-table-column prop="requests" label="成功请求" width="110" />
+          <el-table-column prop="tokens" label="Token 用量" width="130" />
+          <el-table-column label="消费收入" width="120"><template #default="{ row }">{{ money(row.revenue) }}</template></el-table-column>
+          <el-table-column label="上游成本" width="120"><template #default="{ row }">{{ money(row.cost) }}</template></el-table-column>
+        </PagedTable>
+        <PagedTable v-else-if="dashboardRankTab === 'channels'" :data="dashboard.topChannels || []" size="small" list-id="AdminConsole-top-channels">
+          <el-table-column prop="channel_name" label="上游渠道" min-width="180" />
+          <el-table-column prop="requests" label="总请求" width="100" />
+          <el-table-column prop="success_requests" label="成功数" width="100" />
+          <el-table-column label="平均延迟" width="110"><template #default="{ row }">{{ Math.round(Number(row.avg_latency_ms || 0)) }} ms</template></el-table-column>
+          <el-table-column label="上游成本" width="120"><template #default="{ row }">{{ money(row.cost) }}</template></el-table-column>
+        </PagedTable>
+        <PagedTable v-else :data="dashboard.topUsers || []" size="small" list-id="AdminConsole-top-users">
+          <el-table-column prop="username" label="用户" min-width="200" />
+          <el-table-column prop="requests" label="成功请求" width="110" />
+          <el-table-column prop="tokens" label="Token 用量" width="130" />
+          <el-table-column label="实际消费" width="120"><template #default="{ row }">{{ money(row.revenue) }}</template></el-table-column>
+        </PagedTable>
       </section>
     </template>
 
@@ -928,14 +963,19 @@ const filteredModelMarketDisplayItems = computed(() => {
   return modelMarketDisplayItems.value.filter(item => item.publicName.toLowerCase().includes(needle))
 })
 
+const dashboardRankTab = ref<'models' | 'channels' | 'users'>('models')
+const dashboardInversionCount = computed(() => (dashboard.value.costInversions || []).length)
+const dashboardInversionTitle = computed(() => `当前有 ${dashboardInversionCount.value} 个已上架模型存在成本倒挂（售价低于采购成本），请立即核查。`)
+
 const metrics = computed<Array<{ label: string; value: string; badge: string; tone: string; href?: any }>>(() => {
   if (module.value === 'dashboard') {
     const m = dashboard.value.metrics || {}
     return [
       { label: '总请求', value: number(m.requests), badge: `${percent(m.successRate)} 成功`, tone: 'green', href: auditHref('requests') },
-      { label: '收入', value: money(m.revenue), badge: `成本 ${money(m.cost)}`, tone: 'blue', href: auditHref('revenue') },
-      { label: '毛利率', value: percent(m.grossMargin), badge: dashboardRangeLabel.value, tone: 'orange', href: auditHref('margin') },
-      { label: '待处理订单', value: number(m.pendingOrders), badge: `${number(m.activeUsers)} 用户 · 点击查看`, tone: 'purple', href: '/admin/other-services?tab=orders&status=pending' }
+      { label: '充值收入', value: money(m.rechargeRevenue), badge: '同期钱包实充', tone: 'green', href: '/admin/finance' },
+      { label: '实际消费收入', value: money(m.revenue), badge: `上游成本 ${money(m.cost)}`, tone: 'blue', href: auditHref('revenue') },
+      { label: '平台毛利', value: money(m.grossProfit), badge: `毛利率 ${percent(m.grossMargin)}`, tone: 'orange', href: auditHref('margin') },
+      { label: '待处理订单', value: number(m.pendingOrders), badge: `${number(m.activeUsers)} 活跃用户`, tone: 'purple', href: '/admin/other-services?tab=orders&status=pending' }
     ]
   }
   if (module.value === 'finance') {

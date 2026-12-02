@@ -43,6 +43,6 @@
 | 编号 | 模块 | 问题与目标 | 状态 | 验证证据 / 备注 |
 | --- | --- | --- | --- | --- |
 | P2-1 | 首页内容转化模块 (`HomePage.vue`) | 补充实时热门模型与透明价格直览（拉取 `/api/public/models`）、3 步可复制 SDK 快速接入代码（cURL/Python/Node.js）与 4 项商业 FAQ，无虚假指标 | 已完成并验证 | 通过 Vitest、i18n、构建及 Playwright 1440×900 / 390×844 截图核查 |
-| P2-2 | SEO / GEO 扩展 (`web/src/seo/`) | 增加模型独立详情页、供应商介绍页、Schema.org JSON-LD 结构化数据与 Sitemap 自动生成 | 尚未完成 | 已有基础 canonical / OG / robots 守卫 (`publicSeo.test.ts`) |
-| P2-3 | 管理后台运营指标增强 (`AdminDashboardService.java`) | 严格区分充值收入、实际消费收入、上游采购成本与平台毛利，补充模型/渠道/用户消费排行与成本倒挂巡检 | 尚未完成 | 现有仪表盘已接入真实 SQL 统计，无假数据 |
+| P2-2 | SEO / GEO 扩展 (`web/src/seo/pages.mjs`, `metadata.ts`, `ModelDetail.vue`, `router/index.ts`) | 为静态预渲染页与动态 SPA 路由注入 Schema.org JSON-LD（`Organization`、`WebSite`、`SoftwareApplication`、`TechArticle`、`WebPage`），新增独立公开模型详情页 `/market/:model`（含动态 canonical、元数据与可复制 cURL） | 已完成并验证 | 通过 `publicSeo.test.ts`、`npm run test`、`npm run i18n:check` 与 `npm run build` |
+| P2-3 | 管理后台运营指标增强 (`AdminDashboardService.java`, `AdminConsole.vue`, `LIST_PAGINATION_INVENTORY.md`) | 严格区分充值收入、实际消费收入、上游采购成本与平台毛利，新增 Top 10 模型/渠道/用户排行（`PagedTable` 分页）及在售模型成本倒挂实时巡检告警 | 已完成并验证 | 新增 `AdminDashboardServiceTests` 通过；前端分页守卫、单测与生产构建全部通过 |
 | P2-4 | 全量回归、浏览器截图巡检与压测 | 运行全量 119 个后端测试类、Playwright 多分辨率截图核查及 k6 网关并发压测 | 存在外部阻塞 | 真实上游调用与生产 MySQL/支付回调需合法授权测试密钥及授权确认 |

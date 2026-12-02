@@ -12,6 +12,7 @@ const LegalPage=()=>import('@/views/LegalPage.vue')
 const PublicLayout=()=>import('@/layouts/PublicLayout.vue')
 const HomePage=()=>import('@/views/HomePage.vue')
 const ModelMarket=()=>import('@/views/ModelMarket.vue')
+const ModelDetail=()=>import('@/views/ModelDetail.vue')
 const OtherServices=()=>import('@/views/OtherServices.vue')
 const PricingPage=()=>import('@/views/PricingPage.vue')
 const DocsPage=()=>import('@/views/DocsPage.vue')
@@ -51,6 +52,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', component: HomePage, meta: { title: '首页', role: 'public' } },
       { path: 'market', component: ModelMarket, meta: { title: '模型市场', role: 'public' } },
+      { path: 'market/:model(.*)', component: ModelDetail, meta: { title: '模型详情', role: 'public' } },
       { path: 'services', component: OtherServices, meta: { title: 'AI订阅', role: 'public' } },
       { path: 'pricing', component: PricingPage, meta: { title: '套餐价格', role: 'public' } },
       { path: 'docs', component: DocsPage, meta: { title: '开发文档', role: 'public' } }

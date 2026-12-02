@@ -64,9 +64,51 @@ export function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
 }
 
+export function buildJsonLd(page, english = false) {
+  const copy = english ? page.en : page.zh
+  const canonical = SITE_ORIGIN + page.path
+  if (page.path === '/') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          name: 'Linknux',
+          url: SITE_ORIGIN,
+          logo: `${SITE_ORIGIN}/brand/linknux-mark-192.png`
+        },
+        {
+          '@type': 'WebSite',
+          name: 'Linknux',
+          url: SITE_ORIGIN,
+          description: copy.description
+        },
+        {
+          '@type': 'SoftwareApplication',
+          name: 'Linknux AI API Gateway',
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'Web, API',
+          url: SITE_ORIGIN,
+          description: copy.description
+        }
+      ]
+    }
+  }
+  return {
+    '@context': 'https://schema.org',
+    '@type': page.path === '/docs' ? 'TechArticle' : 'WebPage',
+    name: copy.title,
+    headline: copy.heading,
+    description: copy.description,
+    url: canonical,
+    publisher: { '@type': 'Organization', name: 'Linknux', url: SITE_ORIGIN }
+  }
+}
+
 export function renderHead(page, english = false) {
   const copy = english ? page.en : page.zh
   const canonical = SITE_ORIGIN + page.path
+  const jsonLd = JSON.stringify(buildJsonLd(page, english)).replace(/</g, '\\u003c')
   return `<title>${escapeHtml(copy.title)}</title>
     <meta name="description" content="${escapeHtml(copy.description)}">
     <link rel="canonical" href="${canonical}">
@@ -74,7 +116,8 @@ export function renderHead(page, english = false) {
     <meta property="og:title" content="${escapeHtml(copy.title)}">
     <meta property="og:description" content="${escapeHtml(copy.description)}">
     <meta property="og:url" content="${canonical}">
-    <meta name="twitter:card" content="summary">`
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json" data-lnx-seo="jsonld">${jsonLd}</script>`
 }
 
 export function renderStaticBody(page) {

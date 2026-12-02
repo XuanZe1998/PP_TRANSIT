@@ -93,7 +93,7 @@
       <el-button @click="router.push('/market')">浏览全部模型 →</el-button>
     </div>
     <div v-if="featuredModels.length" class="home-model-grid">
-      <article v-for="item in featuredModels" :key="item.model" class="home-section-card home-model-card" @click="router.push({ path: '/market', query: { q: item.model } })">
+      <article v-for="item in featuredModels" :key="item.model" class="home-section-card home-model-card" @click="router.push(`/market/${encodeURIComponent(item.model)}`)">
         <div class="home-model-top">
           <strong>{{ item.model }}</strong>
           <span class="home-model-badge">{{ item.vendor || 'Model' }}</span>

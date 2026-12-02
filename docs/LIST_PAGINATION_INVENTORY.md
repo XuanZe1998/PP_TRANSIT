@@ -175,3 +175,5 @@
 2026-11-16：AI订阅目录增加库存展示，管理页增加普通服务库存配置；沿用现有服务端分页与 PagedTable / ListPagination，默认10条，不新增集合接口。
 
 公开模型广场按模型身份、币种和计费单位折叠，服务端先选最低可用售价再排序分页。ListPagination 默认10条，支持10/20/50/100。
+
+2026-12-02：管理后台运营总览新增 Top 10 模型消费排行（`AdminConsole-top-models`）、Top 10 渠道调用排行（`AdminConsole-top-channels`）与 Top 10 用户消费排行（`AdminConsole-top-users`），统一使用 `PagedTable` 分页展示（服务端聚合限制 Top 10，默认每页 10 条）。

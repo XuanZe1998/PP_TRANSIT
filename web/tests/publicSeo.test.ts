@@ -44,5 +44,8 @@ describe('public SEO build', () => {
     expect(escapeHtml('<script>"&')).toBe('&lt;script&gt;&quot;&amp;')
     expect(renderHead(publicPages[1], true)).toContain(publicPages[1].en.title)
     expect(renderHead(publicPages[1], true)).toContain('https://linknux.com/docs')
+    expect(renderHead(publicPages[0], false)).toContain('application/ld+json')
+    expect(renderHead(publicPages[0], false)).toContain('"@type":"Organization"')
+    expect(renderHead(publicPages[0], false)).toContain('"@type":"SoftwareApplication"')
   })
 })
