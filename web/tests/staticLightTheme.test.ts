@@ -53,6 +53,14 @@ describe('static light theme', () => {
     expect(css).toMatch(/#app \.admin-login \.submit-btn\.el-button--primary[^\{]*\{[\s\S]*?background:\s*var\(--admin-primary\)\s*!important[\s\S]*?color:\s*#ffffff\s*!important/)
     expect(css).toMatch(/#app \.admin-shell \.admin-main\s*\{[\s\S]*?background:\s*var\(--admin-bg\)\s*!important[\s\S]*?color:\s*var\(--admin-text\)\s*!important/)
   })
+
+  it('defines accessible dark theme semantic tokens alongside the default light theme', () => {
+    const tokens = source('src/styles/tokens.css')
+    expect(tokens).toContain(":root[data-theme='dark']")
+    expect(tokens).toMatch(/color-scheme:\s*dark/)
+    expect(tokens).toContain('--lnx-bg: #0b1120')
+    expect(tokens).toContain('--lnx-text: #f1f5f9')
+  })
 })
 
 

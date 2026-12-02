@@ -11,8 +11,9 @@
             {{ item.label }}
           </button>
         </nav>
-        <div v-if="loggedIn" class="site-account-desktop"><AccountMenu /></div>
+        <div v-if="loggedIn" class="site-account-desktop"><ThemeToggle /><AccountMenu /></div>
         <div v-else class="site-actions">
+          <ThemeToggle />
           <button class="site-auth-button" type="button" @click="openAuth('login')">{{ t('login') }}</button>
           <button class="site-auth-button primary" type="button" @click="openAuth('register')">{{ t('register') }}</button>
         </div>
@@ -68,6 +69,7 @@ import { Close, Coin, Document, HomeFilled, MagicStick, Menu, ShoppingBag } from
 import { getToken } from '@/utils/auth'
 import { siteConfig } from '@/config/site'
 import { t } from '@/i18n/locale'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const route = useRoute()
 const router = useRouter()

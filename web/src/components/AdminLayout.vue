@@ -70,6 +70,7 @@
           <p>统一管理渠道、模型、用户、计费、安全、审计和履约。</p>
         </div>
         <div class="header-actions">
+          <ThemeToggle />
           <el-button plain @click="$router.push('/market')">前台模型市场</el-button>
           <el-button type="danger" plain @click="logout">退出登录</el-button>
         </div>
@@ -90,6 +91,7 @@ import { ChatDotRound, Close, Connection, DataBoard, Grid, Lock, Menu, Setting, 
 import http from '@/utils/http'
 import { clearAuth } from '@/utils/auth'
 import { siteConfig } from '@/config/site'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const route = useRoute()
 const router = useRouter()

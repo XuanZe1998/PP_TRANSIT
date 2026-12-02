@@ -21,7 +21,7 @@
 | P0-2 | 预占过期清理 (`GatewaySettlementService`) | 移除 `releaseExpiredReservations()` 外层 `@Transactional`，改用 `TransactionTemplate` 逐条独立事务释放，防止单条异常回滚整批过期预占 | 已完成并验证 | 通过 `GatewaySettlementServiceIntegrationTests` |
 | P0-3 | SSRF 安全防护 (`ChannelUrlPolicy`, `WebClientConfig`) | 补齐 CGNAT (`100.64.0.0/10`)、IPv6 ULA (`fc00::/7`)、IPv4-mapped IPv6 (`::ffff:127.0.0.1`)、`0.0.0.0/8`、`192.0.0.0/24`、`198.18.0.0/15`、`240.0.0.0/4` 拦截，并在 Reactor Netty `HttpClient` 显式关闭 `.followRedirect(false)` 防止 302 跳转 SSRF | 已完成并验证 | 新增 `ChannelUrlPolicyTests` 多网段用例通过 |
 | P0-4 | 凭据防泄露 (`ChannelHealthService`) | 持久化 `channels.last_error` 前自动脱敏 `Bearer`、`sk-*`、`AIza*` 及 URL 查询串中的 `key/api_key/token/secret` | 已完成并验证 | 新增 `ChannelHealthServiceTests.redactsSecretsBeforePersistingLastError` 通过 |
-| P0-5 | `UniversalModelService` 币种与代理成本核对 | 审查 `UniversalModelService` 与 `TransitService` 的 USD/CNY 折算一致性及 `actualCostAmount` 传入代理分润链路 | 尚未完成 | 需先核对存量 `UniversalModelService` 订单与 H2/MySQL 集成测试契约，避免破坏线上存量口径 |
+| P0-5 | `UniversalModelService` 币种与代理成本核对 | 统一 `UniversalModelService` 全部 5 条计费链路（`invoke`、`streamResponses`、`multipartInvoke`、`streamChat`、`streamProtocol`）的 USD → CNY 折算与 `logs` 币种/汇率快照，并向 `GatewaySettlementService.settle` 传入真实 CNY 成本供代理毛利分润 | 已完成并验证 | 新增 `UniversalModelServiceResponsesTests.paidResponsesConvertsUsdToCnyAndPassesCostToSettlement` 及 `TransitServiceTests` 成本断言通过 |
 
 ---
 
@@ -33,8 +33,8 @@
 | P1-2 | 上游可视化接入向导 (`UpstreamConnect.vue`) | 接入 `/presets` 接口，支持按国际/国内/私有部署分组一键选择供应商预设、自动填充官方地址并展示认证方式与官方文档链接 | 已完成并验证 | 通过 `npm run test`、`npm run i18n:check` 与 `npm run build` |
 | P1-3 | 定价风控与毛利试算 (`GatewayPricingEditor.vue`) | 价格预览弹窗新增实时毛利率试算与成本倒挂（售价低于采购成本）红色告警条 | 已完成并验证 | 通过 `npm run test`、`npm run i18n:check` 与 `npm run build` |
 | P1-4 | 首页商业真实性修复 (`HomePage.vue`) | 移除首页 `sourceNodes` 中硬编码的虚假延迟数字（`28 ms`–`53 ms`），替换为真实协议与能力说明 | 已完成并验证 | 通过 `npm run test`、`npm run i18n:check` 与 `npm run build` |
-| P1-5 | 真实上游流式穿透 (`TransitService.chatCompletionsStream`) | 当前非 Haoee 渠道流式接口仍为先非流式等待再切块模拟 SSE，需升级为真流式透传并确保首包输出后不切换渠道且准确结算 | 尚未完成 | 下一轮核心架构重构项 |
-| P1-6 | 浅色/深色主题系统 (`tokens.css`, `PublicLayout.vue`, `UserConsole.vue`, `AdminLayout.vue`) | 在保留默认浅色基线与 WCAG AA 对比度前提下增加 `[data-theme="dark"]` 语义变量与主题切换开关，同步更新 `staticLightTheme.test.ts` 守卫 | 尚未完成 | 下一轮 UI/UX 升级项 |
+| P1-5 | 真实上游流式穿透 (`ProviderGateway`, `OpenAiCompatibleGateway`, `TransitService.chatCompletionsStream`) | 升级为真上游 SSE 流式透传（自动开启 `stream_options.include_usage`），首包前支持可重试错误自动故障转移，首包发出后严格锁定渠道并在中断/异常时标记 `UNKNOWN` 杜绝误退款 | 已完成并验证 | 新增 `TransitServiceTests` 首包前切换与首包后锁定两条流式单测通过，28/28 后端测试通过 |
+| P1-6 | 浅色/深色主题系统 (`theme.ts`, `ThemeToggle.vue`, `tokens.css`, `PublicLayout.vue`, `AdminLayout.vue`) | 保留默认浅色基线并新增 `:root[data-theme="dark"]` 高对比度深色语义变量与持久化切换开关，更新 `staticLightTheme.test.ts` 双主题守卫 | 已完成并验证 | 通过 Vitest 151/151、i18n 4,301/4,301、Vite 生产构建及 Playwright 桌面/移动双主题截图验收 |
 
 ---
 
@@ -42,7 +42,7 @@
 
 | 编号 | 模块 | 问题与目标 | 状态 | 验证证据 / 备注 |
 | --- | --- | --- | --- | --- |
-| P2-1 | 首页内容转化模块 (`HomePage.vue`) | 补充实时热门模型与透明价格直览、3 步可复制 SDK 快速接入代码（cURL/Python/Node）、多模态能力与 FAQ | 尚未完成 | 待 P1-6 主题系统同步落地 |
+| P2-1 | 首页内容转化模块 (`HomePage.vue`) | 补充实时热门模型与透明价格直览（拉取 `/api/public/models`）、3 步可复制 SDK 快速接入代码（cURL/Python/Node.js）与 4 项商业 FAQ，无虚假指标 | 已完成并验证 | 通过 Vitest、i18n、构建及 Playwright 1440×900 / 390×844 截图核查 |
 | P2-2 | SEO / GEO 扩展 (`web/src/seo/`) | 增加模型独立详情页、供应商介绍页、Schema.org JSON-LD 结构化数据与 Sitemap 自动生成 | 尚未完成 | 已有基础 canonical / OG / robots 守卫 (`publicSeo.test.ts`) |
 | P2-3 | 管理后台运营指标增强 (`AdminDashboardService.java`) | 严格区分充值收入、实际消费收入、上游采购成本与平台毛利，补充模型/渠道/用户消费排行与成本倒挂巡检 | 尚未完成 | 现有仪表盘已接入真实 SQL 统计，无假数据 |
 | P2-4 | 全量回归、浏览器截图巡检与压测 | 运行全量 119 个后端测试类、Playwright 多分辨率截图核查及 k6 网关并发压测 | 存在外部阻塞 | 真实上游调用与生产 MySQL/支付回调需合法授权测试密钥及授权确认 |

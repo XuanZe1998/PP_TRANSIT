@@ -10,9 +10,11 @@ import { shouldPromptUserLogin } from './utils/authNavigation'
 import { loadSiteConfig } from './config/site'
 import { initLocale, installDomLocalization } from './i18n/locale'
 import { captureInvite } from './utils/referralInvite'
+import { initTheme } from './utils/theme'
 
 const app = createApp(App)
 
+initTheme()
 initLocale()
 app.use(router)
 app.mount('#app')
