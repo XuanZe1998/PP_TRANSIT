@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.transit.service.UpstreamProxyHttpClientFactory;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
@@ -101,6 +102,36 @@ public class OpenAiCompatibleGateway implements ProviderGateway {
                 .bodyValue(request)
                 .retrieve()
                 .bodyToMono(ChatResponse.class);
+    }
+
+    @Override
+    public boolean supportsNativeStream(Channel channel) {
+        return channel != null && !"nvidia".equalsIgnoreCase(channel.getType());
+    }
+
+    @Override
+    public Flux<String> chatCompletionsStream(Channel channel, ChatRequest request, String publicModel, String providerModel) {
+        ObjectNode payload = objectMapper.valueToTree(request);
+        removeNullFields(payload);
+        payload.put("model", providerModel);
+        payload.put("stream", true);
+        if (!payload.has("stream_options")) {
+            payload.putObject("stream_options").put("include_usage", true);
+        }
+        return client(channel).post()
+                .uri(chatCompletionsUrl(channel))
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + ProviderAuthentication.secret(channel))
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.TEXT_EVENT_STREAM)
+                .bodyValue(payload)
+                .retrieve()
+                .bodyToFlux(String.class)
+                .filter(data -> data != null && !data.isBlank())
+                .map(data -> {
+                    String trimmed = data.trim();
+                    return trimmed.startsWith("data:") ? trimmed.substring(5).trim() : trimmed;
+                })
+                .filter(data -> !data.isBlank());
     }
 
     private Mono<ChatResponse> nvidiaNonStreamingCompletion(Channel channel, ChatRequest request,

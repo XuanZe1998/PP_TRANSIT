@@ -281,6 +281,41 @@ class UniversalModelServiceResponsesTests {
                 .isEqualTo("upstream-secret");
     }
 
+    @Test
+    void paidResponsesConvertsUsdToCnyAndPassesCostToSettlement() {
+        mapping.setBillingMode("PAID");
+        mapping.setBillingEnabled(true);
+        mapping.setPricingUnit("TOKEN");
+        mapping.setInputPricePerMillion(new java.math.BigDecimal("10"));
+        mapping.setOutputPricePerMillion(new java.math.BigDecimal("20"));
+        mapping.setInputCostPerMillion(new java.math.BigDecimal("4"));
+        mapping.setOutputCostPerMillion(new java.math.BigDecimal("8"));
+        ReflectionTestUtils.setField(service, "moneyService", new MoneyService(new java.math.BigDecimal("7.00000000")));
+
+        IdempotencyService.Claim claim = new IdempotencyService.Claim(null, false, false, null, null);
+        when(idempotency.claim(eq("API_KEY"), eq(11L), eq("model.invoke:responses"), eq("idem-paid"), any(), eq(false)))
+                .thenReturn(claim);
+        when(haoee.invoke(eq(channel), eq("gpt-5.4-pro-upstream"), eq("/v1/responses"), any(), any()))
+                .thenReturn(Mono.just(objectMapper.createObjectNode()
+                        .put("id", "resp_paid").put("status", "completed")
+                        .set("usage", objectMapper.createObjectNode()
+                                .put("input_tokens", 1_000_000).put("output_tokens", 500_000))));
+
+        StepVerifier.create(service.invoke("Bearer test-secret", "127.0.0.1", "responses",
+                        "/v1/responses", request(false), "idem-paid"))
+                .assertNext(response -> assertThat(response.path("status").asText()).isEqualTo("completed"))
+                .verifyComplete();
+
+        // Sale USD: 10 + 10 = $20 -> 200,000 scaled USD * 7.0 = 1,400,000 scaled CNY
+        // Cost USD: 4 + 4 = $8 -> 80,000 scaled USD * 7.0 = 560,000 scaled CNY
+        verify(settlement).settle(eq(reservation), eq(1_500_000), eq(1_400_000L), eq(560_000L), contains("gpt-5.4-pro"));
+        ArgumentCaptor<Log> logCaptor = ArgumentCaptor.forClass(Log.class);
+        verify(logs).insert(logCaptor.capture());
+        assertThat(logCaptor.getValue().getSettlementAmount()).isEqualTo(1_400_000L);
+        assertThat(logCaptor.getValue().getSettlementCurrency()).isEqualTo("CNY");
+        assertThat(logCaptor.getValue().getModelCurrency()).isEqualTo("USD");
+    }
+
     private ObjectNode request(boolean stream) {
         return objectMapper.createObjectNode()
                 .put("model", "gpt-5.4-pro")

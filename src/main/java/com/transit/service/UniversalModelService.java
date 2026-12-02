@@ -58,6 +58,8 @@ public class UniversalModelService {
     private ModelPriceTierService modelPriceTierService;
     @Autowired(required = false)
     private AiApiBankPricingService aiApiBankPricingService;
+    @Autowired(required = false)
+    private MoneyService moneyService;
 
     @Value("${billing.amount-scale:10000}") private long amountScale;
     @Value("${billing.default-max-output-tokens:4096}") private int defaultMaxOutputTokens;
@@ -78,46 +80,49 @@ public class UniversalModelService {
         payload.put("model", route.mapping().getChannelModelName());
         int estimatedInput = estimateInput(payload);
         int estimatedOutput = estimatedOutput(payload, protocol);
+        BigDecimal exchangeRate = money().usdCnyRate();
         PricingQuote reservedQuote = quote(route.mapping(), payload, estimatedInput, estimatedOutput, 0, 0);
-        long reservedAmount = reservedQuote.saleAmount();
+        long reservedAmount = money().usdToCnyAmount(reservedQuote.saleAmount(), exchangeRate);
         GatewaySettlementService.Reservation reservation = settlement.reserve(auth.token(), auth.user(),
                 Math.max(1, estimatedInput + estimatedOutput), reservedAmount, traceId, auth.model());
         String path = route.mapping().getEndpointPath() == null || route.mapping().getEndpointPath().isBlank()
                 ? defaultPath : route.mapping().getEndpointPath();
         long started = System.currentTimeMillis();
-        AtomicBoolean upstreamSucceeded = new AtomicBoolean(false);
+        AtomicBoolean settlementHandled = new AtomicBoolean(false);
         return haoee.invoke(route.channel(), route.mapping().getChannelModelName(), path, HttpMethod.POST, payload)
                 .publishOn(Schedulers.boundedElastic())
                 .map(response -> {
                     if ("responses".equals(protocol) && "failed".equalsIgnoreCase(response.path("status").asText())) {
                         throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, responseFailureMessage(response));
                     }
-                    upstreamSucceeded.set(true);
                     Usage usage = usage(response, estimatedInput);
                     PricingQuote actualQuote = quote(route.mapping(), payload, usage.input(), usage.output(), usage.cacheRead(), usage.cacheWrite());
-                    long actualAmount = actualQuote.saleAmount();
+                    long actualAmount = money().usdToCnyAmount(actualQuote.saleAmount(), exchangeRate);
+                    long actualCostCny = money().usdToCnyAmount(actualQuote.costAmount(), exchangeRate);
                     try {
-                        settlement.settle(reservation, Math.max(1, usage.input() + usage.output()), actualAmount, "API usage " + auth.model() + " (" + traceId + ")");
+                        settleUsage(reservation, Math.max(1, usage.input() + usage.output()), actualAmount, actualCostCny,
+                                "API usage " + auth.model() + " (" + traceId + ")");
                     } catch (RuntimeException settlementError) {
+                        settlementHandled.set(true);
                         settlement.markUnknown(reservation, safe(settlementError));
-                        writeLog(auth, route, usage, actualQuote, traceId, started, "UNKNOWN", safe(settlementError));
+                        writeLog(auth, route, usage, actualQuote, actualAmount, exchangeRate, traceId, started, "UNKNOWN", safe(settlementError));
                         idempotency.unknown(claim, settlementError, "MODEL_RESPONSE", traceId);
                         credentials.releaseUnknown(route.credentialId());
                         throw settlementError;
                     }
-                    writeLog(auth, route, usage, actualQuote, traceId, started, "SUCCESS", null);
+                    writeLog(auth, route, usage, actualQuote, actualAmount, exchangeRate, traceId, started, "SUCCESS", null);
                     idempotency.complete(claim, 200, response, "MODEL_RESPONSE", traceId);
                     credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
                     return response;
                 })
                 .onErrorResume(error -> {
-                    if (upstreamSucceeded.get()) {
+                    if (settlementHandled.get()) {
                         return Mono.error(error);
                     }
                     boolean unknown = ambiguousTimeout(error);
                     if (unknown) settlement.markUnknown(reservation, safe(error));
                     else settlement.release(reservation, safe(error));
-                    writeLog(auth, route, Usage.zero(), PricingQuote.zero(route.mapping()), traceId, started, unknown ? "UNKNOWN" : "FAILED", safe(error));
+                    writeLog(auth, route, Usage.zero(), PricingQuote.zero(route.mapping()), 0, exchangeRate, traceId, started, unknown ? "UNKNOWN" : "FAILED", safe(error));
                     if (unknown) idempotency.unknown(claim, error, "MODEL_RESPONSE", traceId);
                     else idempotency.fail(claim, error);
                     if (unknown) credentials.releaseUnknown(route.credentialId());
@@ -145,9 +150,11 @@ public class UniversalModelService {
         payload.put("stream", true);
         int estimatedInput = estimateInput(payload);
         int estimatedOutput = estimatedOutput(payload, "responses");
+        BigDecimal exchangeRate = money().usdCnyRate();
         PricingQuote reservedQuote = quote(route.mapping(), payload, estimatedInput, estimatedOutput, 0, 0);
+        long reservedCny = money().usdToCnyAmount(reservedQuote.saleAmount(), exchangeRate);
         GatewaySettlementService.Reservation reservation = settlement.reserve(auth.token(), auth.user(),
-                Math.max(1, estimatedInput + estimatedOutput), reservedQuote.saleAmount(), traceId, auth.model());
+                Math.max(1, estimatedInput + estimatedOutput), reservedCny, traceId, auth.model());
         String path = route.mapping().getEndpointPath() == null || route.mapping().getEndpointPath().isBlank()
                 ? "/v1/responses" : route.mapping().getEndpointPath();
         long started = System.currentTimeMillis();
@@ -165,17 +172,19 @@ public class UniversalModelService {
                         Usage actual = responseUsage(eventData, estimatedInput);
                         PricingQuote actualQuote = quote(route.mapping(), payload,
                                 actual.input(), actual.output(), actual.cacheRead(), actual.cacheWrite());
+                        long actualCny = money().usdToCnyAmount(actualQuote.saleAmount(), exchangeRate);
+                        long actualCostCny = money().usdToCnyAmount(actualQuote.costAmount(), exchangeRate);
                         try {
-                            settlement.settle(reservation, Math.max(1, actual.input() + actual.output()),
-                                    actualQuote.saleAmount(), "Responses streaming API usage " + auth.model()
+                            settleUsage(reservation, Math.max(1, actual.input() + actual.output()),
+                                    actualCny, actualCostCny, "Responses streaming API usage " + auth.model()
                                             + " (" + traceId + ")");
-                            writeLog(auth, route, actual, actualQuote, traceId, started,
+                            writeLog(auth, route, actual, actualQuote, actualCny, exchangeRate, traceId, started,
                                     "SUCCESS", "response.incomplete".equals(type)
                                             ? "Upstream response completed with incomplete status" : null);
                             credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
                         } catch (RuntimeException settlementError) {
                             settlement.markUnknown(reservation, safe(settlementError));
-                            writeLog(auth, route, actual, reservedQuote, traceId, started,
+                            writeLog(auth, route, actual, reservedQuote, reservedCny, exchangeRate, traceId, started,
                                     "UNKNOWN", safe(settlementError));
                             credentials.releaseUnknown(route.credentialId());
                             throw settlementError;
@@ -183,7 +192,7 @@ public class UniversalModelService {
                     } else if ("response.failed".equals(type) && finalized.compareAndSet(false, true)) {
                         String reason = responseFailureMessage(responseEventData(event));
                         settlement.release(reservation, reason);
-                        writeLog(auth, route, Usage.zero(), PricingQuote.zero(route.mapping()), traceId,
+                        writeLog(auth, route, Usage.zero(), PricingQuote.zero(route.mapping()), 0, exchangeRate, traceId,
                                 started, "FAILED", reason);
                         credentials.recordFailure(route.credentialId(), new IllegalStateException(reason));
                     }
@@ -194,6 +203,7 @@ public class UniversalModelService {
                     if (unknown) settlement.markUnknown(reservation, safe(error));
                     else settlement.release(reservation, safe(error));
                     writeLog(auth, route, Usage.zero(), unknown ? reservedQuote : PricingQuote.zero(route.mapping()),
+                            unknown ? reservedCny : 0, exchangeRate,
                             traceId, started, unknown ? "UNKNOWN" : "FAILED", safe(error));
                     if (unknown) credentials.releaseUnknown(route.credentialId());
                     else credentials.recordFailure(route.credentialId(), error);
@@ -203,7 +213,7 @@ public class UniversalModelService {
                     Schedulers.boundedElastic().schedule(() -> {
                         String reason = "Responses stream ended without a terminal event: " + signal;
                         settlement.markUnknown(reservation, reason);
-                        writeLog(auth, route, Usage.zero(), reservedQuote, traceId, started,
+                        writeLog(auth, route, Usage.zero(), reservedQuote, reservedCny, exchangeRate, traceId, started,
                                 "UNKNOWN", reason);
                         credentials.releaseUnknown(route.credentialId());
                     });
@@ -232,14 +242,16 @@ public class UniversalModelService {
         int estimatedInput = Math.max(1, (file == null ? 0 : file.length) / 3);
         ObjectNode billingPayload = authBody.deepCopy();
         fields.forEach(billingPayload::put);
+        BigDecimal exchangeRate = money().usdCnyRate();
         PricingQuote reservedQuote = quote(route.mapping(), billingPayload, estimatedInput, 0, 0, 0);
-        long reservedAmount = reservedQuote.saleAmount();
+        long reservedAmount = money().usdToCnyAmount(reservedQuote.saleAmount(), exchangeRate);
         String traceId = "req_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         GatewaySettlementService.Reservation reservation = settlement.reserve(auth.token(), auth.user(),
                 estimatedInput, reservedAmount, traceId, model);
         String path = route.mapping().getEndpointPath() == null || route.mapping().getEndpointPath().isBlank()
                 ? defaultPath : route.mapping().getEndpointPath();
         long started = System.currentTimeMillis();
+        AtomicBoolean settlementHandled = new AtomicBoolean(false);
         java.util.Map<String, String> upstreamFields = new java.util.HashMap<>(fields);
         upstreamFields.put("model", route.mapping().getChannelModelName());
         return haoee.multipart(route.channel(), route.mapping().getChannelModelName(), path, partName,
@@ -248,14 +260,28 @@ public class UniversalModelService {
                 .map(response -> {
                     Usage usage = usage(response, estimatedInput);
                     PricingQuote actualQuote = quote(route.mapping(), billingPayload, usage.input(), usage.output(), usage.cacheRead(), usage.cacheWrite());
-                    long actual = actualQuote.saleAmount();
-                    settlement.settle(reservation, Math.max(1, usage.input() + usage.output()), actual, protocol + " " + model + " (" + traceId + ")");
-                    writeLog(auth, route, usage, actualQuote, traceId, started, "SUCCESS", null);
+                    long actualCny = money().usdToCnyAmount(actualQuote.saleAmount(), exchangeRate);
+                    long actualCostCny = money().usdToCnyAmount(actualQuote.costAmount(), exchangeRate);
+                    try {
+                        settleUsage(reservation, Math.max(1, usage.input() + usage.output()), actualCny, actualCostCny,
+                                protocol + " " + model + " (" + traceId + ")");
+                    } catch (RuntimeException settlementError) {
+                        settlementHandled.set(true);
+                        settlement.markUnknown(reservation, safe(settlementError));
+                        writeLog(auth, route, usage, actualQuote, actualCny, exchangeRate, traceId, started, "UNKNOWN", safe(settlementError));
+                        idempotency.unknown(claim, settlementError, "MODEL_RESPONSE", traceId);
+                        credentials.releaseUnknown(route.credentialId());
+                        throw settlementError;
+                    }
+                    writeLog(auth, route, usage, actualQuote, actualCny, exchangeRate, traceId, started, "SUCCESS", null);
                     idempotency.complete(claim, 200, response, "MODEL_RESPONSE", traceId);
                     credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
                     return response;
                 })
                 .onErrorResume(error -> {
+                    if (settlementHandled.get()) {
+                        return Mono.error(error);
+                    }
                     boolean unknown = ambiguousTimeout(error);
                     if (unknown) settlement.markUnknown(reservation, safe(error));
                     else settlement.release(reservation, safe(error));
@@ -290,8 +316,9 @@ public class UniversalModelService {
         streamOptions.put("include_usage", true);
         int estimatedInput = estimateInput(payload);
         int estimatedOutput = estimatedOutput(payload, "chat-completions");
+        BigDecimal exchangeRate = money().usdCnyRate();
         PricingQuote reservedQuote = quote(route.mapping(), payload, estimatedInput, estimatedOutput, 0, 0);
-        long reservedAmount = reservedQuote.saleAmount();
+        long reservedAmount = money().usdToCnyAmount(reservedQuote.saleAmount(), exchangeRate);
         GatewaySettlementService.Reservation reservation = settlement.reserve(auth.token(), auth.user(),
                 estimatedInput + estimatedOutput, reservedAmount, traceId, auth.model());
         AtomicReference<Usage> observed = new AtomicReference<>(Usage.zero());
@@ -309,8 +336,15 @@ public class UniversalModelService {
                 })
                 .doFinally(signal -> Schedulers.boundedElastic().schedule(() -> {
                     if (!finished.compareAndSet(false, true)) return;
-                    Usage actual = observed.get();
                     boolean complete = signal == reactor.core.publisher.SignalType.ON_COMPLETE;
+                    if (!complete && streamedBytes.get() == 0 && signal == reactor.core.publisher.SignalType.ON_ERROR) {
+                        settlement.release(reservation, "Streaming request failed before any data was emitted");
+                        writeLog(auth, route, Usage.zero(), PricingQuote.zero(route.mapping()), 0, exchangeRate,
+                                traceId, started, "FAILED", "Streaming request failed before any data was emitted");
+                        credentials.recordFailure(route.credentialId(), new IllegalStateException("Streaming failed before first chunk"));
+                        return;
+                    }
+                    Usage actual = observed.get();
                     if (actual.input() == 0 && actual.output() == 0) {
                         actual = new Usage(estimatedInput,
                                 complete ? Math.max(1, streamedBytes.get() / 3) : 0, 0, 0);
@@ -318,12 +352,21 @@ public class UniversalModelService {
                     PricingQuote finalQuote = complete
                             ? quote(route.mapping(), payload, actual.input(), actual.output(), actual.cacheRead(), actual.cacheWrite())
                             : reservedQuote;
-                    long charge = finalQuote.saleAmount();
-                    settlement.settle(reservation, Math.max(1, actual.input() + actual.output()), charge, "Streaming API usage " + auth.model() + " (" + traceId + ")");
-                    writeLog(auth, route, actual, finalQuote, traceId, started,
-                            complete ? "SUCCESS" : "UNKNOWN", complete ? null : "Streaming request ended before a final usage event");
-                    if (complete) credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
-                    else credentials.releaseUnknown(route.credentialId());
+                    long chargeCny = money().usdToCnyAmount(finalQuote.saleAmount(), exchangeRate);
+                    long costCny = money().usdToCnyAmount(finalQuote.costAmount(), exchangeRate);
+                    try {
+                        settleUsage(reservation, Math.max(1, actual.input() + actual.output()), chargeCny, costCny,
+                                "Streaming API usage " + auth.model() + " (" + traceId + ")");
+                        writeLog(auth, route, actual, finalQuote, chargeCny, exchangeRate, traceId, started,
+                                complete ? "SUCCESS" : "UNKNOWN", complete ? null : "Streaming request ended before a final usage event");
+                        if (complete) credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
+                        else credentials.releaseUnknown(route.credentialId());
+                    } catch (RuntimeException settlementError) {
+                        settlement.markUnknown(reservation, safe(settlementError));
+                        writeLog(auth, route, actual, finalQuote, chargeCny, exchangeRate, traceId, started,
+                                "UNKNOWN", safe(settlementError));
+                        credentials.releaseUnknown(route.credentialId());
+                    }
                 }));
     }
 
@@ -337,16 +380,25 @@ public class UniversalModelService {
         Route route = route(auth.model(), protocol, sessionKey(request), false);
         ObjectNode payload = (ObjectNode) request.deepCopy(); payload.put("model", route.mapping().getChannelModelName());
         int input = estimateInput(payload), output = estimatedOutput(payload, protocol);
+        BigDecimal exchangeRate = money().usdCnyRate();
         PricingQuote quote = quote(route.mapping(), payload, input, output, 0, 0);
-        GatewaySettlementService.Reservation reservation = settlement.reserve(auth.token(), auth.user(), Math.max(1, input + output), quote.saleAmount(), traceId, auth.model());
+        long quoteCny = money().usdToCnyAmount(quote.saleAmount(), exchangeRate);
+        long costCny = money().usdToCnyAmount(quote.costAmount(), exchangeRate);
+        GatewaySettlementService.Reservation reservation = settlement.reserve(auth.token(), auth.user(), Math.max(1, input + output), quoteCny, traceId, auth.model());
         long started = System.currentTimeMillis();
         AtomicBoolean completed = new AtomicBoolean(false);
         return haoee.streamEvents(route.channel(), route.mapping().getChannelModelName(), path, payload)
                 .doOnComplete(() -> {
                     if (completed.compareAndSet(false, true)) {
-                        settlement.settle(reservation, Math.max(1, input + output), quote.saleAmount(), "Streaming " + protocol + " " + auth.model());
-                        writeLog(auth, route, new Usage(input, output, 0, 0), quote, traceId, started, "SUCCESS", null);
-                        credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
+                        try {
+                            settleUsage(reservation, Math.max(1, input + output), quoteCny, costCny, "Streaming " + protocol + " " + auth.model());
+                            writeLog(auth, route, new Usage(input, output, 0, 0), quote, quoteCny, exchangeRate, traceId, started, "SUCCESS", null);
+                            credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
+                        } catch (RuntimeException settlementError) {
+                            settlement.markUnknown(reservation, safe(settlementError));
+                            writeLog(auth, route, new Usage(input, output, 0, 0), quote, quoteCny, exchangeRate, traceId, started, "UNKNOWN", safe(settlementError));
+                            credentials.releaseUnknown(route.credentialId());
+                        }
                     }
                 }).doOnError(error -> {
                     if (completed.compareAndSet(false, true)) {
@@ -640,7 +692,21 @@ public class UniversalModelService {
         return value == null || value.signum() < 0 ? BigDecimal.ZERO : value;
     }
 
-    private void writeLog(AuthContext auth, Route route, Usage usage, PricingQuote quote, String traceId,
+    private void settleUsage(GatewaySettlementService.Reservation reservation, int actualTokens,
+                             long actualAmountCny, long actualCostCny, String remark) {
+        if (actualCostCny > 0) {
+            settlement.settle(reservation, actualTokens, actualAmountCny, actualCostCny, remark);
+        } else {
+            settlement.settle(reservation, actualTokens, actualAmountCny, remark);
+        }
+    }
+
+    private MoneyService money() {
+        return moneyService == null ? new MoneyService(new BigDecimal("6.76693506")) : moneyService;
+    }
+
+    private void writeLog(AuthContext auth, Route route, Usage usage, PricingQuote quote,
+                          long settlementAmountCny, BigDecimal exchangeRate, String traceId,
                           long started, String status, String error) {
         Log row = Log.builder().organizationId(auth.token().getOrganizationId()).userId(auth.user().getId())
                 .tokenId(auth.token().getId()).tokenKey(apiKeys.keyPreview(auth.token())).model(auth.model())
@@ -652,7 +718,10 @@ public class UniversalModelService {
                 .totalTokens(usage.input() + usage.output()).cost(quote.saleAmount()).saleAmount(quote.saleAmount())
                 .costAmount(quote.costAmount()).totalAmount(quote.saleAmount())
                 .grossProfit(quote.saleAmount() - quote.costAmount()).billingUnit(quote.unit())
-                .billableQuantity(quote.quantity()).unitSalePrice(quote.saleUnitPrice()).unitCostPrice(quote.costUnitPrice()).status(status)
+                .billableQuantity(quote.quantity()).unitSalePrice(quote.saleUnitPrice()).unitCostPrice(quote.costUnitPrice())
+                .modelCurrency("USD").modelAmountScale(amountScale)
+                .settlementAmount(settlementAmountCny).settlementCurrency("CNY").exchangeRate(exchangeRate)
+                .status(status)
                 .traceId(traceId).latencyMs(System.currentTimeMillis() - started).errorMessage(error)
                 .createdAt(LocalDateTime.now()).build();
         logs.insert(row);

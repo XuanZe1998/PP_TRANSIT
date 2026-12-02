@@ -191,8 +191,242 @@ public class TransitService {
 
     public Flux<ServerSentEvent<String>> chatCompletionsStream(String authorization, ChatRequest request,
                                                                String clientIp) {
-        request.setStream(false);
-        return chatCompletions(authorization, request, clientIp).flatMapMany(streamAdapter::encode);
+        ChatPayloadPolicy.validateRequest(request, maxRequestContentBytes);
+        String rawToken = extractToken(authorization);
+        Token callerToken = validateToken(rawToken, request.getModel(), clientIp);
+        long startedAt = System.currentTimeMillis();
+        String traceId = "req_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        String tokenKey = apiKeyService.keyPreview(callerToken);
+        rateLimiter.checkToken(callerToken);
+        if (callerToken.getUserId() == null) {
+            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "API Key has no billable owner");
+        }
+        User caller = userMapper.selectById(callerToken.getUserId());
+        if (caller == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "API Key owner no longer exists");
+        }
+        if (!"ACTIVE".equalsIgnoreCase(Objects.toString(caller.getStatus(), "ACTIVE"))) {
+            updateQuotaAndLog(callerToken, null, tokenKey, request.getModel(), 0, 0, 0, 0, "FAILED", traceId, startedAt, "USER_SUSPENDED", BillingBreakdown.zero());
+            return Flux.error(new ResponseStatusException(HttpStatus.FORBIDDEN, "User is suspended"));
+        }
+        String publicModel = request.getModel();
+        List<ModelMapping> mappings = modelMappingMapper.selectList(
+                new LambdaQueryWrapper<ModelMapping>()
+                        .eq(ModelMapping::getPublicModelName, publicModel)
+                        .eq(ModelMapping::isEnabled, true)
+                        .eq(ModelMapping::isBillingEnabled, true)
+                        .orderByDesc(ModelMapping::getPriority)
+        ).stream().filter(PublicPricingPolicy::hasRequiredSale).toList();
+        if (mappings.isEmpty()) {
+            updateQuotaAndLog(callerToken, null, tokenKey, publicModel, 0, 0, 0, 0, "FAILED", traceId, startedAt, "MODEL_NOT_MAPPED", BillingBreakdown.zero());
+            return Flux.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "No available channel for model: " + publicModel));
+        }
+        priceTierService.attach(mappings);
+        mappings.forEach(mapping -> mapping.setBillingServiceTier(request.getServiceTier()));
+        List<Route> routes = routePlanner.plan(mappings.stream()
+                        .map(candidate -> new ChannelRoutePlanner.Candidate(candidate,
+                                channelSecretService.reveal(channelMapper.selectById(candidate.getChannelId()))))
+                        .filter(candidate -> isRoutable(candidate.channel()))
+                        .toList()).stream()
+                .map(candidate -> new Route(candidate.mapping(), candidate.channel()))
+                .toList();
+        if (routes.isEmpty()) {
+            updateQuotaAndLog(callerToken, null, tokenKey, publicModel, 0, 0, 0, 0, "FAILED", traceId, startedAt, "NO_HEALTHY_CHANNEL", BillingBreakdown.zero());
+            return Flux.error(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No healthy channel for model: " + publicModel));
+        }
+        boolean nativeSupported = routes.stream().anyMatch(route -> {
+            try {
+                return providerGatewayFactory.resolve(route.channel().getType()).supportsNativeStream(route.channel());
+            } catch (RuntimeException ignored) {
+                return false;
+            }
+        });
+        if (!nativeSupported) {
+            request.setStream(false);
+            return executeChat(callerToken, request, clientIp).flatMapMany(streamAdapter::encode);
+        }
+        if (sensitiveWordService != null && objectMapper != null) {
+            sensitiveWordService.scanJson(traceId, callerToken.getOrganizationId(), caller.getId(),
+                    callerToken.getId(), publicModel, objectMapper.valueToTree(request));
+        }
+        BigDecimal customerPriceRatio = userPriceRatio(caller.getGroupId());
+        BigDecimal exchangeRate = money().usdCnyRate();
+        int estimatedPromptTokens = ChatPayloadPolicy.estimateRequestTokens(request);
+        int estimatedCompletionTokens = request.getMaxTokens() == null
+                ? Math.max(1, defaultMaxOutputTokens) : request.getMaxTokens();
+        int reservedTokens;
+        try {
+            reservedTokens = Math.addExact(estimatedPromptTokens, estimatedCompletionTokens);
+        } catch (ArithmeticException overflow) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Requested token budget is too large");
+        }
+        long reservedSourceAmount = routes.stream()
+                .mapToLong(route -> calculateBilling(route.mapping(), estimatedPromptTokens,
+                        estimatedCompletionTokens, 0, 0, customerPriceRatio, exchangeRate).totalAmount())
+                .max().orElse(0L);
+        long reservedAmount = money().usdToCnyAmount(reservedSourceAmount, exchangeRate);
+        GatewaySettlementService.Reservation reservation = settlementService.reserve(
+                callerToken, caller, reservedTokens, reservedAmount, traceId, publicModel);
+        try {
+            settlementService.captureSourceSnapshot(traceId, reservedSourceAmount, amountScale, exchangeRate);
+        } catch (RuntimeException snapshotFailure) {
+            try { settlementService.release(reservation, "pricing snapshot failed"); }
+            catch (RuntimeException releaseFailure) { snapshotFailure.addSuppressed(releaseFailure); }
+            throw snapshotFailure;
+        }
+        List<Route> streamRoutes = routes.stream().filter(route -> {
+            try {
+                return providerGatewayFactory.resolve(route.channel().getType()).supportsNativeStream(route.channel());
+            } catch (RuntimeException ignored) {
+                return false;
+            }
+        }).toList();
+        return executeNativeStream(streamRoutes, 0, callerToken, tokenKey, request, publicModel, traceId,
+                startedAt, estimatedPromptTokens, customerPriceRatio, exchangeRate, reservation);
+    }
+
+    private Flux<ServerSentEvent<String>> executeNativeStream(
+            List<Route> routes, int index, Token callerToken, String tokenKey, ChatRequest request,
+            String publicModel, String traceId, long startedAt, int estimatedPromptTokens,
+            BigDecimal customerPriceRatio, BigDecimal exchangeRate,
+            GatewaySettlementService.Reservation reservation) {
+        if (index >= routes.size()) {
+            return Flux.error(new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    "All upstream channels failed for model: " + publicModel));
+        }
+        Route route = routes.get(index);
+        java.util.concurrent.atomic.AtomicBoolean firstChunkEmitted = new java.util.concurrent.atomic.AtomicBoolean(false);
+        java.util.concurrent.atomic.AtomicBoolean finalized = new java.util.concurrent.atomic.AtomicBoolean(false);
+        java.util.concurrent.atomic.AtomicInteger streamedBytes = new java.util.concurrent.atomic.AtomicInteger(0);
+        java.util.concurrent.atomic.AtomicReference<ChatResponse.Usage> observedUsage = new java.util.concurrent.atomic.AtomicReference<>();
+        long routeStartedAt = System.currentTimeMillis();
+
+        return Flux.defer(() -> {
+                    channelUrlPolicy.validate(route.channel().getBaseUrl());
+                    rateLimiter.checkChannel(route.channel());
+                    ProviderCredentialService.SelectedCredential credential = null;
+                    if (providerCredentialService != null) {
+                        String stickySession = request.getPreviousResponseId() == null || request.getPreviousResponseId().isBlank()
+                                ? request.getSessionId() : request.getPreviousResponseId();
+                        credential = providerCredentialService.select(route.channel(), publicModel, stickySession, false);
+                        route.channel().setApiKey(credential.secret());
+                        route.channel().setAuthContext(credential.authContext());
+                        route.channel().setSelectedCredentialId(credential.id());
+                    }
+                    ProviderGateway gateway = providerGatewayFactory.resolve(route.channel().getType());
+                    log.info("Streaming request {} for {} to channel {} (provider: {}, model: {})",
+                            traceId, publicModel, route.channel().getName(), route.channel().getType(),
+                            route.mapping().getChannelModelName());
+                    return gateway.chatCompletionsStream(route.channel(), request, publicModel,
+                            route.mapping().getChannelModelName());
+                })
+                .map(raw -> {
+                    firstChunkEmitted.set(true);
+                    if (raw != null) {
+                        streamedBytes.addAndGet(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
+                        extractStreamUsage(raw, observedUsage);
+                    }
+                    return ServerSentEvent.builder(raw).build();
+                })
+                .onErrorResume(error -> {
+                    Long failedCredential = route.channel().getSelectedCredentialId();
+                    if (providerCredentialService != null) {
+                        providerCredentialService.recordFailure(failedCredential, error);
+                    }
+                    if (isChannelFault(error)) {
+                        Schedulers.boundedElastic().schedule(() -> channelHealthService.recordFailure(route.channel(), error));
+                    }
+                    // Critical rule: NEVER switch channels after any content has been emitted to the client.
+                    if (!firstChunkEmitted.get() && index + 1 < routes.size() && isRetryableUpstreamError(error)) {
+                        log.warn("Stream channel {} failed before first chunk for {}; falling back: {}",
+                                route.channel().getName(), traceId, safeMessage(error));
+                        return executeNativeStream(routes, index + 1, callerToken, tokenKey, request, publicModel,
+                                traceId, startedAt, estimatedPromptTokens, customerPriceRatio, exchangeRate, reservation);
+                    }
+                    if (finalized.compareAndSet(false, true)) {
+                        Schedulers.boundedElastic().schedule(() -> {
+                            boolean unknown = firstChunkEmitted.get() || isAmbiguousTimeout(error);
+                            if (unknown) {
+                                settlementService.markUnknown(reservation, safeMessage(error));
+                                updateQuotaAndLog(callerToken, route.channel(), tokenKey, publicModel, 0, 0, 0, 0,
+                                        "UNKNOWN", traceId, startedAt, safeMessage(error), BillingBreakdown.zero());
+                            } else {
+                                settlementService.release(reservation, safeMessage(error));
+                                updateQuotaAndLog(callerToken, route.channel(), tokenKey, publicModel, 0, 0, 0, 0,
+                                        "FAILED", traceId, startedAt, safeMessage(error), BillingBreakdown.zero());
+                            }
+                        });
+                    }
+                    return Flux.error(error);
+                })
+                .doFinally(signal -> {
+                    if (!finalized.compareAndSet(false, true)) return;
+                    if (signal == reactor.core.publisher.SignalType.ON_ERROR) return;
+                    Schedulers.boundedElastic().schedule(() -> {
+                        boolean complete = signal == reactor.core.publisher.SignalType.ON_COMPLETE;
+                        ChatResponse.Usage usage = observedUsage.get();
+                        boolean estimated = usage == null || (usage.getPromptTokens() == null && usage.getCompletionTokens() == null);
+                        int prompt = !estimated && usage.getPromptTokens() != null ? Math.max(0, usage.getPromptTokens()) : estimatedPromptTokens;
+                        int completion = !estimated && usage.getCompletionTokens() != null
+                                ? Math.max(0, usage.getCompletionTokens())
+                                : Math.max(1, streamedBytes.get() / 3);
+                        int total = Math.addExact(prompt, completion);
+                        int cacheRead = usage == null ? 0 : Math.min(prompt, usage.cacheReadTokens());
+                        int cacheWrite = usage == null ? 0 : Math.min(Math.max(0, prompt - cacheRead), usage.cacheWriteTokens());
+                        BillingBreakdown billing = calculateBilling(route.mapping(), prompt, completion,
+                                cacheRead, cacheWrite, customerPriceRatio, exchangeRate);
+                        if (!complete) {
+                            settlementService.markUnknown(reservation, "Stream ended with signal: " + signal);
+                            updateQuotaAndLog(callerToken, route.channel(), tokenKey, publicModel, prompt, completion,
+                                    cacheRead, cacheWrite, total, "UNKNOWN", traceId, startedAt,
+                                    "Stream ended with signal: " + signal, billing);
+                            return;
+                        }
+                        try {
+                            long costCny = money().usdToCnyAmount(billing.totalCostAmount(), exchangeRate);
+                            settleUsage(reservation, total, billing.settlementAmount(), costCny,
+                                    "Streaming API usage " + publicModel + " (" + traceId + ")");
+                            channelHealthService.recordSuccess(route.channel(), System.currentTimeMillis() - routeStartedAt);
+                            if (providerModelCatalogService != null) {
+                                providerModelCatalogService.recordRouteSuccess(route.channel(), route.mapping().getChannelModelName());
+                            }
+                            if (providerCredentialService != null && route.channel().getSelectedCredentialId() != null) {
+                                providerCredentialService.recordSuccess(route.channel().getSelectedCredentialId(),
+                                        System.currentTimeMillis() - routeStartedAt, total);
+                            }
+                            updateQuotaAndLog(callerToken, route.channel(), tokenKey, publicModel, prompt, completion,
+                                    cacheRead, cacheWrite, total, estimated ? "SUCCESS_ESTIMATED" : "SUCCESS",
+                                    traceId, startedAt, null, billing);
+                        } catch (RuntimeException settlementError) {
+                            settlementService.markUnknown(reservation, safeMessage(settlementError));
+                            updateQuotaAndLog(callerToken, route.channel(), tokenKey, publicModel, prompt, completion,
+                                    cacheRead, cacheWrite, total, "UNKNOWN", traceId, startedAt,
+                                    safeMessage(settlementError), billing);
+                        }
+                    });
+                });
+    }
+
+    private void extractStreamUsage(String raw, java.util.concurrent.atomic.AtomicReference<ChatResponse.Usage> target) {
+        if (objectMapper == null || raw == null || raw.isBlank() || "[DONE]".equals(raw.trim())) return;
+        try {
+            com.fasterxml.jackson.databind.JsonNode node = objectMapper.readTree(raw);
+            if (node != null && node.hasNonNull("usage")) {
+                ChatResponse.Usage parsed = objectMapper.convertValue(node.get("usage"), ChatResponse.Usage.class);
+                if (parsed != null) target.set(parsed);
+            }
+        } catch (Exception ignored) {
+            // Non-JSON or partial chunk; keep streaming uninterrupted.
+        }
+    }
+
+    private void settleUsage(GatewaySettlementService.Reservation reservation, int totalTokens,
+                             long settlementAmountCny, long actualCostCny, String remark) {
+        if (actualCostCny > 0) {
+            settlementService.settle(reservation, totalTokens, settlementAmountCny, actualCostCny, remark);
+        } else {
+            settlementService.settle(reservation, totalTokens, settlementAmountCny, remark);
+        }
     }
 
     public Mono<ChatResponse> chatCompletions(Token callerToken, ChatRequest request, String clientIp) {
@@ -319,8 +553,9 @@ public class TransitService {
                     resp.setBilling(billingDetails(routeMapping, prompt, cacheRead, cacheWrite, customerPriceRatio,
                             billing, traceId));
                     String settlementRemark = "API usage " + publicModel + " (" + traceId + ")";
+                    long actualCostCny = money().usdToCnyAmount(billing.totalCostAmount(), exchangeRate);
                     try {
-                        settlementService.settle(reservation, total, billing.settlementAmount(), settlementRemark);
+                        settleUsage(reservation, total, billing.settlementAmount(), actualCostCny, settlementRemark);
                     } catch (RuntimeException settlementError) {
                         settlementHandled.set(true);
                         // Upstream has already fulfilled the request and incurred cost.

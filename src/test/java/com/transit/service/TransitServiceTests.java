@@ -199,6 +199,77 @@ class TransitServiceTests {
     }
 
     @Test
+    void nativeStreamingFailsOverBeforeFirstChunkAndSettlesFinalUsage() {
+        ReflectionTestUtils.setField(service, "objectMapper", new com.fasterxml.jackson.databind.ObjectMapper());
+        Token token = token(14L);
+        User user = user(140L);
+        GatewaySettlementService.Reservation reservation = reservation(token, user);
+        ModelMapping primaryMapping = mapping(1L, 11L, 100);
+        ModelMapping fallbackMapping = mapping(2L, 12L, 90);
+        Channel primary = channel(11L, "primary", "primary");
+        Channel fallback = channel(12L, "fallback", "fallback");
+        arrangeBillableRequest(token, user, reservation);
+        when(apiKeyService.findBySecret("sk-stream-fo")).thenReturn(token);
+        when(mappingMapper.selectList(any())).thenReturn(List.of(primaryMapping, fallbackMapping));
+        when(channelMapper.selectById(11L)).thenReturn(primary);
+        when(channelMapper.selectById(12L)).thenReturn(fallback);
+        when(gatewayFactory.resolve("primary")).thenReturn(primaryGateway);
+        when(gatewayFactory.resolve("fallback")).thenReturn(fallbackGateway);
+        when(primaryGateway.supportsNativeStream(primary)).thenReturn(true);
+        when(fallbackGateway.supportsNativeStream(fallback)).thenReturn(true);
+        when(primaryGateway.chatCompletionsStream(any(), any(), anyString(), anyString()))
+                .thenReturn(reactor.core.publisher.Flux.error(WebClientResponseException.create(
+                        429, "Too Many Requests", HttpHeaders.EMPTY, new byte[0], null)));
+        when(fallbackGateway.chatCompletionsStream(any(), any(), anyString(), anyString()))
+                .thenReturn(reactor.core.publisher.Flux.just(
+                        "{\"id\":\"c1\",\"choices\":[{\"delta\":{\"content\":\"Hi\"}}]}",
+                        "{\"id\":\"c1\",\"choices\":[],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":1,\"total_tokens\":3}}",
+                        "[DONE]"));
+
+        StepVerifier.create(service.chatCompletionsStream("Bearer sk-stream-fo", request(), "203.0.113.10"))
+                .expectNextCount(3)
+                .verifyComplete();
+
+        verify(fallbackGateway).chatCompletionsStream(any(), any(), anyString(), anyString());
+        verify(settlementService, org.mockito.Mockito.timeout(1_000))
+                .settle(eq(reservation), eq(3), eq(14L), startsWith("Streaming API usage public-model"));
+    }
+
+    @Test
+    void nativeStreamingDoesNotSwitchChannelsAfterFirstChunkEmitted() {
+        Token token = token(16L);
+        User user = user(160L);
+        GatewaySettlementService.Reservation reservation = reservation(token, user);
+        ModelMapping primaryMapping = mapping(1L, 11L, 100);
+        ModelMapping fallbackMapping = mapping(2L, 12L, 90);
+        Channel primary = channel(11L, "primary", "primary");
+        Channel fallback = channel(12L, "fallback", "fallback");
+        arrangeBillableRequest(token, user, reservation);
+        when(apiKeyService.findBySecret("sk-stream-mid")).thenReturn(token);
+        when(mappingMapper.selectList(any())).thenReturn(List.of(primaryMapping, fallbackMapping));
+        when(channelMapper.selectById(11L)).thenReturn(primary);
+        when(channelMapper.selectById(12L)).thenReturn(fallback);
+        when(gatewayFactory.resolve("primary")).thenReturn(primaryGateway);
+        when(gatewayFactory.resolve("fallback")).thenReturn(fallbackGateway);
+        when(primaryGateway.supportsNativeStream(primary)).thenReturn(true);
+        when(fallbackGateway.supportsNativeStream(fallback)).thenReturn(true);
+        when(primaryGateway.chatCompletionsStream(any(), any(), anyString(), anyString()))
+                .thenReturn(reactor.core.publisher.Flux.concat(
+                        reactor.core.publisher.Flux.just("{\"id\":\"c1\",\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}"),
+                        reactor.core.publisher.Flux.error(WebClientResponseException.create(
+                                429, "Midstream Limit", HttpHeaders.EMPTY, new byte[0], null))));
+
+        StepVerifier.create(service.chatCompletionsStream("Bearer sk-stream-mid", request(), "203.0.113.10"))
+                .expectNextCount(1)
+                .expectError(WebClientResponseException.TooManyRequests.class)
+                .verify();
+
+        verify(fallbackGateway, never()).chatCompletionsStream(any(), any(), anyString(), anyString());
+        verify(settlementService, org.mockito.Mockito.timeout(1_000)).markUnknown(eq(reservation), anyString());
+        verify(settlementService, never()).release(any(), anyString());
+    }
+
+    @Test
     void reservationFailureStopsBeforeCallingAnyUpstream() {
         Token token = token(11L);
         User user = user(110L);
@@ -366,7 +437,7 @@ class TransitServiceTests {
                         && result.getBilling().getTotalAmount() == 72L)
                 .verifyComplete();
 
-        verify(settlementService).settle(eq(reservation), eq(1_500), eq(488L), startsWith("API usage public-model"));
+        verify(settlementService).settle(eq(reservation), eq(1_500), eq(488L), eq(210L), startsWith("API usage public-model"));
         verify(priceTierService, atLeastOnce()).select(argThat((ModelMapping item) -> "priority".equals(item.getBillingServiceTier())), anyInt());
         verify(logMapper).insert(org.mockito.ArgumentMatchers.<Log>argThat(log ->
                 log.getCacheReadTokens() == 200
