@@ -19,7 +19,7 @@
     </AdminPageToolbar>
 
 
-    <section v-if="metrics.length" class="metric-grid admin-metrics">
+    <section v-if="metrics.length" class="metric-grid admin-metrics" :class="{ 'dashboard-metrics': module === 'dashboard' }">
       <article v-for="metric in metrics" :key="metric.label" :class="['metric-card',{clickable:metric.href}]" :tabindex="metric.href?0:undefined" @click="metric.href&&router.push(metric.href)" @keyup.enter="metric.href&&router.push(metric.href)">
         <span>{{ metric.label }}</span>
         <div>
@@ -978,11 +978,11 @@ const metrics = computed<Array<{ label: string; value: string; badge: string; to
   if (module.value === 'dashboard') {
     const m = dashboard.value.metrics || {}
     return [
-      { label: '总请求', value: number(m.requests), badge: `${percent(m.successRate)} 成功`, tone: 'green', href: auditHref('requests') },
-      { label: '充值收入', value: money(m.rechargeRevenue), badge: '同期钱包实充', tone: 'green', href: '/admin/finance' },
+      { label: '总请求', value: m.requests == null ? '—' : number(m.requests), badge: `${percent(m.successRate)} 成功`, tone: 'green', href: auditHref('requests') },
+      { label: '充值收入', value: m.rechargeRevenue == null ? '—' : money(m.rechargeRevenue), badge: '同期钱包实充', tone: 'green', href: '/admin/finance' },
       { label: '实际消费收入', value: formatUsd(m.revenue), badge: `上游成本 ${formatUsd(m.cost)}`, tone: 'blue', href: auditHref('revenue') },
       { label: '平台毛利', value: formatUsd(m.grossProfit), badge: `毛利率 ${percent(m.grossMargin)}`, tone: 'orange', href: auditHref('margin') },
-      { label: '待处理订单', value: number(m.pendingOrders), badge: `${number(m.activeUsers)} 活跃用户`, tone: 'purple', href: '/admin/other-services?tab=orders&status=pending' }
+      { label: '待处理订单', value: m.pendingOrders == null ? '—' : number(m.pendingOrders), badge: `${number(m.activeUsers)} 活跃用户`, tone: 'purple', href: '/admin/other-services?tab=orders&status=pending' }
     ]
   }
   if (module.value === 'finance') {
@@ -2845,3 +2845,9 @@ function healthType(value: string) {
 </style>
 
 <style scoped src="../features/admin-console/panels.css"></style>
+
+<style scoped>
+@media (min-width: 1360px) {
+  .metric-grid.dashboard-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+</style>
