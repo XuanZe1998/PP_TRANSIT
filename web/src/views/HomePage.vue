@@ -24,18 +24,27 @@
 
     <div class="hero-product" aria-label="Linknux product preview">
       <div class="home-code-panel">
+        <div class="home-endpoint-bar">
+          <span>Base URL</span>
+          <code>https://api.linknux.com/v1</code>
+          <button type="button" class="home-copy-btn" :class="{ copied: endpointCopied }" @click="copyEndpoint">{{ endpointCopied ? '已复制' : '复制' }}</button>
+        </div>
         <div class="home-code-tabs">
           <div class="home-code-tab-list" role="tablist">
             <button v-for="tab in sdkTabs" :key="tab.id" type="button" role="tab" :aria-selected="activeSdk === tab.id" :class="{ active: activeSdk === tab.id }" @click="activeSdk = tab.id">{{ tab.label }}</button>
           </div>
-          <button type="button" class="home-copy-btn" @click="copySnippet">{{ copied ? '已复制' : '复制代码' }}</button>
+          <button type="button" class="home-copy-btn" :class="{ copied }" @click="copySnippet">{{ copied ? '已复制' : '复制代码' }}</button>
         </div>
         <pre class="home-code-pre"><code>{{ activeSnippet }}</code></pre>
       </div>
       <div class="routing-stats">
         <p><strong>{{ loading ? '—' : total }}</strong><small>当前模型</small></p>
         <p><strong>{{ loading ? '—' : publisherCount }}</strong><small>模型厂商</small></p>
-        <p><strong>API</strong><small>统一协议接入</small></p>
+        <p>
+          <strong>API</strong>
+          <small v-if="!summaryError">统一协议接入</small>
+          <button v-else type="button" class="routing-retry-btn" @click="loadSummary">重试</button>
+        </p>
       </div>
     </div>
 
@@ -55,10 +64,12 @@ type ModelSummary = { total: number; publisherCount: number }
 const route = useRoute()
 const router = useRouter()
 const loading = ref(false)
+const summaryError = ref(false)
 const total = ref<number | string>('—')
 const publisherCount = ref<number | string>('—')
 const activeSdk = ref<'curl' | 'python' | 'node'>('curl')
 const copied = ref(false)
+const endpointCopied = ref(false)
 
 const sdkTabs = [
   { id: 'curl' as const, label: 'cURL' },
@@ -101,6 +112,17 @@ console.log(resp.choices[0].message.content)`
 
 const activeSnippet = computed(() => snippets[activeSdk.value])
 
+async function copyEndpoint() {
+  try {
+    await navigator.clipboard.writeText('https://api.linknux.com/v1')
+    endpointCopied.value = true
+    window.setTimeout(() => { endpointCopied.value = false }, 1800)
+  } catch {
+    endpointCopied.value = false
+    ElMessage.error('复制失败')
+  }
+}
+
 async function copySnippet() {
   try {
     await navigator.clipboard.writeText(activeSnippet.value)
@@ -138,24 +160,28 @@ const openAuth = (mode: 'login' | 'register') => router.replace({
   query: { ...route.query, auth: mode }
 })
 
-onMounted(async () => {
+async function loadSummary() {
   loading.value = true
+  summaryError.value = false
   try {
     const { data } = await http.get<ModelSummary>('/api/public/models/summary', { timeout: 5000 })
     total.value = data.total
     publisherCount.value = data.publisherCount
   } catch {
     total.value = publisherCount.value = '—'
+    summaryError.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadSummary)
 </script>
 
 <style scoped>
 .home-code-panel {
-  background: var(--lnx-code-bg, var(--lnx-code-bg));
-  color: var(--lnx-code-text, var(--lnx-text));
+  background: var(--lnx-code-bg);
+  color: var(--lnx-code-text);
   border-radius: 12px;
   border: 1px solid var(--lnx-line);
   overflow: hidden;
@@ -163,12 +189,39 @@ onMounted(async () => {
   flex-direction: column;
 }
 
+.home-endpoint-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: rgba(255, 255, 255, .04);
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  font-size: 12px;
+}
+
+.home-endpoint-bar span {
+  color: rgba(226, 234, 245, .68);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.home-endpoint-bar code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lnx-code-text);
+  font-family: var(--lnx-font-mono);
+}
+
 .home-code-tabs {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--lnx-line) 8%, transparent);
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
 .home-code-tab-list {
@@ -178,12 +231,44 @@ onMounted(async () => {
 
 .home-code-tab-list button,
 .home-copy-btn {
-  border: 1px solid color-mix(in srgb, var(--lnx-line) 14%, transparent);
+  border: 1px solid rgba(226, 234, 245, .18);
   background: transparent;
-  color: var(--lnx-text-muted);
+  color: var(--lnx-code-text);
   font-size: 12px;
+  font-weight: 600;
   padding: 5px 10px;
-  border-radius: 7px;
+  border-radius: var(--lnx-radius-control);
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.home-code-tab-list button:hover,
+.home-copy-btn:hover {
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(226, 234, 245, .36);
+}
+
+.home-code-tab-list button:focus-visible,
+.home-copy-btn:focus-visible,
+.routing-retry-btn:focus-visible {
+  outline: 2px solid var(--lnx-brand-500);
+  outline-offset: 2px;
+}
+
+.home-copy-btn.copied {
+  border-color: var(--lnx-success);
+  color: #6ee7b7;
+}
+
+.routing-retry-btn {
+  margin-top: 2px;
+  padding: 2px 8px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text-link);
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
 

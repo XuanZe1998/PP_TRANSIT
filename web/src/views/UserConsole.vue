@@ -209,7 +209,7 @@
           </section>
         </section>
 
-        <UserKeysPanel v-else-if="current.key === 'keys'" :state="keysFeature" />
+        <UserKeysPanel v-else-if="current.key === 'keys'" :state="keysFeature" :base-url="gatewayBaseUrl" />
 
         <PlaygroundPanel v-else-if="current.key === 'playground'" :state="playgroundFeature" :dashboard="dashboard" />
 
@@ -282,7 +282,11 @@ import { normalizeModelCatalog, type CallableModel } from '@/utils/modelCatalog'
 
 const router = useRouter()
 const route = useRoute()
-const sidebarHidden = ref(false)
+const USER_SIDEBAR_KEY = 'linknux.user.sidebarHidden'
+const sidebarHidden = ref(typeof window !== 'undefined' && window.localStorage.getItem(USER_SIDEBAR_KEY) === '1')
+watch(sidebarHidden, (hidden) => {
+  if (typeof window !== 'undefined') window.localStorage.setItem(USER_SIDEBAR_KEY, hidden ? '1' : '0')
+})
 const mobileMenuOpen = ref(false)
 const currentUser = computed(() => getUser())
 const dashboard = ref<any>({ stats: {}, tokens: [], recentLogs: [], models: [], modelCatalog: [] as CallableModel[] })

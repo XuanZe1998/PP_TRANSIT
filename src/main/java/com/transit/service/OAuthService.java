@@ -342,10 +342,12 @@ public class OAuthService {
             if ((user.getDisplayName() == null || user.getDisplayName().isBlank()) && !username.isBlank()) user.setDisplayName(username.substring(0, Math.min(80, username.length())));
             if ((user.getAvatarPath() == null || user.getAvatarPath().isBlank()) && avatarStorageService != null) {
                 String avatarUrl = Objects.toString(userInfo.get(provider.equals("github") ? "avatar_url" : "picture"), "");
-                String host;
-                try { host = java.net.URI.create(avatarUrl).getHost(); } catch(Exception ignored) { host = null; }
-                if (host != null && (host.equals("avatars.githubusercontent.com") || host.endsWith(".googleusercontent.com"))) {
-                    try { byte[] bytes=webClient.get().uri(avatarUrl).retrieve().bodyToMono(byte[].class).block(); user.setAvatarPath(avatarStorageService.storeRemote(bytes)); }
+                java.net.URI avatarUri;
+                try { avatarUri = java.net.URI.create(avatarUrl); } catch(Exception ignored) { avatarUri = null; }
+                String host = avatarUri == null ? null : avatarUri.getHost();
+                if (avatarUri != null && "https".equalsIgnoreCase(avatarUri.getScheme()) && avatarUri.getUserInfo() == null
+                        && host != null && (host.equals("avatars.githubusercontent.com") || host.endsWith(".googleusercontent.com"))) {
+                    try { byte[] bytes=webClient.get().uri(avatarUri).retrieve().bodyToMono(byte[].class).block(); user.setAvatarPath(avatarStorageService.storeRemote(bytes)); }
                     catch(Exception ignored) { /* Identity succeeds even if the optional avatar cache is unavailable. */ }
                 }
             }

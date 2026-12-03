@@ -14,7 +14,26 @@
     <el-button @click="pricingEditor?.show()">销售加价设置</el-button>
    </template>
   </AdminPageToolbar>
-  <div class="actions"><el-button v-for="metric in metrics" :key="metric.key" text @click="showMetric(metric.state)">{{metric.label}} {{summary[metric.key] ?? '—'}}</el-button></div>
+  <div class="gateway-kpi-strip">
+    <button
+      v-for="metric in metrics"
+      :key="metric.key"
+      type="button"
+      class="gateway-kpi-item"
+      :class="{ active: tab === 'models' && modelState === metric.state }"
+      @click="showMetric(metric.state)"
+    >
+      <span>{{ metric.label }}</span>
+      <strong>{{ summary[metric.key] ?? '—' }}</strong>
+    </button>
+  </div>
+  <div v-if="activeScopeSummary.length" class="gateway-scope-bar">
+    <div class="gateway-scope-tags">
+      <span class="gateway-scope-label">当前作用域</span>
+      <el-tag v-for="item in activeScopeSummary" :key="item" size="small" effect="plain">{{ item }}</el-tag>
+    </div>
+    <el-button link type="primary" size="small" @click="clearScope">返回全部</el-button>
+  </div>
   <el-tabs v-model="tab" @tab-change="tabChanged"><el-tab-pane label="上游与分组" name="channels"/><el-tab-pane label="模型与定价" name="models"/><el-tab-pane label="运行记录" name="records"/></el-tabs>
   <el-alert v-if="error" :title="error" type="error" :closable="false"/>
   <section class="panel">
@@ -40,19 +59,19 @@
    <template v-else><el-radio-group v-model="recordKind" @change="filterChanged"><el-radio-button value="jobs">目录同步</el-radio-button><el-radio-button value="tests">健康与测试</el-radio-button></el-radio-group><PagedTable scrollbar-always-on :data="rows" v-loading="loading" list-id="ModelGateway-3" pagination="external"><el-table-column prop="site_name" label="上游" min-width="110"/><el-table-column show-overflow-tooltip prop="group_name" label="分组" min-width="180"/><el-table-column label="状态" width="125"><template #default="{row}"><el-tag :type="statusType(row.status,true)">{{statusLabel(row.status)}}</el-tag></template></el-table-column><el-table-column label="结果 / 原因" min-width="230"><template #default="{row}"><span :class="{'failure-text':row.status==='ERROR'}">{{row.message||'等待执行'}}</span></template></el-table-column><el-table-column prop="created_at" label="开始时间" min-width="160"/><el-table-column label="操作" width="145" fixed="right"><template #default="{row}"><el-button link @click="detail=row">详情</el-button><el-button link type="primary" @click="row.job_type==='GROUPS'?syncGroups(row.site_id):synchronize(row.channel_id)">重试</el-button></template></el-table-column></PagedTable></template>
    <ListPagination v-model:page="paging.page" v-model:size="paging.size" v-model:all="paging.all" :total="paging.total" @change="load"/>
   </section>
-  <el-dialog :model-value="!!detail" title="执行详情" width="min(640px,95vw)" @close="detail=null"><template v-if="detail"><p>状态：{{statusLabel(detail.status||detail.sync_status)}}</p><p>阶段：{{phaseLabel(detail.phase)}}</p><p>原因：{{detail.message||'历史原因未记录'}}</p><p v-if="detail.http_status">HTTP：{{detail.http_status}}</p><p>处理建议：{{detail.suggestion||'检查分组设置后重新同步'}}</p><p>时间：{{detail.finished_at||detail.created_at||'历史时间未记录'}}</p></template></el-dialog>
-   <el-dialog v-model="settingsOpen" :title="settingsKind==='site'?'站点设置':'分组设置'" width="min(570px,95vw)" @closed="clearSettingsSecrets">
+  <el-dialog :model-value="!!detail" title="执行详情" width="min(640px,94vw)" @close="detail=null"><template v-if="detail"><p>状态：{{statusLabel(detail.status||detail.sync_status)}}</p><p>阶段：{{phaseLabel(detail.phase)}}</p><p>原因：{{detail.message||'历史原因未记录'}}</p><p v-if="detail.http_status">HTTP：{{detail.http_status}}</p><p>处理建议：{{detail.suggestion||'检查分组设置后重新同步'}}</p><p>时间：{{detail.finished_at||detail.created_at||'历史时间未记录'}}</p></template><template #footer><el-button @click="detail=null">关闭</el-button></template></el-dialog>
+   <el-dialog v-model="settingsOpen" :title="settingsKind==='site'?'站点设置':'分组设置'" width="min(570px,94vw)" @closed="clearSettingsSecrets">
     <el-form label-position="top"><template v-if="settingsKind==='site' && siteOptions.find(s=>s.id===settingsId)?.adapter==='aiapibank'"><el-alert :type="accountAuth.status==='READY'?'success':accountAuth.status==='ERROR'?'error':'info'" :title="accountStatusMessage()" :closable="false"/><p>授权后同步账号可见目录，包括已获权限的“对接专用”分组；未授权时同步匿名模型广场。</p><template v-if="accountAuth.status!=='TWO_FACTOR_REQUIRED'"><el-form-item label="AiAPIBank 登录邮箱"><el-input v-model="accountAuth.email" maxlength="190" autocomplete="username"/></el-form-item><el-form-item label="AiAPIBank 登录密码（仅用于本次登录，不保存）"><el-input v-model="accountAuth.password" type="password" show-password maxlength="4096" autocomplete="current-password"/></el-form-item></template><el-form-item v-else label="6位两步验证码"><el-input v-model="accountAuth.totpCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code"/></el-form-item><div class="actions"><el-button type="primary" :loading="working" @click="authorizeAiApiBank">{{accountAuth.status==='TWO_FACTOR_REQUIRED'?'验证并同步专用分组':'登录授权并同步'}}</el-button><el-button v-if="accountAuth.authenticated||accountAuth.status==='TWO_FACTOR_REQUIRED'" :disabled="working" @click="clearAiApiBankAuthorization">移除账号授权</el-button></div></template><el-form-item label="名称"><el-input v-model="settings.name" maxlength="120"/></el-form-item><template v-if="settingsKind==='group'"><el-form-item label="分组 Key（留空保留；AiAPIBank 保存后自动同步核验）"><el-input v-model="settings.apiKey" type="password" show-password autocomplete="off"/></el-form-item><el-form-item label="启用分组"><el-switch v-model="settings.enabled"/></el-form-item><el-form-item label="自动同步"><el-switch v-model="settings.syncEnabled"/></el-form-item><el-alert type="info" title="前台渠道名称由所属站点统一维护" :closable="false"/></template><template v-if="settingsKind==='site'"><el-form-item label="前台公开名称"><el-input v-model="settings.publicName" maxlength="120"/></el-form-item><el-form-item label="公开代号（留空自动生成）"><el-input v-model="settings.publicCode"/></el-form-item><el-form-item label="徽标"><el-input v-model="settings.badgeText" maxlength="40"/><el-color-picker v-model="settings.badgeColor"/></el-form-item></template></el-form>
-   <el-alert v-if="settingsError" type="error" :title="settingsError" :closable="false"/><template #footer><el-button type="primary" :loading="working" @click="saveSettings">保存</el-button></template>
+   <el-alert v-if="settingsError" type="error" :title="settingsError" :closable="false"/><template #footer><el-button @click="settingsOpen=false">取消</el-button><el-button type="primary" :loading="working" @click="saveSettings">保存</el-button></template>
   </el-dialog>
-  <el-dialog v-model="batchOpen" title="批量处理结果"><PagedTable scrollbar-always-on :data="batchResults" list-id="ModelGateway-4"><el-table-column prop="id" label="模型 ID"/><el-table-column label="结果"><template #default="{row}"><el-tag :type="row.success?'success':row.queued?'warning':'danger'">{{row.success?'处理成功':row.queued?'已排队自动处理':'处理失败'}}</el-tag></template></el-table-column><el-table-column prop="reason" label="原因"/></PagedTable></el-dialog>
+  <el-dialog v-model="batchOpen" title="批量处理结果" width="min(680px,94vw)"><PagedTable scrollbar-always-on :data="batchResults" list-id="ModelGateway-4"><el-table-column prop="id" label="模型 ID"/><el-table-column label="结果"><template #default="{row}"><el-tag :type="row.success?'success':row.queued?'warning':'danger'">{{row.success?'处理成功':row.queued?'已排队自动处理':'处理失败'}}</el-tag></template></el-table-column><el-table-column prop="reason" label="原因"/></PagedTable><template #footer><el-button type="primary" @click="batchOpen=false">关闭</el-button></template></el-dialog>
   <GatewayModelEditor ref="modelEditor" @changed="load"/><GatewayPricingEditor ref="pricingEditor" :site-id="siteId" :group-id="groupId" @changed="load"/>
  </div>
 </template>
 <script setup lang="ts">
 import PagedTable from '@/components/PagedTable.vue'
 import AdminPageToolbar from '@/components/AdminPageToolbar.vue'
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useGatewayData } from '@/features/model-gateway/useGatewayData'
 import { useGatewayJobs } from '@/features/model-gateway/useGatewayJobs'
 import { useGatewaySettings } from '@/features/model-gateway/useGatewaySettings'
@@ -68,8 +87,35 @@ const tab=ref(['models','catalog'].includes(String(route.query.tab))?'models':['
 const modelEditor=ref<InstanceType<typeof GatewayModelEditor>>()
 const { rows, siteOptions, groupOptions, siteId, groupId, query, modelState, selected, summary,
   recordKind, loading, error, paging, siteTotal, groupTotal, siteQuery, groupQuery,
-  searchSites, searchGroups, load, reloadAll, filterChanged, siteChanged } = useGatewayData(tab)
+  searchSites, searchGroups, load, reloadAll, filterChanged, siteChanged } = useGatewayData(tab, {
+  initialQuery: route.query,
+  onSyncQuery: (next) => { void router.replace({ query: next }).catch(() => {}) }
+})
 const metrics=[{key:'models',label:'模型总数',state:''},{key:'published',label:'已发布',state:'published'},{key:'pending_price',label:'待定价',state:'pending-price'},{key:'pending_publish',label:'待发布',state:'pending-publish'}]
+const modelStateLabels:Record<string,string>={'pending-import':'待导入','pending-price':'待定价','pending-publish':'待发布',published:'已发布',disabled:'已停用'}
+const activeScopeSummary = computed(() => {
+  const tags: string[] = []
+  if (siteId.value) {
+    const name = siteOptions.value.find((s: any) => s.id === siteId.value)?.name || `站点 #${siteId.value}`
+    tags.push(`站点：${name}`)
+  }
+  if (groupId.value) {
+    const name = groupOptions.value.find((g: any) => g.id === groupId.value)?.group_name || `分组 #${groupId.value}`
+    tags.push(`分组：${name}`)
+  }
+  if (tab.value === 'models' && modelState.value) {
+    tags.push(`状态：${modelStateLabels[modelState.value] || modelState.value}`)
+  }
+  if (query.value.trim()) tags.push(`搜索：${query.value.trim()}`)
+  return tags
+})
+function clearScope() {
+  siteId.value = undefined
+  groupId.value = undefined
+  query.value = ''
+  modelState.value = ''
+  void reloadAll()
+}
 function showMetric(state:string){tab.value='models';modelState.value=state;tabChanged()}
 const working=ref(false),detail=ref<any>(null),pricingEditor=ref<InstanceType<typeof GatewayPricingEditor>>()
 
@@ -107,7 +153,30 @@ async function deleteGroup(row:any){
 
 </script>
 <style scoped>
-.gateway-workbench { display:grid; gap:16px; }.actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }.gateway-filter{width:210px}.gateway-search{width:250px}.panel{min-width: 0;padding:var(--lnx-space-3);border:1px solid var(--el-border-color);border-radius:var(--lnx-radius-card);background:var(--el-bg-color)}.failure-text{color:var(--el-color-danger)}small{color:var(--el-text-color-secondary)}
+.gateway-workbench { display:grid; gap:14px; }
+.gateway-kpi-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.gateway-kpi-item {
+  display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+  padding:12px 14px; border:1px solid var(--lnx-line); border-radius:var(--lnx-radius-card);
+  background:var(--lnx-surface); color:var(--lnx-text); cursor:pointer; text-align:left;
+}
+.gateway-kpi-item span { font-size:12px; font-weight:600; color:var(--lnx-text-muted); }
+.gateway-kpi-item strong { font-size:20px; font-variant-numeric:tabular-nums; color:var(--lnx-text); }
+.gateway-kpi-item:hover { border-color:var(--lnx-line-strong); background:var(--lnx-surface-soft); }
+.gateway-kpi-item.active { border-color:var(--lnx-brand-600); background:var(--lnx-brand-50); }
+.gateway-kpi-item.active strong { color:var(--lnx-brand-700); }
+.gateway-scope-bar {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:8px 12px; border:1px solid var(--lnx-line); border-radius:var(--lnx-radius-control);
+  background:var(--lnx-surface-soft);
+}
+.gateway-scope-tags { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+.gateway-scope-label { font-size:12px; font-weight:700; color:var(--lnx-text-muted); }
+.actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.gateway-filter{width:210px}.gateway-search{width:250px}
+.panel{min-width: 0;padding:var(--lnx-space-3);border:1px solid var(--el-border-color);border-radius:var(--lnx-radius-card);background:var(--el-bg-color)}
+.failure-text{color:var(--el-color-danger)}small{color:var(--el-text-color-secondary)}
+@media (max-width: 780px) { .gateway-kpi-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 :global(#app .gateway-workbench .el-button.gateway-delete-action) { color: var(--lnx-danger) !important; }
 :global(#app .gateway-workbench .el-button.gateway-delete-action.is-disabled) { opacity: .5; }
 </style>

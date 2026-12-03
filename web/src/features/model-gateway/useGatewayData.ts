@@ -2,15 +2,43 @@ import { onBeforeUnmount, ref, type Ref } from 'vue'
 import http, { getHttpErrorMessage } from '@/utils/http'
 import { useListPage } from '@/utils/listPage'
 
+function parsePositiveInt(value: unknown): number | undefined {
+  const num = Number(value)
+  return Number.isInteger(num) && num > 0 ? num : undefined
+}
+
+type GatewayQueryOptions = {
+  initialQuery?: Record<string, unknown>
+  onSyncQuery?: (query: Record<string, string>) => void
+}
+
 /** Server filtering and pagination; only the latest request may publish its result. */
-export function useGatewayData(tab: Ref<string>) {
+export function useGatewayData(tab: Ref<string>, options?: GatewayQueryOptions) {
+  const initial = options?.initialQuery || {}
   const rows = ref<any[]>([]), selected = ref<any[]>([])
-  const siteId = ref<number>(), groupId = ref<number>()
-  const query = ref(''), modelState = ref(''), recordKind = ref('jobs')
+  const siteId = ref<number | undefined>(parsePositiveInt(initial.siteId))
+  const groupId = ref<number | undefined>(parsePositiveInt(initial.groupId))
+  const query = ref(typeof initial.q === 'string' ? initial.q : '')
+  const modelState = ref(typeof initial.state === 'string' ? initial.state : '')
+  const recordKind = ref(initial.kind === 'tests' ? 'tests' : 'jobs')
   const summary = ref<Record<string, number>>({})
   const loading = ref(false), error = ref('')
   const paging = useListPage('gateway-' + tab.value)
+  const initialPage = parsePositiveInt(initial.page)
+  if (initialPage) paging.page = initialPage
   let generation = 0, disposed = false
+
+  function syncUrlQuery() {
+    if (!options?.onSyncQuery) return
+    const next: Record<string, string> = { tab: tab.value }
+    if (siteId.value) next.siteId = String(siteId.value)
+    if (groupId.value) next.groupId = String(groupId.value)
+    if (query.value.trim()) next.q = query.value.trim()
+    if (tab.value === 'models' && modelState.value) next.state = modelState.value
+    if (tab.value === 'records' && recordKind.value !== 'jobs') next.kind = recordKind.value
+    if (paging.page > 1) next.page = String(paging.page)
+    options.onSyncQuery(next)
+  }
 
   function optionSearch(path: string, filters: () => Record<string, unknown>) {
     const items = ref<any[]>([]), total = ref(0), query = ref('')
@@ -42,6 +70,7 @@ export function useGatewayData(tab: Ref<string>) {
 
   async function load() {
     if (disposed) return
+    syncUrlQuery()
     const current = ++generation
     const isCurrent = () => !disposed && current === generation
     const path = tab.value === 'channels' ? 'groups' : tab.value === 'records' ? recordKind.value : 'models'

@@ -7,7 +7,7 @@
           <el-option label="近 30 天" value="30" /><el-option label="自定义" value="custom" />
         </el-select>
         <el-date-picker v-if="module === 'dashboard' && dashboardPeriod === 'custom'" v-model="dashboardCustomRange" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="handleDashboardCustomRange" />
-        <el-input class="toolbar-search" v-model="query" clearable :placeholder="module === 'audit' ? '搜索 Trace、用户或模型' : '搜索当前列表'" :prefix-icon="Search" @keyup.enter="handleToolbarSearch" @clear="handleToolbarSearch" />
+        <el-input v-if="module !== 'dashboard'" class="toolbar-search" v-model="query" clearable :placeholder="module === 'audit' ? '搜索 Trace、用户或模型' : '搜索当前列表'" :prefix-icon="Search" @keyup.enter="handleToolbarSearch" @clear="handleToolbarSearch" />
       </template>
       <template #actions>
         <el-button :icon="Refresh" @click="load">刷新</el-button>

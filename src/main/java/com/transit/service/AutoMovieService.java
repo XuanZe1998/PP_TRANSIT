@@ -570,8 +570,23 @@ public class AutoMovieService {
                         reactor.core.publisher.Mono.just(new IOException("Media download returned HTTP " + response.statusCode().value())));
     }
 
+    private static final long MAX_VIDEO_DOWNLOAD_BYTES = 256L * 1024 * 1024;
+
     private void download(String url, Path target) {
-        DataBufferUtils.write(mediaRequest(webClient, url).bodyToFlux(DataBuffer.class), target).block(Duration.ofMinutes(10));
+        java.util.concurrent.atomic.AtomicLong downloaded = new java.util.concurrent.atomic.AtomicLong(0);
+        try {
+            var bounded = mediaRequest(webClient, url).bodyToFlux(DataBuffer.class).map(buffer -> {
+                if (downloaded.addAndGet(buffer.readableByteCount()) > MAX_VIDEO_DOWNLOAD_BYTES) {
+                    DataBufferUtils.release(buffer);
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "上游视频文件过大");
+                }
+                return buffer;
+            });
+            DataBufferUtils.write(bounded, target).block(Duration.ofMinutes(10));
+        } catch (RuntimeException exception) {
+            try { Files.deleteIfExists(target); } catch (IOException ignored) { }
+            throw exception;
+        }
     }
 
     private String workerId() { return "worker-" + UUID.nameUUIDFromBytes(System.getProperty("user.dir").getBytes(StandardCharsets.UTF_8)); }

@@ -1,5 +1,5 @@
 <template>
-      <el-dialog v-model="createKeyVisible" title="新建 API Key" width="480px" destroy-on-close>
+      <el-dialog v-model="createKeyVisible" title="新建 API Key" width="min(480px, 94vw)" destroy-on-close>
         <el-form label-position="top" @submit.prevent="createKey">
           <el-form-item label="名称" required>
             <el-input
@@ -47,7 +47,7 @@
       <el-dialog
         v-model="createdKeyVisible"
         title="API Key 创建成功（仅显示一次）"
-        width="560px"
+        width="min(560px, 94vw)"
         :close-on-click-modal="false"
         :close-on-press-escape="false"
         @closed="clearCreatedKey"
@@ -60,7 +60,7 @@
         />
         <div class="created-key-secret">
           <code>{{ createdKeySecret }}</code>
-          <el-button type="primary" @click="copyText(createdKeySecret, 'API Key 已复制')">复制 Key</el-button>
+          <el-button type="primary" @click="copyCreatedKey">{{ secretCopied ? '已复制' : '复制 Key' }}</el-button>
         </div>
         <template #footer>
           <el-button type="primary" @click="createdKeyVisible = false">我已安全保存</el-button>
@@ -69,11 +69,17 @@
 
 </template>
 <script setup lang="ts">
-
-import { number, copyText } from './format';
+import { ref } from 'vue';
+import { copyText } from './format';
 
 import type { useUserKeys } from './useUserKeys';
 const props = defineProps<{ state: ReturnType<typeof useUserKeys> }>()
+const secretCopied = ref(false)
+const copyCreatedKey = async () => {
+  await copyText(createdKeySecret.value, 'API Key 已复制')
+  secretCopied.value = true
+  window.setTimeout(() => { secretCopied.value = false }, 1800)
+}
 const {
   createKeyVisible,
   createKeySubmitting,

@@ -23,6 +23,8 @@ public class AuthController {
     private final AccountVerificationPolicy verificationPolicy;
     private final VerificationDeliveryService verificationDeliveryService;
     private final ClientIpResolver clientIps;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.transit.service.AuthenticationThrottle authenticationThrottle;
 
     @PostMapping("/register")
     public Mono<Map<String, Object>> register(@RequestBody RegisterRequest request, HttpServletRequest servletRequest) {
@@ -59,8 +61,14 @@ public class AuthController {
     }
 
     @GetMapping("/validate-identifier")
-    public Mono<Map<String, Object>> validateIdentifier(@RequestParam("identifier") String identifier) {
-        return Mono.fromCallable(() -> authService.validateIdentifier(identifier));
+    public Mono<Map<String, Object>> validateIdentifier(@RequestParam("identifier") String identifier,
+                                                        HttpServletRequest servletRequest) {
+        return Mono.fromCallable(() -> {
+            if (authenticationThrottle != null) {
+                authenticationThrottle.checkRateLimit("validate-id:" + clientIps.resolve(servletRequest), 30, 60);
+            }
+            return authService.validateIdentifier(identifier);
+        });
     }
 
     @PostMapping("/login")

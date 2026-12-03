@@ -111,46 +111,60 @@ onBeforeUnmount(() => {
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid var(--lnx-line);
-  border-radius: 8px;
+  border-radius: var(--lnx-radius-control);
   background: var(--lnx-surface);
   color: var(--lnx-text-regular);
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
 }
 
 .site-auth-button.primary {
-  border-color: var(--lnx-line);
-  background: var(--lnx-brand-50);
-  color: var(--lnx-brand-700);
+  border-color: var(--lnx-brand-700);
+  background: var(--lnx-action);
+  color: var(--lnx-on-action);
 }
 
-.site-auth-button:hover,
-.site-auth-button:focus-visible {
+.site-auth-button:hover {
   border-color: var(--lnx-line-strong);
-  outline: none;
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text);
+}
+
+.site-auth-button.primary:hover {
+  border-color: var(--lnx-brand-800);
+  background: var(--lnx-action-hover);
+  color: var(--lnx-on-action);
+}
+
+.site-auth-button:focus-visible {
+  outline: 2px solid var(--lnx-brand-600);
+  outline-offset: 2px;
 }
 
 .home-theme .site-auth-button {
-  border-color: color-mix(in srgb, var(--lnx-line-strong) 46%, transparent);
-  background: color-mix(in srgb, var(--lnx-code-bg) 58%, transparent);
+  border-color: var(--lnx-line);
+  background: var(--lnx-surface);
   color: var(--lnx-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lnx-surface) 4%, transparent);
+  box-shadow: var(--lnx-shadow-card);
 }
 
 .home-theme .site-auth-button.primary {
-  border-color: color-mix(in srgb, var(--lnx-line-strong) 92%, transparent);
-  background: linear-gradient(135deg, var(--lnx-action), var(--lnx-action));
+  border-color: var(--lnx-brand-700);
+  background: var(--lnx-action);
   color: var(--lnx-on-action);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--lnx-surface) 28%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--lnx-brand-600) 24%, transparent);
 }
 
-.home-theme .site-auth-button:hover,
-.home-theme .site-auth-button:focus-visible {
+.home-theme .site-auth-button:hover {
   border-color: var(--lnx-line-strong);
-  background: color-mix(in srgb, var(--lnx-action) 72%, transparent);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text);
 }
 
-.home-theme .site-auth-button.primary:hover,
-.home-theme .site-auth-button.primary:focus-visible {
-  background: linear-gradient(135deg, var(--lnx-cyan-600), var(--lnx-action));
+.home-theme .site-auth-button.primary:hover {
+  border-color: var(--lnx-brand-800);
+  background: var(--lnx-action-hover);
+  color: var(--lnx-on-action);
 }
 </style>

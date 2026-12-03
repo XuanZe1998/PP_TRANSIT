@@ -5,10 +5,14 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.transit.mapper.UserVerificationCodeMapper;
 import com.transit.model.UserVerificationCode;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.crypto.Mac;
@@ -27,6 +31,8 @@ public class VerificationCodeService {
     private final UserVerificationCodeMapper mapper;
     private final VerificationDeliveryService delivery;
     private final SecureRandom random = new SecureRandom();
+    @Autowired(required = false)
+    private PlatformTransactionManager transactionManager;
     @Value("${verification.hmac-secret:${JWT_SECRET:local-development-verification-secret-change-me}}")
     private String hmacSecret;
 
@@ -75,13 +81,29 @@ public class VerificationCodeService {
         if (row.getAttempts() != null && row.getAttempts() >= 5) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "验证失败次数过多");
         boolean matches = code != null && MessageDigest.isEqual(hmac(recipient + "|" + normalizedPurpose + "|" + code.trim()).getBytes(StandardCharsets.UTF_8), row.getCodeHash().getBytes(StandardCharsets.UTF_8));
         if (!matches) {
-            row.setAttempts((row.getAttempts() == null ? 0 : row.getAttempts()) + 1); mapper.updateById(row);
+            recordFailedAttempt(row);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "验证码错误");
         }
         int changed = mapper.update(null, new LambdaUpdateWrapper<UserVerificationCode>()
                 .set(UserVerificationCode::getStatus, "CONSUMED").set(UserVerificationCode::getConsumedAt, LocalDateTime.now())
                 .eq(UserVerificationCode::getId, row.getId()).eq(UserVerificationCode::getStatus, "PENDING"));
         if (changed != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "验证码已使用");
+    }
+
+    private void recordFailedAttempt(UserVerificationCode row) {
+        int nextAttempts = (row.getAttempts() == null ? 0 : row.getAttempts()) + 1;
+        Runnable update = () -> mapper.update(null, new LambdaUpdateWrapper<UserVerificationCode>()
+                .set(UserVerificationCode::getAttempts, nextAttempts)
+                .eq(UserVerificationCode::getId, row.getId())
+                .eq(UserVerificationCode::getStatus, "PENDING"));
+        if (transactionManager != null) {
+            TransactionTemplate requiresNew = new TransactionTemplate(transactionManager);
+            requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            requiresNew.executeWithoutResult(status -> update.run());
+        } else {
+            row.setAttempts(nextAttempts);
+            mapper.updateById(row);
+        }
     }
 
     private String hmac(String input) {

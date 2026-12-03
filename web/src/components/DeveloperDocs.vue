@@ -8,9 +8,22 @@
       <label><span>模型 ID</span><el-input v-model="model" placeholder="例如 claude-opus-4-8" /></label>
     </div>
     <el-alert :title="selected?.note || '请选择客户端'" type="info" :closable="false" show-icon />
-    <div class="docs-endpoints"><div><span>OpenAI SDK Base URL</span><code>{{ baseUrl }}</code></div><div><span>Anthropic SDK Base URL</span><code>{{ anthropicBase }}</code></div><div><span>OpenAI Chat Completions</span><code>{{ baseUrl }}/chat/completions</code></div><div><span>Anthropic Messages</span><code>{{ anthropicBase }}/v1/messages</code></div></div>
-    <div class="docs-code-head"><strong>可直接使用的配置</strong><el-button size="small" @click="copy">复制</el-button></div>
-    <pre>{{ generated }}</pre>
+    <div class="docs-endpoints">
+      <div v-for="ep in endpointItems" :key="ep.key" class="docs-endpoint-item">
+        <div class="docs-endpoint-head">
+          <span>{{ ep.label }}</span>
+          <button type="button" class="docs-mini-copy" :class="{ copied: copiedKey === ep.key }" @click="copyValue(ep.value, ep.key, ep.label)">
+            {{ copiedKey === ep.key ? '已复制' : '复制' }}
+          </button>
+        </div>
+        <code>{{ ep.value }}</code>
+      </div>
+    </div>
+    <div class="docs-code-head">
+      <strong>可直接使用的配置</strong>
+      <el-button size="small" :type="copiedKey === 'snippet' ? 'success' : 'default'" @click="copy">{{ copiedKey === 'snippet' ? '已复制' : '复制' }}</el-button>
+    </div>
+    <pre><code>{{ generated }}</code></pre>
     <div class="docs-checklist"><b>连通检查</b><ol><li>先请求 <code>GET {{ baseUrl }}/models</code> 确认 Key 和模型权限。</li><li>再用所选模型发送最小 Chat Completions 请求。</li><li>若客户端要求“完整端点”，填写 <code>{{ baseUrl }}/chat/completions</code>；要求 Base URL 时只填 <code>{{ baseUrl }}</code>。</li></ol></div>
   </section>
 </template>
@@ -36,8 +49,16 @@ const fallbackClients:Client[]=[
 ]
 const configured=String(import.meta.env.VITE_API_BASE_URL||'').replace(/\/$/,'')
 const baseUrl=ref(`${configured||window.location.origin}/v1`),clients=ref<Client[]>([]),clientId=ref('curl'),os=ref('windows'),apiKey=ref('YOUR_API_KEY'),model=ref('YOUR_MODEL_ID')
+const copiedKey=ref('')
+let copiedTimer:number|undefined
 const selected=computed(()=>clients.value.find(item=>item.id===clientId.value))
 const anthropicBase=computed(()=>baseUrl.value.replace(/\/v1$/,''))
+const endpointItems=computed(()=>[
+  {key:'openai-base',label:'OpenAI SDK Base URL',value:baseUrl.value},
+  {key:'anthropic-base',label:'Anthropic SDK Base URL',value:anthropicBase.value},
+  {key:'openai-chat',label:'OpenAI Chat Completions',value:`${baseUrl.value}/chat/completions`},
+  {key:'anthropic-messages',label:'Anthropic Messages',value:`${anthropicBase.value}/v1/messages`}
+])
 const generated=computed(()=>{
   if(selected.value?.protocol==='ANTHROPIC'||clientId.value==='claude-code')return `from anthropic import Anthropic\n\nclient = Anthropic(api_key="${apiKey.value}", base_url="${anthropicBase.value}")\nmessage = client.messages.create(model="${model.value}", max_tokens=1024, messages=[{"role":"user","content":"Hello"}])`
   if(clientId.value==='python')return `from openai import OpenAI\n\nclient = OpenAI(api_key="${apiKey.value}", base_url="${baseUrl.value}")\nresponse = client.chat.completions.create(model="${model.value}", messages=[{"role":"user","content":"Hello"}])`
@@ -46,16 +67,20 @@ const generated=computed(()=>{
   return `Client: ${selected.value?.name||clientId.value}\nProtocol: ${selected.value?.protocol||'OPENAI'}\nBase URL: ${baseUrl.value}\nAPI Key: ${apiKey.value}\nModel: ${model.value}\n\n${selected.value?.note||''}`
 })
 async function load(){clients.value=fallbackClients;try{const r=await http.get('/api/platform/user/docs');baseUrl.value=r.data?.baseUrl||baseUrl.value;clients.value=r.data?.clients?.length?r.data.clients:fallbackClients}catch{clients.value=fallbackClients}}
-async function copy() {
+async function copyValue(text:string,key:string,label?:string) {
   try {
-    await navigator.clipboard.writeText(generated.value)
-    ElMessage.success('配置已复制')
+    await navigator.clipboard.writeText(text)
+    copiedKey.value=key
+    if(copiedTimer)window.clearTimeout(copiedTimer)
+    copiedTimer=window.setTimeout(()=>{if(copiedKey.value===key)copiedKey.value=''},1800)
+    ElMessage.success(label?`${label} 已复制`:'配置已复制')
   } catch {
     ElMessage.error('复制失败')
   }
 }
+async function copy() { await copyValue(generated.value,'snippet') }
 onMounted(load)
 </script>
 <style scoped>
-.developer-docs{display:grid;min-width:0;gap:18px;padding:24px;border:1px solid var(--tech-line);border-radius:18px;background:color-mix(in srgb, var(--lnx-surface) 90%, transparent);box-shadow:var(--tech-glow)}.developer-docs>*{min-width:0}.developer-docs header h2{margin:4px 0 8px;font-size:28px}.developer-docs header p{margin:0;color:var(--tech-muted);line-height:1.7}.docs-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.docs-config-grid label{display:grid;min-width:0;gap:7px}.docs-config-grid label>span,.docs-endpoints span{color:var(--lnx-text-muted);font-size:12px;font-weight:700}.docs-endpoints{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.docs-endpoints div{display:grid;min-width:0;gap:5px;padding:12px;border:1px solid var(--lnx-line);border-radius:10px;background:var(--lnx-surface-soft)}.docs-endpoints code{overflow:auto;color:var(--lnx-brand-700);white-space:nowrap}.docs-code-head{display:flex;align-items:center;justify-content:space-between}.developer-docs>pre{max-width:100%;overflow:auto;margin:0;padding:18px;border-radius:12px;background:var(--lnx-text);color:var(--lnx-text);line-height:1.7}.docs-checklist{min-width:0;color:var(--lnx-text-regular);line-height:1.75}.docs-checklist ol,.docs-checklist li{min-width:0}.docs-checklist ol{margin-bottom:0}.docs-checklist code{overflow-wrap:anywhere;word-break:break-all}@media(max-width:680px){.docs-config-grid,.docs-endpoints{grid-template-columns:1fr}.developer-docs{padding:16px}}
+.developer-docs{display:grid;min-width:0;gap:18px;padding:24px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-surface);box-shadow:var(--lnx-shadow-card)}.developer-docs>*{min-width:0}.developer-docs header h2{margin:4px 0 8px;font-size:24px;color:var(--lnx-text)}.developer-docs header p{margin:0;color:var(--lnx-text-muted);line-height:1.7}.docs-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.docs-config-grid label{display:grid;min-width:0;gap:7px}.docs-config-grid label>span,.docs-endpoints span{color:var(--lnx-text-muted);font-size:12px;font-weight:700}.docs-endpoints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.docs-endpoint-item{display:grid;min-width:0;gap:6px;padding:12px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-surface-soft)}.docs-endpoint-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.docs-mini-copy{padding:2px 8px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-control);background:var(--lnx-surface);color:var(--lnx-text-regular);font-size:12px;font-weight:600;cursor:pointer}.docs-mini-copy:hover{border-color:var(--lnx-line-strong);color:var(--lnx-text)}.docs-mini-copy.copied{border-color:var(--lnx-success);background:var(--lnx-success-surface);color:var(--lnx-success)}.docs-endpoints code{overflow:auto;color:var(--lnx-brand-700);font-size:13px;white-space:nowrap}.docs-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.developer-docs>pre{max-width:100%;overflow:auto;margin:0;padding:18px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-code-bg);color:var(--lnx-code-text);font-size:13px;line-height:1.7}.developer-docs>pre code{color:var(--lnx-code-text);background:transparent}.docs-checklist{min-width:0;color:var(--lnx-text-regular);line-height:1.75}.docs-checklist ol,.docs-checklist li{min-width:0}.docs-checklist ol{margin-bottom:0}.docs-checklist code{overflow-wrap:anywhere;word-break:break-all}@media(max-width:680px){.docs-config-grid,.docs-endpoints{grid-template-columns:1fr}.developer-docs{padding:16px}}
 </style>

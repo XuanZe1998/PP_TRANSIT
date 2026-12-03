@@ -75,6 +75,7 @@ const curatedEnglishCopy: Record<string, string> = {
   '用户总览': 'Overview', 'API Key 管理': 'API keys', '在线调试': 'Playground', '用量日志': 'Usage',
   '账户余额': 'Balance', '个人中心': 'Profile', '企业账户': 'Organization', '代理中心': 'Partner center',
   '管理后台': 'Admin', '运营总览': 'Operations', '用户与分组': 'Users & groups', '模型网关': 'Model gateway',
+  '当前模块配置、数据检索与运营操作。': 'Module configuration, search, and operational actions.',
   '安全策略': 'Security', '系统配置与报表': 'Settings & reports', '服务目录': 'Service catalog',
   '购买': 'Buy', '订单': 'Orders', '余额': 'Balance', '本月消费': 'Spent this month', '赠送余额': 'Bonus balance',
   '全部': 'All', '搜索': 'Search', '查询': 'Search', '重置': 'Reset', '刷新': 'Refresh', '保存': 'Save', '确定': 'Confirm',

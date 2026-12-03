@@ -349,6 +349,40 @@ class AuthFlowIntegrationTests {
                 .jsonPath("$.debugCode").doesNotExist();
     }
 
+    @Test
+    void passwordResetVerificationCodeLocksAfterFiveFailedAttempts() {
+        String identifier = uniqueEmail();
+        register(identifier, "StrongPass123");
+
+        Map<String, Object> resetRequest = client.post()
+                .uri("/auth/password-reset/request")
+                .bodyValue(Map.of("email", identifier))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(Map.class)
+                .returnResult()
+                .getResponseBody();
+        assertThat(resetRequest).isNotNull();
+        String realCode = resetRequest.get("debugCode").toString();
+        String wrongCode = "000000".equals(realCode) ? "111111" : "000000";
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            client.post()
+                    .uri("/auth/password-reset/confirm")
+                    .bodyValue(Map.of("email", identifier, "code", wrongCode,
+                            "password", "NewStrongPass456", "confirmPassword", "NewStrongPass456"))
+                    .exchange()
+                    .expectStatus().isBadRequest();
+        }
+
+        client.post()
+                .uri("/auth/password-reset/confirm")
+                .bodyValue(Map.of("email", identifier, "code", realCode,
+                        "password", "NewStrongPass456", "confirmPassword", "NewStrongPass456"))
+                .exchange()
+                .expectStatus().isEqualTo(429);
+    }
+
     @SuppressWarnings("unchecked")
     private Map<String, Object> register(String identifier, String password) {
         return register(identifier,password,"");

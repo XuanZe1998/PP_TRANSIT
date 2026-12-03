@@ -70,7 +70,6 @@
           <el-button class="admin-menu-toggle" :icon="Menu" circle aria-label="打开管理后台菜单" @click="mobileNavigationOpen = true" />
         <div class="header-copy">
           <strong>管理后台</strong>
-          <p>统一管理渠道、模型、用户、计费、安全、审计和履约。</p>
         </div>
         <div class="header-actions">
           <ThemeToggle />
@@ -99,7 +98,11 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 const route = useRoute()
 const router = useRouter()
 const verificationWarning = ref('')
-const sidebarHidden = ref(false)
+const ADMIN_SIDEBAR_KEY = 'linknux.admin.sidebarHidden'
+const sidebarHidden = ref(typeof window !== 'undefined' && window.localStorage.getItem(ADMIN_SIDEBAR_KEY) === '1')
+watch(sidebarHidden, (hidden) => {
+  if (typeof window !== 'undefined') window.localStorage.setItem(ADMIN_SIDEBAR_KEY, hidden ? '1' : '0')
+})
 const mobileNavigationOpen = ref(false)
 
 type NavItem = { path: string; label: string; icon?: Component; children?: Array<{ path: string; label: string }> }
@@ -263,22 +266,44 @@ const logout = async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 82px;
-  padding: 18px 30px;
+  gap: 12px;
+  min-height: 58px;
+  height: auto;
+  padding: 10px 24px;
   background: var(--lnx-surface);
   border-bottom: 1px solid var(--lnx-line);
 }
 
-.header-copy strong {
-  display: block;
-  margin: 0;
-  font-size: 24px;
-  color: var(--lnx-text);
+.header-copy {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.header-copy p {
-  margin: 6px 0 0;
+.header-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.header-eyebrow {
+  font-size: 13px;
+  font-weight: 600;
   color: var(--lnx-text-muted);
+}
+
+.header-sep {
+  color: var(--lnx-line-strong);
+  font-size: 13px;
+}
+
+.header-copy strong {
+  display: inline;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--lnx-text);
 }
 
 .header-actions {
