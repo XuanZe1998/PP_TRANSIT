@@ -70,10 +70,13 @@ describe('model marketplace helpers', () => {
     expect(consoleView).not.toContain("model.providerGroup?.channel")
   })
 
-  it('renders structured commercial sections on the home route and lazy-loads public pages', () => {
+  it('renders the homepage hero without requesting the catalog list and lazy-loads public pages', () => {
     const home = source('src/views/HomePage.vue')
     const router = source('src/router/index.ts')
-    expect(home.match(/<section\b/g)).toHaveLength(4)
+    expect(home).toContain('class="site-hero"')
+    expect(home).not.toContain('home-commercial-band')
+    expect(home).toContain("'/api/public/models/summary'")
+    expect(home).not.toContain("'/api/public/models'")
     expect(home).not.toContain('28 ms')
     expect(router).toContain("const ModelMarket=()=>import('@/views/ModelMarket.vue')")
     expect(router).toContain("const OtherServices=()=>import('@/views/OtherServices.vue')")

@@ -193,8 +193,7 @@
 :root[data-theme='dark'] #app .other-services-page .service-card,
 :root[data-theme='dark'] #app .other-services-page .service-card-body,
 :root[data-theme='dark'] #app .hero-product,
-:root[data-theme='dark'] #app .routing-map,
-:root[data-theme='dark'] #app .home-section-card {
+:root[data-theme='dark'] #app .routing-map {
   background: var(--lnx-surface) !important;
   color: var(--lnx-text) !important;
   border-color: var(--lnx-line) !important;
