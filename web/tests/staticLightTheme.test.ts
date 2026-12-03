@@ -32,14 +32,14 @@ describe('static light theme', () => {
     const css = source('src/style.css')
     expect(css).toMatch(/#app \.metric-card strong,[\s\S]*?#app \.market-stats strong,[\s\S]*?color:\s*var\(--ui-text\)\s*!important/)
     expect(css).toMatch(/#app \.developer-docs header h2,[\s\S]*?color:\s*var\(--ui-text\)\s*!important/)
-    expect(css).toMatch(/#app \.market-guide,[\s\S]*?background:\s*#ffffff\s*!important/)
+    expect(css).toMatch(/#app \.market-guide,[\s\S]*?background:\s*var\(--lnx-surface\)\s*!important/)
     expect(css).toMatch(/#app \.list-pagination,[\s\S]*?color:\s*var\(--ui-muted\)\s*!important/)
   })
 
   it('keeps other-service cards and their bodies on readable light surfaces', () => {
     const css = source('src/style.css')
-    expect(css).toMatch(/#app \.other-services-page \.service-card\s*\{[\s\S]*?background:\s*#ffffff\s*!important/)
-    expect(css).toMatch(/#app \.other-services-page \.service-card-body\s*\{[\s\S]*?background:\s*#ffffff\s*!important[\s\S]*?color:\s*var\(--ui-text\)\s*!important/)
+    expect(css).toMatch(/#app \.other-services-page \.service-card\s*\{[\s\S]*?background:\s*var\(--lnx-surface\)\s*!important/)
+    expect(css).toMatch(/#app \.other-services-page \.service-card-body\s*\{[\s\S]*?background:\s*var\(--lnx-surface\)\s*!important[\s\S]*?color:\s*var\(--ui-text\)\s*!important/)
     expect(css).not.toContain('.service-order-row')
   })
 
@@ -48,9 +48,9 @@ describe('static light theme', () => {
   })
   it('keeps the model-market toolbar and every admin surface on readable light colors', () => {
     const css = source('src/style.css')
-    expect(css).toMatch(/#app \.market-toolbar\s*\{[\s\S]*?background:\s*#ffffff\s*!important[\s\S]*?color:\s*var\(--ui-text\)\s*!important/)
+    expect(css).toMatch(/#app \.market-toolbar\s*\{[\s\S]*?background:\s*var\(--lnx-surface\)\s*!important[\s\S]*?color:\s*var\(--ui-text\)\s*!important/)
     expect(css).toMatch(/#app \.admin-login \.login-panel\s*\{[\s\S]*?background:\s*var\(--admin-surface\)\s*!important[\s\S]*?color:\s*var\(--admin-text\)\s*!important/)
-    expect(css).toMatch(/#app \.admin-login \.submit-btn\.el-button--primary[^\{]*\{[\s\S]*?background:\s*var\(--admin-primary\)\s*!important[\s\S]*?color:\s*#ffffff\s*!important/)
+    expect(css).toMatch(/#app \.admin-login \.submit-btn\.el-button--primary[^\{]*\{[\s\S]*?background:\s*var\(--admin-primary\)\s*!important[\s\S]*?color:\s*var\(--lnx-on-action\)\s*!important/)
     expect(css).toMatch(/#app \.admin-shell \.admin-main\s*\{[\s\S]*?background:\s*var\(--admin-bg\)\s*!important[\s\S]*?color:\s*var\(--admin-text\)\s*!important/)
   })
 

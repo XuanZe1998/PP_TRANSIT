@@ -234,7 +234,7 @@ const particles = Array.from({ length: 96 }, (_, index) => {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: #030713;
+  background: var(--lnx-code-bg);
   opacity: .82;
   contain: strict;
 }
@@ -260,9 +260,9 @@ const particles = Array.from({ length: 96 }, (_, index) => {
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(circle at 14% 18%, rgba(22, 199, 255, .17), transparent 25%),
-    radial-gradient(circle at 83% 22%, rgba(79, 70, 255, .2), transparent 28%),
-    radial-gradient(circle at 48% 91%, rgba(8, 163, 226, .16), transparent 30%);
+    radial-gradient(circle at 14% 18%, color-mix(in srgb, var(--lnx-cyan-50) 17%, transparent), transparent 25%),
+    radial-gradient(circle at 83% 22%, color-mix(in srgb, var(--lnx-brand-50) 20%, transparent), transparent 28%),
+    radial-gradient(circle at 48% 91%, color-mix(in srgb, var(--lnx-cyan-50) 16%, transparent), transparent 30%);
   animation: aurora-drift 14s ease-in-out infinite alternate;
 }
 
@@ -276,17 +276,17 @@ const particles = Array.from({ length: 96 }, (_, index) => {
 }
 
 .circuit-traces { opacity: .46; }
-.circuit { fill: none; stroke: #27d9ff; stroke-width: 1.15; stroke-linecap: round; }
+.circuit { fill: none; stroke: var(--lnx-cyan-700); stroke-width: 1.15; stroke-linecap: round; }
 .circuit path { stroke-dasharray: 7 12 88 18; animation: circuit-flow 12s linear infinite; }
-.circuit circle { fill: #72efff; filter: drop-shadow(0 0 7px #2bdcff); animation: node-pulse 2.8s ease-in-out infinite; }
-.circuit-b { stroke: #6f6bff; }
+.circuit circle { fill: var(--lnx-cyan-700); filter: drop-shadow(0 0 7px #2bdcff); animation: node-pulse 2.8s ease-in-out infinite; }
+.circuit-b { stroke: var(--lnx-brand-700); }
 .circuit-b path { animation-direction: reverse; animation-duration: 15s; }
 
 .neural-network { opacity: .5; animation: network-drift 10s ease-in-out infinite alternate; }
-.neural-links { fill: none; stroke: url(#unused); stroke: rgba(75, 164, 255, .3); stroke-width: 1; }
+.neural-links { fill: none; stroke: url(#unused); stroke: color-mix(in srgb, var(--lnx-brand-700) 30%, transparent); stroke-width: 1; }
 .neural-links path { stroke-dasharray: 4 9; animation: neural-signal 8s linear infinite; }
-.neural-nodes circle { fill: #67e8ff; stroke: rgba(111, 111, 255, .85); stroke-width: 2; filter: drop-shadow(0 0 8px #3fbbff); transform-box: fill-box; transform-origin: center; animation: node-pulse 3.2s ease-in-out infinite; }
-.neural-nodes circle:nth-child(3n) { fill: #8277ff; animation-delay: -1.1s; }
+.neural-nodes circle { fill: var(--lnx-cyan-700); stroke: color-mix(in srgb, var(--lnx-brand-700) 85%, transparent); stroke-width: 2; filter: drop-shadow(0 0 8px #3fbbff); transform-box: fill-box; transform-origin: center; animation: node-pulse 3.2s ease-in-out infinite; }
+.neural-nodes circle:nth-child(3n) { fill: var(--lnx-brand-700); animation-delay: -1.1s; }
 .neural-nodes circle:nth-child(3n + 2) { animation-delay: -2.2s; }
 
 .particle-wave { position: absolute; inset: 0; filter: drop-shadow(0 0 7px rgba(62, 219, 255, .9)); }
@@ -297,16 +297,16 @@ const particles = Array.from({ length: 96 }, (_, index) => {
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: #71efff;
-  box-shadow: 0 0 12px rgba(75, 218, 255, .9);
+  background: var(--lnx-cyan-600);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lnx-surface) 90%, transparent);
   animation: particle-float 4.6s ease-in-out var(--delay) infinite alternate;
 }
-.particle-wave i:nth-child(4n) { background: #867cff; box-shadow: 0 0 14px rgba(103, 91, 255, .95); }
+.particle-wave i:nth-child(4n) { background: var(--lnx-brand-50); box-shadow: 0 0 14px var(--lnx-surface); }
 
 .energy-ribbons { opacity: .58; filter: drop-shadow(0 0 9px rgba(49, 147, 255, .34)); }
-.energy-ribbons g { fill: none; stroke: rgba(54, 188, 255, .44); stroke-width: 1.2; }
+.energy-ribbons g { fill: none; stroke: color-mix(in srgb, var(--lnx-brand-700) 44%, transparent); stroke-width: 1.2; }
 .energy-ribbons path { stroke-dasharray: 26 13 4 13; animation: ribbon-stream 14s linear infinite; }
-.energy-ribbons path:nth-child(2n) { stroke: rgba(103, 92, 255, .48); animation-direction: reverse; animation-duration: 18s; }
+.energy-ribbons path:nth-child(2n) { stroke: color-mix(in srgb, var(--lnx-brand-700) 48%, transparent); animation-direction: reverse; animation-duration: 18s; }
 .energy-ribbons path:nth-child(3) { stroke-width: 2; }
 
 .data-stream-band {
@@ -320,9 +320,9 @@ const particles = Array.from({ length: 96 }, (_, index) => {
   transform: rotate(-13deg);
   transform-origin: center;
   background:
-    radial-gradient(circle, rgba(104, 238, 255, .95) 0 1px, transparent 1.8px) 0 0 / 8px 8px,
-    radial-gradient(circle, rgba(82, 92, 255, .9) 0 1px, transparent 1.7px) 3px 4px / 11px 11px,
-    linear-gradient(180deg, transparent 4%, rgba(39, 211, 255, .12) 34%, rgba(67, 71, 255, .22) 58%, transparent 96%);
+    radial-gradient(circle, var(--lnx-cyan-600) 0 1px, transparent 1.8px) 0 0 / 8px 8px,
+    radial-gradient(circle, color-mix(in srgb, var(--lnx-action) 90%, transparent) 0 1px, transparent 1.7px) 3px 4px / 11px 11px,
+    linear-gradient(180deg, transparent 4%, color-mix(in srgb, var(--lnx-cyan-50) 12%, transparent) 34%, color-mix(in srgb, var(--lnx-brand-50) 22%, transparent) 58%, transparent 96%);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 25%, #000 76%, transparent);
   mask-composite: intersect;
   filter: drop-shadow(0 0 17px rgba(38, 191, 255, .55));
@@ -336,7 +336,7 @@ const particles = Array.from({ length: 96 }, (_, index) => {
   left: -18%;
   width: 18%;
   transform: skewX(-18deg);
-  background: linear-gradient(90deg, transparent, rgba(66, 216, 255, .045), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lnx-cyan-50) 4%, transparent), transparent);
   animation: scan-across 10s linear infinite;
 }
 

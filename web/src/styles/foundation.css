@@ -26,7 +26,7 @@ body {
 }
 
 :where(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.26);
+  outline: 3px solid color-mix(in srgb, var(--lnx-line-strong) 26%, transparent);
   outline-offset: 2px;
 }
 
@@ -126,4 +126,13 @@ body {
   .el-message-box {
     width: calc(100vw - 32px);
   }
+}
+
+body { font-variant-numeric: tabular-nums; }
+:where(code, kbd, samp, pre, .numeric-cell) { font-family: var(--lnx-font-mono); }
+:where(main, article, section, aside, header) { min-inline-size: 0; }
+:where(h1, h2, h3, dt, dd, pre) { overflow-wrap: anywhere; }
+:where(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--lnx-brand-500);
+  outline-offset: 3px;
 }

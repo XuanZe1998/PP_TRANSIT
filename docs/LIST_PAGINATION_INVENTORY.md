@@ -178,3 +178,7 @@
 公开模型广场按模型身份、币种和计费单位折叠，服务端先选最低可用售价再排序分页。ListPagination 默认10条，支持10/20/50/100。
 
 2026-12-02：管理后台运营总览新增 Top 10 模型消费排行（`AdminConsole-top-models`）、Top 10 渠道调用排行（`AdminConsole-top-channels`）与 Top 10 用户消费排行（`AdminConsole-top-users`），统一使用 `PagedTable` 分页展示（服务端聚合限制 Top 10，默认每页 10 条）。
+
+通用 PagedTable 在服务端翻页时显示加载态，读取失败可原页重试。切换数据来源时丢弃过期请求。
+Key 列表与网关模型、分组表的长名称可悬停查看，沿用原有分页标识及服务端契约。
+用量明细表沿用 UserConsole-3 服务端分页，详情抽屉显示所选行的请求 ID、模型、Token 与错误信息。

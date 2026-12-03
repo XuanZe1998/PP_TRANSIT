@@ -101,11 +101,11 @@ onBeforeUnmount(() => window.removeEventListener('resize', keepOnScreen))
   gap: 7px;
   height: 34px;
   padding: 0 10px;
-  border: 1px solid rgba(112, 145, 202, .4);
+  border: 1px solid color-mix(in srgb, var(--lnx-line-strong) 40%, transparent);
   border-radius: 999px;
-  background: rgba(8, 17, 38, .82);
-  color: #91a2bd;
-  box-shadow: 0 8px 24px rgba(3, 10, 28, .2);
+  background: color-mix(in srgb, var(--lnx-code-bg) 82%, transparent);
+  color: var(--lnx-text-muted);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--lnx-text) 20%, transparent);
   backdrop-filter: blur(14px);
   cursor: grab;
   touch-action: none;
@@ -114,7 +114,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', keepOnScreen))
 }
 .locale-switch.is-dragging { cursor: grabbing; }
 .locale-switch i { width: 1px; height: 13px; background: currentColor; opacity: .35; }
-.locale-switch span.active { color: #fff; }
-.locale-switch:hover, .locale-switch:focus-visible { border-color: #58a6ff; outline: none; }
+.locale-switch span.active { color: var(--lnx-on-action); }
+.locale-switch:hover, .locale-switch:focus-visible { border-color: var(--lnx-line-strong); outline: none; }
 @media (max-width: 760px) { .locale-switch { right: 14px; bottom: 14px; } }
 </style>

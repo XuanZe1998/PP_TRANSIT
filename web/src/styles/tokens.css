@@ -12,8 +12,8 @@
   --lnx-cyan-600: #0891b2;
   --lnx-cyan-50: #ecfeff;
 
-  --lnx-brand-gradient: linear-gradient(180deg, #3270ed, #2563eb);
-  --lnx-brand-gradient-hover: linear-gradient(180deg, #2563eb, #1d4ed8);
+  --lnx-brand-gradient: var(--lnx-action);
+  --lnx-brand-gradient-hover: var(--lnx-action-hover);
   --lnx-page-gradient: none;
   --lnx-card-gradient: linear-gradient(#ffffff, #ffffff);
   --lnx-soft-gradient: linear-gradient(#eff5ff, #eff5ff);
@@ -38,8 +38,8 @@
   --lnx-info: #245f91;
   --lnx-info-surface: #eef7ff;
 
-  --lnx-radius-control: 10px;
-  --lnx-radius-card: 14px;
+  --lnx-radius-control: 6px;
+  --lnx-radius-card: 8px;
   --lnx-shadow-card: 0 2px 6px rgba(28, 43, 66, .035), 0 8px 24px rgba(28, 43, 66, .025);
   --lnx-shadow-card-hover: 0 4px 16px rgba(28, 43, 66, .08);
   --lnx-shadow-overlay: 0 24px 64px rgba(35, 67, 104, 0.17);
@@ -48,6 +48,23 @@
   --lnx-user-sidebar: 248px;
   --lnx-admin-sidebar: 256px;
 
+  --lnx-space-1: 4px;
+  --lnx-space-2: 8px;
+  --lnx-space-3: 12px;
+  --lnx-space-4: 16px;
+  --lnx-space-6: 24px;
+  --lnx-type-caption: 12px;
+  --lnx-type-body: 14px;
+  --lnx-type-title: clamp(20px, 1.6vw, 26px);
+  --lnx-font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --lnx-nav-height: 56px;
+  --lnx-action: #245cce;
+  --lnx-menu-text: #243e63;
+  --lnx-action-hover: #1d4ed8;
+  --lnx-on-action: #ffffff;
+  --lnx-mask: rgba(8, 18, 33, .48);
+  --lnx-violet: #6545a6;
+  --lnx-violet-surface: #f2effb;
   --lnx-text-link: var(--lnx-brand-700);
   --lnx-color-border: var(--lnx-line);
   --lnx-code-bg: #172337;
@@ -98,11 +115,16 @@
   --lnx-cyan-600: #06b6d4;
   --lnx-cyan-50: #0e2a36;
 
-  --lnx-brand-gradient: linear-gradient(180deg, #3b82f6, #2563eb);
-  --lnx-brand-gradient-hover: linear-gradient(180deg, #60a5fa, #3b82f6);
+  --lnx-brand-gradient: var(--lnx-action);
+  --lnx-brand-gradient-hover: var(--lnx-action-hover);
   --lnx-card-gradient: linear-gradient(#111827, #111827);
   --lnx-soft-gradient: linear-gradient(#162032, #162032);
 
+  --lnx-action: #285fcb;
+  --lnx-menu-text: var(--lnx-text-regular);
+  --lnx-action-hover: #2b67da;
+  --lnx-violet: #c2acf3;
+  --lnx-violet-surface: #292239;
   --lnx-bg: #0b1120;
   --lnx-surface: #111827;
   --lnx-surface-soft: #172033;
@@ -112,7 +134,7 @@
   --lnx-text: #f1f5f9;
   --lnx-text-regular: #cbd5e1;
   --lnx-text-muted: #94a3b8;
-  --lnx-text-placeholder: #64748b;
+  --lnx-text-placeholder: #95a4ba;
 
   --lnx-success: #34d399;
   --lnx-success-surface: #0b2e24;
@@ -192,6 +214,23 @@
 
 :root[data-theme='dark'] #app .site-auth-button.primary {
   background: var(--lnx-brand-600);
-  color: #ffffff;
+  color: var(--lnx-on-action);
   border-color: var(--lnx-brand-600);
+}
+
+:root, :root[data-theme='dark'] {
+  --el-fill-color: var(--lnx-surface-muted);
+  --el-fill-color-blank: var(--lnx-surface);
+  --el-fill-color-extra-light: var(--lnx-surface-soft);
+  --el-fill-color-dark: var(--lnx-line);
+  --el-fill-color-darker: var(--lnx-line-strong);
+  --el-border-color-extra-light: var(--lnx-line);
+  --el-border-color-dark: var(--lnx-line-strong);
+  --el-text-color-disabled: var(--lnx-text-muted);
+  --el-menu-bg-color: var(--lnx-surface);
+  --el-menu-text-color: var(--lnx-text-regular);
+  --el-menu-hover-bg-color: var(--lnx-surface-soft);
+  --el-menu-active-color: var(--lnx-brand-700);
+  --el-mask-color: var(--lnx-mask);
+  --el-overlay-color-lighter: var(--lnx-mask);
 }
