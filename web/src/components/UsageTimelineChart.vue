@@ -3,6 +3,7 @@
 </template>
 
 <script setup lang="ts">
+import { chartColors } from '@/utils/chartColors'
 import { computed } from 'vue'
 import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
@@ -42,22 +43,22 @@ const option = computed(() => {
   const { dates, rows } = timeline.value
   const startIndex = Math.max(0, dates.length - props.visibleDays)
   const series = [
-    { name: '输入未命中', key: 'cache_miss_tokens', color: '#1769ff' },
-    { name: '缓存命中', key: 'cache_read_tokens', color: '#19b28b' },
-    { name: '缓存写入', key: 'cache_write_tokens', color: '#8b5cf6' },
-    { name: '输出', key: 'completion_tokens', color: '#f59e0b' }
+    { name: '输入未命中', key: 'cache_miss_tokens', color: chartColors.value.palette[0] },
+    { name: '缓存命中', key: 'cache_read_tokens', color: chartColors.value.palette[1] },
+    { name: '缓存写入', key: 'cache_write_tokens', color: chartColors.value.palette[2] },
+    { name: '输出', key: 'completion_tokens', color: chartColors.value.palette[3] }
   ]
   return {
     animation: false,
     color: series.map(item => item.color),
     grid: { left: 54, right: 22, top: 42, bottom: 74 },
-    legend: { top: 4, textStyle: { color: '#52627a' } },
-    tooltip: {
+    legend: { top: 4, textStyle: { color: chartColors.value.text } },
+    tooltip: { backgroundColor: chartColors.value.surface, borderColor: chartColors.value.line, textStyle: { color: chartColors.value.text },
       trigger: 'axis',
       valueFormatter: (value: number) => `${Math.round(Number(value || 0)).toLocaleString('zh-CN')} Token`
     },
-    xAxis: { type: 'category', data: dates, axisLabel: { formatter: (value: string) => value.slice(5), color: '#71829b' } },
-    yAxis: { type: 'value', axisLabel: { color: '#71829b' }, splitLine: { lineStyle: { color: '#e8eef6' } } },
+    xAxis: { type: 'category', data: dates, axisLabel: { formatter: (value: string) => value.slice(5), color: chartColors.value.text } },
+    yAxis: { type: 'value', axisLabel: { color: chartColors.value.text }, splitLine: { lineStyle: { color: chartColors.value.line } } },
     dataZoom: [
       { type: 'inside', startValue: dates[startIndex], endValue: dates[dates.length - 1], zoomOnMouseWheel: true, moveOnMouseMove: true, moveOnMouseWheel: true },
       { type: 'slider', startValue: dates[startIndex], endValue: dates[dates.length - 1], height: 22, bottom: 14, brushSelect: false }

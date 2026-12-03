@@ -392,9 +392,9 @@ onMounted(() => {
 .item-page {
   min-height: 100dvh;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(246, 248, 251, 0.96)),
-    radial-gradient(circle at 18% 12%, rgba(20, 184, 166, 0.16), transparent 30%),
-    radial-gradient(circle at 82% 18%, rgba(37, 99, 235, 0.14), transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--lnx-surface) 86%, transparent), var(--lnx-surface-soft)),
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--lnx-cyan-50) 16%, transparent), transparent 30%),
+    radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--lnx-brand-50) 14%, transparent), transparent 34%),
     var(--lnx-surface-soft);
   color: var(--lnx-text);
 }
@@ -411,7 +411,7 @@ onMounted(() => {
   gap: 16px;
   margin: 0 auto;
   padding: 14px 24px;
-  background: rgba(246, 248, 251, 0.88);
+  background: color-mix(in srgb, var(--lnx-surface-soft) 88%, transparent);
   backdrop-filter: blur(16px);
 }
 
@@ -437,7 +437,7 @@ onMounted(() => {
   place-items: center;
   border-radius: 8px;
   background: var(--lnx-code-bg);
-  color: #ffffff;
+  color: var(--lnx-on-action);
 }
 
 .item-links {
@@ -446,7 +446,7 @@ onMounted(() => {
   padding: 4px;
   border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--lnx-surface);
 }
 
 .item-links button {
@@ -456,7 +456,7 @@ onMounted(() => {
   gap: 7px;
   padding: 0 12px;
   border-radius: 6px;
-  color: #526070;
+  color: var(--lnx-text-regular);
 }
 
 .item-links button.active,
@@ -473,7 +473,7 @@ onMounted(() => {
   padding: 0 14px;
   border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--lnx-surface);
   color: var(--lnx-text-muted);
 }
 
@@ -510,8 +510,8 @@ onMounted(() => {
 .tier-panel {
   border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.08);
+  background: var(--lnx-surface);
+  box-shadow: 0 18px 46px color-mix(in srgb, var(--lnx-text) 8%, transparent);
 }
 
 .item-gallery {
@@ -588,18 +588,18 @@ onMounted(() => {
 }
 
 .badge.green {
-  color: #047857;
-  background: #dff8ec;
+  color: var(--lnx-success);
+  background: var(--lnx-success-surface);
 }
 
 .badge.blue {
   color: var(--lnx-brand-700);
-  background: #e8f2ff;
+  background: var(--lnx-brand-50);
 }
 
 .badge.cyan {
-  color: #0e7490;
-  background: #e5f8fb;
+  color: var(--lnx-cyan-700);
+  background: var(--lnx-cyan-50);
 }
 
 .price-block {
@@ -651,7 +651,7 @@ onMounted(() => {
   place-items: center;
   border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--lnx-surface);
   color: var(--lnx-text);
   cursor: pointer;
 }
@@ -718,7 +718,7 @@ onMounted(() => {
   gap: 8px;
   border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--lnx-surface);
   color: var(--lnx-text-regular);
   cursor: pointer;
 }
@@ -780,7 +780,7 @@ onMounted(() => {
 
 .detail-copy p,
 .notice-panel li {
-  color: #536273;
+  color: var(--lnx-text-regular);
   line-height: 1.8;
 }
 

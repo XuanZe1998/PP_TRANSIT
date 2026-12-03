@@ -33,6 +33,7 @@ export function useUserKeys(dashboard: Ref<any>, loadDashboard: () => Promise<vo
   }
 
   const createKey = async () => {
+    if (createKeySubmitting.value) return
     const name = createKeyForm.value.name.trim()
     if (!name) {
       ElMessage.warning('请输入 Key 名称')

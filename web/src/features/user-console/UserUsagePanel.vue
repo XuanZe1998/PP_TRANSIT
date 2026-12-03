@@ -66,7 +66,7 @@
           <div class="usage-table-scroll billing-detail-table" tabindex="0" aria-label="用量明细横向滚动区域">
           <PagedTable :data="billingRows" border scrollbar-always-on style="min-width: 1390px" list-id="UserConsole-3" pagination="external">
             <el-table-column prop="created_at" label="时间" min-width="170" />
-            <el-table-column prop="trace_id" label="Trace ID" min-width="150" />
+            <el-table-column show-overflow-tooltip class-name="numeric-cell" prop="trace_id" label="Trace ID" min-width="150" />
             <el-table-column prop="token_name" label="Key" min-width="140" />
             <el-table-column prop="model" label="模型" min-width="160" />
             <el-table-column prop="prompt_tokens" label="输入" width="90" />
@@ -76,9 +76,19 @@
               <template #default="{ row }">{{ formatUsd(row.total_amount) }}</template>
             </el-table-column>
             <el-table-column prop="status" label="状态" width="110" />
-            <el-table-column prop="error_message" label="错误" min-width="220" />
+            <el-table-column show-overflow-tooltip prop="error_message" label="错误" min-width="220" />
+            <el-table-column label="详情" width="80">
+              <template #default="{ row }"><el-button link type="primary" @click="detail = row">详情</el-button></template>
+            </el-table-column>
           </PagedTable>
           </div>
+          <el-drawer :model-value="!!detail" title="请求日志" size="min(460px, 96vw)" @close="detail = null">
+            <dl v-if="detail" class="log-detail">
+              <template v-for="[key, label] in detailFields" :key="key">
+                <dt>{{ label }}</dt><dd>{{ detail[key] ?? '—' }}</dd>
+              </template>
+            </dl>
+          </el-drawer>
           <SelectablePagination
             v-model:current-page="billingPage"
             v-model:page-size="billingPageSize"
@@ -94,6 +104,13 @@
 
 </template>
 <script setup lang="ts">
+import { ref } from 'vue'
+const detail = ref<Record<string, string | number> | null>(null)
+const detailFields = [
+  ['trace_id', 'Trace ID'], ['created_at', '时间'], ['model', '模型'], ['token_name', 'Key'],
+  ['status', '状态'], ['prompt_tokens', '输入 Token'], ['completion_tokens', '输出 Token'],
+  ['cached_tokens', '缓存 Token'], ['error_message', '错误'],
+] as const
 import PagedTable from '@/components/PagedTable.vue';
 
 import SelectablePagination from '@/components/SelectablePagination.vue';
@@ -126,3 +143,9 @@ const {
   usagePieStyle,
 } = props.state
 </script>
+
+<style scoped>
+.log-detail { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; }
+.log-detail dt { color: var(--lnx-text-muted); }
+.log-detail dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+</style>

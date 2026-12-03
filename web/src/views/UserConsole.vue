@@ -25,7 +25,7 @@
           <button
             v-for="item in navItems"
             :key="item.path"
-            :class="{ active: isActive(item.path) }"
+            :aria-current="isActive(item.path) ? 'page' : undefined" :class="{ active: isActive(item.path) }"
             :title="item.label"
             :aria-label="item.label"
             @click="go(item.path)"
@@ -68,7 +68,7 @@
             <strong>{{ money(balance) }}</strong>
           </div>
           <nav class="workspace-mobile-links" aria-label="用户工作台移动导航">
-            <button v-for="item in navItems" :key="item.path" :class="{ active: isActive(item.path) }" @click="go(item.path)">
+            <button v-for="item in navItems" :key="item.path" :aria-current="isActive(item.path) ? 'page' : undefined" :class="{ active: isActive(item.path) }" @click="go(item.path)">
               <component :is="item.icon" />
               <span>{{ item.label }}</span>
             </button>
@@ -91,6 +91,7 @@
             <span class="console-hero-sub">{{ current.subtitle }}</span>
           </div>
           <div class="console-hero-actions">
+            <ThemeToggle />
             <el-button @click="go('/market')">
               <el-icon><Compass /></el-icon>
               模型广场
@@ -244,6 +245,7 @@
 </template>
 
 <script setup lang="ts">
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import PlaygroundPanel from '@/features/playground/PlaygroundPanel.vue';
 import { usePlayground } from '@/features/playground/usePlayground';
 import UserKeysPanel from '@/features/user-console/UserKeysPanel.vue';

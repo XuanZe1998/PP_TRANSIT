@@ -244,7 +244,7 @@ onUnmounted(() => {
 .probe-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .probe-head h2 { margin: 0 0 6px; font-size: 20px; color: var(--lnx-text); }
 .probe-head p { margin: 0; color: var(--lnx-text-muted); font-size: 13px; line-height: 1.6; max-width: 720px; }
-.probe-form { background: #fff; border: 1px solid var(--lnx-line); border-radius: 12px; padding: 18px; }
+.probe-form { background: var(--lnx-surface); border: 1px solid var(--lnx-line); border-radius: 12px; padding: 18px; }
 .probe-form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 12px; flex-wrap: wrap; }
 .probe-table { width: 100%; }
 .probe-pagination { display: flex; justify-content: flex-end; }
