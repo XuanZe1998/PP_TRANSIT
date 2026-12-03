@@ -10,6 +10,8 @@ test('home loads summary without chart renderer and keeps login available', asyn
   }))
   await page.route('**/public/site-config', route => route.fulfill({ json: {} }))
   await page.goto('/')
+  await expect(page.locator('.home-page > *')).toHaveCount(1)
+  await expect(page.locator('.home-page > section.site-hero')).toBeVisible()
   await expect(page.locator('.routing-stats')).toContainText('207')
   await expect(page.locator('.routing-stats')).toContainText('2')
   expect(scripts.some(url => url.includes('installCanvasRenderer'))).toBe(false)

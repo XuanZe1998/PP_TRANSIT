@@ -763,7 +763,10 @@
 
   #app .site-nav-inner {
     min-height: 64px;
+    gap: 8px;
   }
+
+  #app .home-theme .site-brand { font-size: 20px; }
 
   #app .site-brand {
     min-width: 0;

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Linknux · 界面重构样例</title>
+<style>*{box-sizing:border-box}
+:root{--paper:#f7f4eb;--ink:#24251f;--muted:#635e55;--line:#cec8b8;--plum:#592c44;--gold:#a67a28}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{max-width:1500px;padding:32px clamp(18px,4vw,64px) 64px;margin:auto}
+header{border-bottom:1px solid var(--ink);padding-bottom:20px}
+h1,h2,p,figure{margin:0}
+h1{font-family:Georgia,"Songti SC",SimSun,serif;font-size:clamp(30px,4vw,58px);letter-spacing:-.035em}
+header p{margin-top:8px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+a{color:var(--plum);text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+section{padding-top:36px;scroll-margin-top:20px}
+h2{font-size:25px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:24px}
+figure a{display:block;text-decoration:none}
+figure img{display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:contain;background:#eae6dd;border:1px solid var(--line)}
+figure a:hover img{outline:2px solid var(--plum)}
+figcaption{margin-top:7px;font-weight:650}
+code{display:block;font:12px/1.5 Consolas,monospace;color:var(--muted)}</style></head>
+<body><main><header><h1>Linknux 界面重构样例</h1><p>36 张设计稿。点击图片查看大图，图中账户、订单和金额为排版示意。</p>
+<nav aria-label="图册目录"><a href="#public">公开站点与创作</a><a href="#workspace">用户工作台</a><a href="#admin">管理后台</a></nav></header>
+<section id="public"><h2>公开站点与创作</h2><div class="grid">
+<figure><a href="01-home.webp"><img src="01-home.webp" alt="首页界面设计样例" decoding="async"><figcaption>首页</figcaption></a><code>/</code></figure>
+<figure><a href="27-mobile.webp"><img src="27-mobile.webp" alt="移动端首页界面设计样例" decoding="async"><figcaption>移动端首页</figcaption></a><code>/</code></figure>
+<figure><a href="30-login.webp"><img src="30-login.webp" alt="登录与注册界面设计样例" decoding="async"><figcaption>登录与注册</figcaption></a><code>/?auth=login</code></figure>
+<figure><a href="02-market.webp"><img src="02-market.webp" alt="模型市场界面设计样例" decoding="async"><figcaption>模型市场</figcaption></a><code>/market</code></figure>
+<figure><a href="28-detail.webp"><img src="28-detail.webp" alt="模型详情界面设计样例" decoding="async"><figcaption>模型详情</figcaption></a><code>/market/:model</code></figure>
+<figure><a href="03-pricing.webp"><img src="03-pricing.webp" alt="套餐价格界面设计样例" decoding="async"><figcaption>套餐价格</figcaption></a><code>/pricing</code></figure>
+<figure><a href="04-services.webp"><img src="04-services.webp" alt="AI 订阅与订单界面设计样例" decoding="async"><figcaption>AI 订阅与订单</figcaption></a><code>/services</code></figure>
+<figure><a href="06-studio.webp"><img src="06-studio.webp" alt="AI 创作工作台界面设计样例" decoding="async"><figcaption>AI 创作工作台</figcaption></a><code>/studio</code></figure>
+<figure><a href="05-docs.webp"><img src="05-docs.webp" alt="开发文档界面设计样例" decoding="async"><figcaption>开发文档</figcaption></a><code>/docs</code></figure>
+<figure><a href="33-legal.webp"><img src="33-legal.webp" alt="法律与支持界面设计样例" decoding="async"><figcaption>法律与支持</figcaption></a><code>/privacy</code></figure>
+</div></section>
+<section id="workspace"><h2>用户工作台</h2><div class="grid">
+<figure><a href="07-console.webp"><img src="07-console.webp" alt="用户总览界面设计样例" decoding="async"><figcaption>用户总览</figcaption></a><code>/console</code></figure>
+<figure><a href="08-keys.webp"><img src="08-keys.webp" alt="API Key 管理界面设计样例" decoding="async"><figcaption>API Key 管理</figcaption></a><code>/console/keys</code></figure>
+<figure><a href="09-tools.webp"><img src="09-tools.webp" alt="在线调试界面设计样例" decoding="async"><figcaption>在线调试</figcaption></a><code>/console/playground</code></figure>
+<figure><a href="23-probe.webp"><img src="23-probe.webp" alt="模型鉴别界面设计样例" decoding="async"><figcaption>模型鉴别</figcaption></a><code>/console/model-probe</code></figure>
+<figure><a href="10-usage.webp"><img src="10-usage.webp" alt="用量日志界面设计样例" decoding="async"><figcaption>用量日志</figcaption></a><code>/console/logs</code></figure>
+<figure><a href="11-wallet.webp"><img src="11-wallet.webp" alt="钱包充值与账单界面设计样例" decoding="async"><figcaption>钱包充值与账单</figcaption></a><code>/console/wallet</code></figure>
+<figure><a href="34-receipt.webp"><img src="34-receipt.webp" alt="账单与收据界面设计样例" decoding="async"><figcaption>账单与收据</figcaption></a><code>/billing/:type/:id</code></figure>
+<figure><a href="12-team.webp"><img src="12-team.webp" alt="企业账户界面设计样例" decoding="async"><figcaption>企业账户</figcaption></a><code>/console/organization</code></figure>
+<figure><a href="13-partners.webp"><img src="13-partners.webp" alt="邀请有礼界面设计样例" decoding="async"><figcaption>邀请有礼</figcaption></a><code>/console/referrals</code></figure>
+<figure><a href="24-agent.webp"><img src="24-agent.webp" alt="代理中心界面设计样例" decoding="async"><figcaption>代理中心</figcaption></a><code>/console/agent</code></figure>
+<figure><a href="22-profile.webp"><img src="22-profile.webp" alt="个人中心界面设计样例" decoding="async"><figcaption>个人中心</figcaption></a><code>/console/profile</code></figure>
+</div></section>
+<section id="admin"><h2>管理后台</h2><div class="grid">
+<figure><a href="36-admin-login.webp"><img src="36-admin-login.webp" alt="管理员登录界面设计样例" decoding="async"><figcaption>管理员登录</figcaption></a><code>/admin/login</code></figure>
+<figure><a href="14-ops.webp"><img src="14-ops.webp" alt="运营总览界面设计样例" decoding="async"><figcaption>运营总览</figcaption></a><code>/admin</code></figure>
+<figure><a href="15-access.webp"><img src="15-access.webp" alt="用户与分组界面设计样例" decoding="async"><figcaption>用户与分组</figcaption></a><code>/admin/users</code></figure>
+<figure><a href="35-token.webp"><img src="35-token.webp" alt="Token 与权限界面设计样例" decoding="async"><figcaption>Token 与权限</figcaption></a><code>/admin/tokens</code></figure>
+<figure><a href="16-gateway.webp"><img src="16-gateway.webp" alt="模型网关界面设计样例" decoding="async"><figcaption>模型网关</figcaption></a><code>/admin/model-gateway</code></figure>
+<figure><a href="17-content.webp"><img src="17-content.webp" alt="AI 订阅与订单管理界面设计样例" decoding="async"><figcaption>AI 订阅与订单管理</figcaption></a><code>/admin/other-services</code></figure>
+<figure><a href="25-creative.webp"><img src="25-creative.webp" alt="AI 创作配置界面设计样例" decoding="async"><figcaption>AI 创作配置</figcaption></a><code>/admin/creative-config</code></figure>
+<figure><a href="18-contacts.webp"><img src="18-contacts.webp" alt="联系方式界面设计样例" decoding="async"><figcaption>联系方式</figcaption></a><code>/admin/contact-methods</code></figure>
+<figure><a href="19-finance.webp"><img src="19-finance.webp" alt="钱包财务界面设计样例" decoding="async"><figcaption>钱包财务</figcaption></a><code>/admin/finance</code></figure>
+<figure><a href="31-commission.webp"><img src="31-commission.webp" alt="邀请与佣金界面设计样例" decoding="async"><figcaption>邀请与佣金</figcaption></a><code>/admin/referrals</code></figure>
+<figure><a href="26-operations.webp"><img src="26-operations.webp" alt="代理、号池与运维界面设计样例" decoding="async"><figcaption>代理、号池与运维</figcaption></a><code>/admin/agents</code></figure>
+<figure><a href="32-vmcard.webp"><img src="32-vmcard.webp" alt="VMCard 接口测试界面设计样例" decoding="async"><figcaption>VMCard 接口测试</figcaption></a><code>/admin/vmcard-test</code></figure>
+<figure><a href="20-audit.webp"><img src="20-audit.webp" alt="调用审计界面设计样例" decoding="async"><figcaption>调用审计</figcaption></a><code>/admin/audit-logs</code></figure>
+<figure><a href="29-security.webp"><img src="29-security.webp" alt="安全策略界面设计样例" decoding="async"><figcaption>安全策略</figcaption></a><code>/admin/security</code></figure>
+<figure><a href="21-settings.webp"><img src="21-settings.webp" alt="系统配置与报表界面设计样例" decoding="async"><figcaption>系统配置与报表</figcaption></a><code>/admin/settings</code></figure>
+</div></section>
+</main></body></html>
