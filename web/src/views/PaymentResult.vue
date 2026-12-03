@@ -89,6 +89,19 @@ onBeforeUnmount(() => { disposed = true; statusPoll.dispose() })
 </script>
 
 <style scoped>
-.payment-result { min-height:70vh; display:grid; place-items:center; padding:32px 16px; background:var(--lnx-surface-soft); }
-.payment-result .el-card { width:min(680px, 100%); }
+.payment-result {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: var(--lnx-bg);
+}
+
+.payment-result .el-card {
+  width: min(640px, 100%);
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-lg);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
+}
 </style>

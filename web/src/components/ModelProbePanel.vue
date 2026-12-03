@@ -244,20 +244,35 @@ onUnmounted(() => {
 .probe-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .probe-head h2 { margin: 0 0 6px; font-size: 20px; color: var(--lnx-text); }
 .probe-head p { margin: 0; color: var(--lnx-text-muted); font-size: 13px; line-height: 1.6; max-width: 720px; }
-.probe-form { background: var(--lnx-surface); border: 1px solid var(--lnx-line); border-radius: 12px; padding: 18px; }
+.probe-form {
+  background: var(--lnx-surface);
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  box-shadow: var(--lnx-shadow-card);
+  padding: 20px;
+}
 .probe-form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 12px; flex-wrap: wrap; }
 .probe-table { width: 100%; }
 .probe-pagination { display: flex; justify-content: flex-end; }
 .score-max { color: var(--lnx-text-placeholder); font-size: 12px; }
 .muted { color: var(--lnx-text-placeholder); }
-.score-high { color: var(--lnx-success); font-weight: 700; }
-.score-mid { color: var(--lnx-warning); font-weight: 700; }
-.score-low { color: var(--lnx-danger); font-weight: 700; }
+.score-high { color: var(--lnx-success); font-weight: 700; font-family: var(--lnx-font-mono); }
+.score-mid { color: var(--lnx-warning); font-weight: 700; font-family: var(--lnx-font-mono); }
+.score-low { color: var(--lnx-danger); font-weight: 700; font-family: var(--lnx-font-mono); }
 .probe-desc { margin-bottom: 16px; }
 .report-title { margin: 4px 0 10px; font-size: 15px; color: var(--lnx-text); }
 .report-json {
-  background: var(--lnx-code-bg); color: var(--lnx-code-text); border-radius: 10px; padding: 16px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px; line-height: 1.6; max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  background: var(--lnx-code-bg);
+  color: var(--lnx-code-text);
+  border: 1px solid var(--lnx-code-line);
+  border-radius: var(--lnx-radius-card);
+  padding: 16px 18px;
+  font-family: var(--lnx-font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 </style>

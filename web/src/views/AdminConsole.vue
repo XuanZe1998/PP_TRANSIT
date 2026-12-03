@@ -2745,10 +2745,10 @@ function healthType(value: string) {
 
 .sensitive-guide-grid article {
   min-width: 0;
-  padding: 12px;
+  padding: 12px 14px;
   border: 1px solid var(--lnx-line);
-  border-radius: 10px;
-  background: var(--lnx-brand-50);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
 }
 
 .sensitive-guide-grid strong,

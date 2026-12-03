@@ -108,15 +108,15 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .site-auth-button {
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--lnx-line);
   border-radius: var(--lnx-radius-control);
   background: var(--lnx-surface);
   color: var(--lnx-text-regular);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
 }
 
 .site-auth-button.primary {
@@ -146,14 +146,13 @@ onBeforeUnmount(() => {
   border-color: var(--lnx-line);
   background: var(--lnx-surface);
   color: var(--lnx-text);
-  box-shadow: var(--lnx-shadow-card);
 }
 
 .home-theme .site-auth-button.primary {
   border-color: var(--lnx-brand-700);
   background: var(--lnx-action);
   color: var(--lnx-on-action);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--lnx-brand-600) 24%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .home-theme .site-auth-button:hover {

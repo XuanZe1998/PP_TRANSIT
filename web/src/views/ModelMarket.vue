@@ -24,6 +24,10 @@
             <el-option label="名称降序" value="name_desc" />
             <el-option label="最近核价" value="recent" />
           </el-select>
+          <div class="market-view-toggle" role="group" aria-label="视图切换">
+            <button type="button" :class="{ active: viewMode === 'cards' }" @click="viewMode = 'cards'">卡片</button>
+            <button type="button" :class="{ active: viewMode === 'table' }" @click="viewMode = 'table'">表格</button>
+          </div>
           <el-button class="market-mobile-filter" @click="filtersOpen = true">筛选</el-button>
           <el-button class="market-refresh" :loading="loading" @click="fetchCatalog">刷新</el-button>
       </div>
@@ -65,6 +69,33 @@
 
         <div v-if="loading && !models.length" class="market-grid">
           <article v-for="index in 6" :key="index" class="market-card"><el-skeleton :rows="6" animated /></article>
+        </div>
+        <div v-else-if="models.length && viewMode === 'table'" class="market-table-wrap">
+          <PagedTable :data="models" border style="width: 100%" list-id="ModelMarket-table" pagination="external">
+            <el-table-column label="模型" min-width="220">
+              <template #default="{ row }">
+                <div class="market-table-model">
+                  <span class="market-publisher-icon"><img v-if="publisherIcon(row.publisherCode)" :src="publisherIcon(row.publisherCode)" :alt="`${row.publisherName} 图标`" /><span v-else class="market-publisher-fallback">{{ (row.publisherName || '未').slice(0, 1) }}</span></span>
+                  <div>
+                    <RouterLink :to="'/market/' + encodeURIComponent(row.publicName)" class="market-table-link">{{ row.displayName || row.upstreamModelName || row.publicName }}</RouterLink>
+                    <small>{{ row.publisherName || '未声明' }} · {{ row.publicName }}</small>
+                  </div>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="类型 / 能力" min-width="150">
+              <template #default="{ row }">{{ categoryLabel(row.category) }} · {{ capabilityLabel(row.capability) }}</template>
+            </el-table-column>
+            <el-table-column label="公开定价" min-width="200">
+              <template #default="{ row }"><ModelSalePricing :model="row" :rebate-bps="customerRebateBps" compact public-only /></template>
+            </el-table-column>
+            <el-table-column label="操作" width="170" fixed="right">
+              <template #default="{ row }">
+                <el-button link size="small" @click="copyModel(row.publicName)">复制</el-button>
+                <el-button link type="primary" size="small" @click="callModel(row)">立即调用</el-button>
+              </template>
+            </el-table-column>
+          </PagedTable>
         </div>
         <div v-else-if="models.length" class="market-grid">
           <article v-for="model in models" :key="JSON.stringify([model.publicName,model.pricingUnit])" class="market-card connected">
@@ -125,6 +156,7 @@
 
 <script setup lang="ts">
 import ListPagination from '@/components/ListPagination.vue'
+import PagedTable from '@/components/PagedTable.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
@@ -147,6 +179,7 @@ const filterDefinitions: Array<{ key: FilterKey; title: string }> = [
 
 const router = useRouter(); const route = useRoute()
 const loading = ref(false); const error = ref(''); const models = ref<PublicModelOffer[]>([]); const facets = ref<ModelFacets>({})
+const viewMode = ref<'cards' | 'table'>('cards')
 const total = ref(0); const page = ref(1); const pageSize = ref(DEFAULT_PAGE_SIZE); const filtersOpen = ref(false); const resultsElement = ref<HTMLElement | null>(null)
 const marketResultsElement = ref<HTMLElement | null>(null); const marketResultsHeight = ref(0); let marketResultsObserver: ResizeObserver | undefined
 const callVisible = ref(false); const callTarget = ref<PublicModelOffer | null>(null)
@@ -215,4 +248,193 @@ onBeforeUnmount(() => marketResultsObserver?.disconnect())
 
 <style scoped>
 .market-hero .market-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.market-view-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-surface-soft);
+}
+
+.market-view-toggle button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--lnx-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.market-view-toggle button.active {
+  background: var(--lnx-surface);
+  color: var(--lnx-text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.market-table-wrap {
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  overflow: hidden;
+  background: var(--lnx-surface);
+}
+
+.market-table-model {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.market-table-model > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.market-table-link {
+  color: var(--lnx-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.market-table-link:hover {
+  color: var(--lnx-text-link);
+  text-decoration: underline;
+}
+
+.market-table-model small {
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+  font-family: var(--lnx-font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market-guide pre {
+  background: var(--lnx-code-bg);
+  color: var(--lnx-code-text);
+  border: 1px solid var(--lnx-code-line);
+  border-radius: var(--lnx-radius-card);
+  padding: 18px 20px;
+  font-family: var(--lnx-font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.market-filter-panel {
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
+}
+
+.market-filter-panel header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lnx-line);
+}
+
+.market-filter-panel header h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lnx-text);
+}
+
+.market-filter-group {
+  padding-top: 12px;
+  border-top: 1px solid var(--lnx-line);
+}
+
+.market-filter-group:first-of-type {
+  border-top: 0;
+}
+
+.market-filter-group h3 {
+  margin: 0 0 8px;
+  color: var(--lnx-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.market-filter-options button {
+  border: 1px solid transparent;
+  border-radius: var(--lnx-radius-control);
+  color: var(--lnx-text-regular);
+  font-size: 13px;
+}
+
+.market-filter-options button:hover {
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text);
+}
+
+.market-filter-options button.active {
+  border-color: var(--lnx-brand-100);
+  background: var(--lnx-brand-50);
+  color: var(--lnx-brand-700);
+  font-weight: 600;
+}
+
+.market-filter-options button b {
+  padding: 1px 6px;
+  border-radius: var(--lnx-radius-pill);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-filter-options button.active b {
+  background: var(--lnx-surface);
+  color: var(--lnx-brand-700);
+}
+
+.market-publisher-icon {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: #ffffff;
+  padding: 3px;
+}
+
+.market-publisher-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.market-publisher-fallback {
+  color: var(--lnx-brand-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.market-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-active-filters button {
+  padding: 4px 10px;
+  border: 1px solid var(--lnx-brand-100);
+  border-radius: var(--lnx-radius-pill);
+  background: var(--lnx-brand-50);
+  color: var(--lnx-brand-700);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
 </style>

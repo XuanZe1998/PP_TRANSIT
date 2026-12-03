@@ -13,14 +13,14 @@
   border-color: var(--lnx-brand-700) !important;
   background: var(--lnx-brand-gradient) !important;
   color: var(--lnx-on-action) !important;
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--lnx-text) 12%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(15, 23, 42, 0.12) !important;
 }
 
 :is(#app, .el-overlay, .el-popper, .el-message-box) .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
 :is(#app, .el-overlay, .el-popper, .el-message-box) .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):focus-visible {
   border-color: var(--lnx-brand-800) !important;
   background: var(--lnx-brand-gradient-hover) !important;
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--lnx-text) 18%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(15, 23, 42, 0.16) !important;
 }
 
 :is(#app, .el-overlay, .el-popper, .el-message-box) .el-button--primary.is-plain {
@@ -116,11 +116,7 @@
 }
 
 :is(#app, .el-overlay, .el-popper, .el-message-box) :is(.metric-card, .console-stat, .market-stats article, .gateway-metrics > div, .report-summary > div)::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: var(--lnx-line);
-  content: "";
+  display: none;
 }
 
 :is(#app, .el-overlay, .el-popper, .el-message-box) :is(.metric-card, .console-stat, .market-card, .pricing-card, .service-card):hover {
@@ -241,10 +237,11 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  min-height: 72px;
+  min-height: var(--lnx-nav-height);
   border-bottom: 1px solid var(--lnx-line) !important;
-  background: linear-gradient(90deg, var(--lnx-surface), var(--lnx-brand-50)) !important;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--lnx-text) 6%, transparent) !important;
+  background: var(--lnx-nav-bg) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: none !important;
 }
 
 #app .site-nav-inner {
@@ -254,7 +251,7 @@
   justify-content: space-between;
   flex-wrap: nowrap;
   width: min(var(--lnx-content-width), calc(100% - 48px));
-  min-height: 72px;
+  min-height: var(--lnx-nav-height);
   margin-inline: auto;
   padding: 0;
 }
@@ -323,7 +320,7 @@
   min-height: 100%;
   flex-direction: column;
   padding: 18px;
-  background: linear-gradient(180deg, var(--lnx-surface) 0%, var(--lnx-brand-50) 100%);
+  background: var(--lnx-surface);
 }
 
 .mobile-menu-head {
@@ -414,7 +411,7 @@
 #app .user-sidebar {
   border-color: var(--lnx-line) !important;
   background: var(--lnx-surface) !important;
-  box-shadow: 4px 0 16px color-mix(in srgb, var(--lnx-text) 6%, transparent) !important;
+  box-shadow: none !important;
 }
 
 #app .user-main {
@@ -481,10 +478,10 @@
 }
 
 #app .admin-header {
-  min-height: 80px;
-  padding: 16px clamp(20px, 3vw, 40px);
+  min-height: 60px;
+  padding: 12px clamp(20px, 3vw, 36px);
   border-color: var(--lnx-line) !important;
-  background: linear-gradient(90deg, var(--lnx-surface), var(--lnx-brand-50)) !important;
+  background: var(--lnx-surface) !important;
 }
 
 #app .admin-main {
@@ -607,7 +604,7 @@
 #app .admin-login .brand-mark {
   border: 1px solid var(--lnx-line) !important;
   background: var(--lnx-soft-gradient) !important;
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--lnx-text) 15%, transparent) !important;
+  box-shadow: var(--lnx-shadow-card) !important;
 }
 
 #app .admin-login .login-panel {
@@ -626,8 +623,8 @@
 }
 
 #app .admin-shell .admin-header {
-  background: linear-gradient(90deg, var(--lnx-surface), var(--lnx-brand-50)) !important;
-  background-image: linear-gradient(90deg, var(--lnx-surface), var(--lnx-brand-50)) !important;
+  background: var(--lnx-surface) !important;
+  background-image: none !important;
 }
 
 #app .admin-shell .admin-main {
@@ -638,7 +635,7 @@
 #app .admin-shell .el-button--primary:not(.is-link):not(.is-plain):not(.is-text) {
   border-color: var(--lnx-brand-700) !important;
   background: var(--lnx-brand-gradient) !important;
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--lnx-text) 18%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(15, 23, 42, 0.12) !important;
 }
 
 #app .creative-studio .prompt-box:focus-within {

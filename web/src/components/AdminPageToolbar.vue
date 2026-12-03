@@ -25,13 +25,13 @@ defineProps<{
 <style scoped>
 .admin-page-toolbar {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 4px 0 12px;
-  border: 0;
-  border-bottom: 1px solid var(--admin-line, var(--el-border-color));
-  border-radius: 0;
-  background: transparent;
+  padding: 18px 22px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
 }
 
 .admin-page-toolbar__heading,

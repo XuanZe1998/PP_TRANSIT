@@ -162,3 +162,154 @@ import type { usePlayground } from './usePlayground'
 const props = defineProps<{ state: ReturnType<typeof usePlayground>; dashboard: any }>()
 const { playground, playgroundLoading, playgroundResponse, playgroundRawResponse, playgroundError, playgroundRawSections, playgroundUsage, playgroundModels, selectedModelDetail, syncPlaygroundModel, sendPlaygroundRequest } = props.state
 </script>
+
+<style scoped>
+.playground-model-detail {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.playground-model-empty {
+  padding: 12px;
+  color: var(--lnx-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.playground-result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.playground-result-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--lnx-text);
+}
+
+.playground-result-head p {
+  margin: 4px 0 0;
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+}
+
+.playground-answer-scroll pre {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.playground-raw-collapse {
+  margin-top: 14px;
+}
+
+.playground-raw-scroll pre {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--lnx-code-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-code-bg);
+  color: var(--lnx-code-text);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow: auto;
+}
+
+.playground-usage-summary {
+  display: grid;
+  gap: 14px;
+}
+
+.playground-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.playground-usage-grid article {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+}
+
+.playground-usage-grid article span {
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+}
+
+.playground-usage-grid article strong {
+  color: var(--lnx-text);
+  font-family: var(--lnx-font-mono);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.playground-usage-grid article.total-cost {
+  border-color: var(--lnx-brand-100);
+  background: var(--lnx-brand-50);
+}
+
+.playground-usage-grid article.total-cost strong {
+  color: var(--lnx-brand-700);
+}
+
+.playground-rate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.playground-rate-grid > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-surface);
+  font-size: 12px;
+}
+
+.playground-rate-grid span {
+  color: var(--lnx-text-muted);
+}
+
+.playground-rate-grid b {
+  color: var(--lnx-text);
+  font-family: var(--lnx-font-mono);
+  font-weight: 600;
+}
+
+.playground-cost-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text-regular);
+  font-size: 12px;
+  font-family: var(--lnx-font-mono);
+}
+
+.playground-billing-note {
+  margin: 0;
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+}
+</style>

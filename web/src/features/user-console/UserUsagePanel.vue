@@ -145,7 +145,45 @@ const {
 </script>
 
 <style scoped>
-.log-detail { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; }
-.log-detail dt { color: var(--lnx-text-muted); }
-.log-detail dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.usage-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.module-error-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-danger-surface);
+  color: var(--lnx-danger);
+  font-size: 13px;
+}
+
+.log-detail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 20px;
+}
+
+.log-detail dt {
+  color: var(--lnx-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.log-detail dd {
+  margin: 0;
+  color: var(--lnx-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
 </style>

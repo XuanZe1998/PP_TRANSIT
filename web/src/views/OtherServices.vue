@@ -851,29 +851,29 @@ onBeforeUnmount(() => {
 
 .subscription-notice {
   display: flex;
-  gap: 18px;
+  gap: 14px;
   align-items: flex-start;
-  padding: 24px;
-  border: 2px solid var(--lnx-line-strong);
-  border-left-width: 6px;
-  border-radius: 16px;
-  background: linear-gradient(115deg, var(--lnx-warning-surface), var(--lnx-warning-surface));
+  padding: 18px 20px;
+  border: 1px solid var(--lnx-line-strong);
+  border-left: 4px solid var(--lnx-warning);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-warning-surface);
   color: var(--lnx-warning);
-  box-shadow: 0 8px 24px rgb(180 83 9 / 10%);
+  box-shadow: var(--lnx-shadow-card);
 }
 .subscription-notice-icon {
-  flex: 0 0 36px;
-  height: 36px;
+  flex: 0 0 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: var(--lnx-warning);
   color: var(--lnx-on-action);
-  font-size: 24px;
+  font-size: 15px;
   font-weight: 800;
 }
-.subscription-notice h2 { margin: 0 0 8px; font-size: 20px; color: var(--lnx-warning); }
-.subscription-notice p { margin: 0; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.subscription-notice h2 { margin: 0 0 4px; font-size: 16px; color: var(--lnx-warning); }
+.subscription-notice p { margin: 0; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .subscription-notice > div { min-width: 0; }
 @media (max-width: 640px) {
   .subscription-notice { padding: 18px 14px; gap: 12px; }

@@ -422,3 +422,174 @@ const genericRows = [
   { name: '日志审计', desc: '记录请求、模型、耗时、Token 和错误原因。', status: '运行中' }
 ]
 </script>
+
+<style scoped>
+.console-brand {
+  padding: 6px 8px;
+  border-radius: var(--lnx-radius-card);
+}
+
+.user-nav button {
+  border: 1px solid transparent;
+  border-radius: var(--lnx-radius-control);
+  color: var(--lnx-text-regular);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.user-nav button:hover {
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text);
+}
+
+.user-nav button.active {
+  border-color: var(--lnx-brand-100);
+  background: var(--lnx-brand-50);
+  color: var(--lnx-brand-700);
+  font-weight: 600;
+}
+
+.sidebar-balance {
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+}
+
+.sidebar-balance > strong {
+  font-family: var(--lnx-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.account-summary-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.account-summary-grid > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-surface-soft);
+}
+
+.account-summary-grid span {
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-summary-grid strong {
+  color: var(--lnx-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.access-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.access-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-surface-soft);
+}
+
+.access-row > span {
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.access-row > code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lnx-brand-700);
+  font-size: 13px;
+}
+
+.quick-list.refined {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quick-list.refined button {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.quick-list.refined button:hover {
+  border-color: var(--lnx-line-strong);
+  background: var(--lnx-surface);
+}
+
+.quick-list.refined button svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: 0 0 18px;
+  color: var(--lnx-brand-600);
+}
+
+.quick-list.refined button > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.quick-list.refined strong {
+  color: var(--lnx-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quick-list.refined small {
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.overview-inline-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-danger-surface);
+  color: var(--lnx-danger);
+  font-size: 13px;
+}
+
+@media (max-width: 680px) {
+  .access-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .quick-list.refined {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

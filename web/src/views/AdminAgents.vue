@@ -95,5 +95,92 @@ onUnmounted(()=>window.removeEventListener('message',oauthMessage))
 </script>
 
 <style scoped>
-.admin-agents-page{display:grid;gap:18px;min-width:0}.admin-evolution{min-width:0;padding:22px;border:1px solid var(--lnx-line);border-radius:12px;background:var(--lnx-surface)}.account-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.platform-status{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.oauth-client-table{margin-bottom:18px}.oauth-client-form{margin-top:18px}.ops-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.ops-grid article{padding:18px;border-radius:10px;background:var(--lnx-brand-50)}.ops-grid span,.ops-grid strong{display:block}.ops-grid span{color:var(--lnx-text-muted)}.ops-grid strong{margin-top:6px;font-size:24px}.platform-actions{display:grid;max-width:720px;gap:12px;margin-bottom:26px}@media(max-width:760px){.ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-evolution{padding:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+.admin-agents-page {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.admin-evolution {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.platform-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.oauth-client-table {
+  margin-bottom: 18px;
+}
+
+.oauth-client-form {
+  margin-top: 18px;
+}
+
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ops-grid article {
+  padding: 16px 18px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+}
+
+.ops-grid span,
+.ops-grid strong {
+  display: block;
+}
+
+.ops-grid span {
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ops-grid strong {
+  margin-top: 6px;
+  color: var(--lnx-text);
+  font-family: var(--lnx-font-mono);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.platform-actions {
+  display: grid;
+  max-width: 720px;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+@media (max-width: 760px) {
+  .ops-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-evolution {
+    padding: 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
 </style>

@@ -157,11 +157,11 @@ async function deleteGroup(row:any){
 .gateway-kpi-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
 .gateway-kpi-item {
   display:flex; align-items:baseline; justify-content:space-between; gap:10px;
-  padding:12px 14px; border:1px solid var(--lnx-line); border-radius:var(--lnx-radius-card);
-  background:var(--lnx-surface); color:var(--lnx-text); cursor:pointer; text-align:left;
+  padding:14px 16px; border:1px solid var(--lnx-line); border-radius:var(--lnx-radius-card);
+  background:var(--lnx-surface); box-shadow:var(--lnx-shadow-card); color:var(--lnx-text); cursor:pointer; text-align:left;
 }
 .gateway-kpi-item span { font-size:12px; font-weight:600; color:var(--lnx-text-muted); }
-.gateway-kpi-item strong { font-size:20px; font-variant-numeric:tabular-nums; color:var(--lnx-text); }
+.gateway-kpi-item strong { font-family:var(--lnx-font-mono); font-size:20px; font-variant-numeric:tabular-nums; color:var(--lnx-text); }
 .gateway-kpi-item:hover { border-color:var(--lnx-line-strong); background:var(--lnx-surface-soft); }
 .gateway-kpi-item.active { border-color:var(--lnx-brand-600); background:var(--lnx-brand-50); }
 .gateway-kpi-item.active strong { color:var(--lnx-brand-700); }
@@ -174,7 +174,7 @@ async function deleteGroup(row:any){
 .gateway-scope-label { font-size:12px; font-weight:700; color:var(--lnx-text-muted); }
 .actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
 .gateway-filter{width:210px}.gateway-search{width:250px}
-.panel{min-width: 0;padding:var(--lnx-space-3);border:1px solid var(--el-border-color);border-radius:var(--lnx-radius-card);background:var(--el-bg-color)}
+.panel{min-width: 0;padding:18px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-surface);box-shadow:var(--lnx-shadow-card)}
 .failure-text{color:var(--el-color-danger)}small{color:var(--el-text-color-secondary)}
 @media (max-width: 780px) { .gateway-kpi-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 :global(#app .gateway-workbench .el-button.gateway-delete-action) { color: var(--lnx-danger) !important; }

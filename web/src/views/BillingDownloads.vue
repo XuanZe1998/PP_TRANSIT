@@ -42,4 +42,54 @@ async function download(type:'invoice'|'receipt'){
   catch(e){ElMessage.error(await getHttpDownloadErrorMessage(e,'下载失败'))}finally{downloading.value=''}
 }
 </script>
-<style scoped>.billing-downloads{max-width:760px;margin:48px auto;padding:24px}.actions{display:flex;gap:12px;margin:24px 0}h1{margin-bottom:24px}</style>
+<style scoped>
+.billing-downloads {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 28px 32px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-lg);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
+}
+
+.billing-downloads h1 {
+  margin: 0 0 20px;
+  color: var(--lnx-text);
+  font-size: 24px;
+}
+
+.billing-downloads p {
+  margin: 14px 0 0;
+  color: var(--lnx-text-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.billing-downloads a {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--lnx-text-link);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.billing-downloads a:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+
+@media (max-width: 640px) {
+  .billing-downloads {
+    margin: 20px 14px;
+    padding: 20px;
+  }
+}
+</style>

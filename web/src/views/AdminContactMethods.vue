@@ -160,11 +160,17 @@ onMounted(load)
 </script>
 
 <style scoped>
-.contact-admin { display: grid; gap: 20px; }
+.contact-admin { display: grid; gap: 18px; }
 .contact-search { width: 240px; }
-.contact-panel { padding: 20px; border: 1px solid var(--lnx-line); border-radius: 14px; background: var(--lnx-surface); box-shadow: 0 12px 28px color-mix(in srgb, var(--lnx-text) 7%, transparent); }
+.contact-panel {
+  padding: 20px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
+}
 @media (max-width: 760px) {
   .contact-search { width: 100%; }
-  .contact-panel { padding: 12px; }
+  .contact-panel { padding: 14px; }
 }
 </style>

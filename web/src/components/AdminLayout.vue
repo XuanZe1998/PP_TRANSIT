@@ -173,11 +173,11 @@ const logout = async () => {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 24px 16px;
+  padding: 20px 14px;
   border-right: 1px solid var(--lnx-line);
-  background: var(--lnx-surface-soft);
+  background: var(--lnx-surface);
   color: var(--lnx-text);
-  box-shadow: 12px 0 36px color-mix(in srgb, var(--lnx-text) 6%, transparent);
+  box-shadow: none;
 }
 
 .brand {
@@ -186,20 +186,23 @@ const logout = async () => {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+  padding: 6px 8px;
+  border-radius: var(--lnx-radius-card);
   cursor: pointer;
 }
 
 .brand-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
   display: grid;
   place-items: center;
-  background: var(--lnx-brand-50);
+  background: var(--lnx-surface-soft);
 }
 
-.brand-mark img { width: 38px; height: 38px; object-fit: contain; }
+.brand-mark img { width: 30px; height: 30px; object-fit: contain; }
 
 .brand-title {
   font-weight: 800;

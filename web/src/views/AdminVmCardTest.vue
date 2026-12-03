@@ -523,11 +523,11 @@ onMounted(async () => {
 }
 
 .vmcard-panel {
-  padding: 24px;
+  padding: 20px 22px;
   border: 1px solid var(--lnx-line);
-  border-radius: 8px;
+  border-radius: var(--lnx-radius-card);
   background: var(--lnx-surface);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--lnx-text) 5%, transparent);
+  box-shadow: var(--lnx-shadow-card);
 }
 
 .request-head,
@@ -670,13 +670,14 @@ onMounted(async () => {
 .event-json {
   overflow: auto;
   margin: 10px 0 0;
-  padding: 18px;
-  border-radius: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--lnx-code-line);
+  border-radius: var(--lnx-radius-card);
   background: var(--lnx-code-bg);
   color: var(--lnx-code-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--lnx-font-mono);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
 }

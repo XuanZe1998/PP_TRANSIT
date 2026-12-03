@@ -48,10 +48,12 @@
 
         <article class="detail-card detail-code-card">
           <div class="detail-code-head">
-            <h2>快速调用示例</h2>
-            <button type="button" class="detail-copy-btn" @click="copyCode">{{ copied ? '已复制' : '复制 cURL' }}</button>
+            <div class="detail-sdk-tabs" role="tablist">
+              <button v-for="tab in sdkTabs" :key="tab.id" type="button" role="tab" :aria-selected="activeSdk === tab.id" :class="{ active: activeSdk === tab.id }" @click="activeSdk = tab.id">{{ tab.label }}</button>
+            </div>
+            <button type="button" class="detail-copy-btn" @click="copyCode">{{ copied ? '已复制' : '复制代码' }}</button>
           </div>
-          <pre class="detail-pre"><code>{{ curlSnippet }}</code></pre>
+          <pre class="detail-pre"><code>{{ activeSnippet }}</code></pre>
         </article>
       </div>
     </template>
@@ -73,6 +75,12 @@ const loading = ref(true)
 const retryVersion = ref(0)
 const loadFailed = ref(false)
 const copied = ref(false)
+const activeSdk = ref<'curl' | 'python' | 'node'>('curl')
+const sdkTabs = [
+  { id: 'curl' as const, label: 'cURL' },
+  { id: 'python' as const, label: 'Python' },
+  { id: 'node' as const, label: 'Node.js' }
+]
 const model = ref<ReturnType<typeof normalizePublicModel> | null>(null)
 
 const modelId = computed(() => {
@@ -85,18 +93,19 @@ const protocolLabel = computed(() => {
   return typeof list === 'string' && list.trim() ? list : 'OpenAI Chat Completions'
 })
 
-const curlSnippet = computed(() => `curl https://api.linknux.com/v1/chat/completions \\
-  -H "Authorization: Bearer $LINKNUX_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "model": "${modelId.value}",
-    "stream": true,
-    "messages": [{"role": "user", "content": "Hello"}]
-  }'`)
+const activeSnippet = computed(() => {
+  if (activeSdk.value === 'python') {
+    return `from openai import OpenAI\n\nclient = OpenAI(\n    api_key="sk-your-linknux-key",\n    base_url="https://api.linknux.com/v1",\n)\nresp = client.chat.completions.create(\n    model="${modelId.value}",\n    messages=[{"role": "user", "content": "Hello"}],\n)\nprint(resp.choices[0].message.content)`
+  }
+  if (activeSdk.value === 'node') {
+    return `import OpenAI from 'openai'\n\nconst client = new OpenAI({\n  apiKey: process.env.LINKNUX_API_KEY,\n  baseURL: 'https://api.linknux.com/v1',\n})\nconst resp = await client.chat.completions.create({\n  model: '${modelId.value}',\n  messages: [{ role: 'user', content: 'Hello' }],\n})\nconsole.log(resp.choices[0].message.content)`
+  }
+  return `curl https://api.linknux.com/v1/chat/completions \\\n  -H "Authorization: Bearer $LINKNUX_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "model": "${modelId.value}",\n    "stream": true,\n    "messages": [{"role": "user", "content": "Hello"}]\n  }'`
+})
 
 async function copyCode() {
   try {
-    await navigator.clipboard.writeText(curlSnippet.value)
+    await navigator.clipboard.writeText(activeSnippet.value)
     copied.value = true
     window.setTimeout(() => { copied.value = false }, 1800)
   } catch {
@@ -264,11 +273,30 @@ watch([modelId, retryVersion], ([id], _, onCleanup) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 12px;
 }
 
-.detail-code-head h2 {
-  margin: 0;
+.detail-sdk-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.detail-sdk-tabs button {
+  border: 1px solid var(--lnx-line);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text-regular);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--lnx-radius-control);
+  cursor: pointer;
+}
+
+.detail-sdk-tabs button.active {
+  border-color: var(--lnx-brand-700);
+  background: var(--lnx-action);
+  color: var(--lnx-on-action);
 }
 
 .detail-copy-btn {

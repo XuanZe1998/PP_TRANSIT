@@ -91,3 +91,31 @@ const {
   clearCreatedKey,
 } = props.state
 </script>
+
+<style scoped>
+.created-key-secret {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+}
+
+.created-key-secret code {
+  min-width: 0;
+  color: var(--lnx-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .created-key-secret {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+</style>

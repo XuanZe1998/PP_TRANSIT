@@ -710,8 +710,16 @@ onMounted(() => { load(); if (activeTab.value === 'notice') loadNotice(); if (ac
 <style scoped>
 .other-services-admin {
   display: grid;
-  gap: 20px;
+  gap: 18px;
   min-width: 0;
+}
+
+.other-services-admin :deep(> .el-tabs) {
+  padding: 20px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
 }
 
 .redemption-host-toolbar {

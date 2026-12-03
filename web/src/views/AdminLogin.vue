@@ -84,49 +84,52 @@ const submit = async () => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--lnx-surface-soft) 94%, transparent), var(--lnx-surface-soft)),
-    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--lnx-brand-50) 16%, transparent), transparent 32%);
+  background: var(--lnx-bg);
 }
 
 .login-panel {
-  width: min(460px, 100%);
-  padding: 34px;
+  width: min(440px, 100%);
+  padding: 36px 32px;
   border: 1px solid var(--lnx-line);
-  border-radius: 8px;
+  border-radius: var(--lnx-radius-lg, 12px);
   background: var(--lnx-surface);
-  box-shadow: 0 24px 70px color-mix(in srgb, var(--lnx-text) 12%, transparent);
+  box-shadow: var(--lnx-shadow-overlay);
 }
 
 .brand-row {
   display: flex;
   gap: 14px;
-  align-items: flex-start;
-  margin-bottom: 28px;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--lnx-line);
 }
 
 .brand-mark {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
-  border-radius: 8px;
+  border: 1px solid var(--lnx-line);
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: var(--lnx-brand-50);
+  background: var(--lnx-surface-soft);
 }
 
-.brand-mark img { width: 38px; height: 38px; object-fit: contain; }
+.brand-mark img { width: 32px; height: 32px; object-fit: contain; }
 
 h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
   color: var(--lnx-text);
 }
 
 p {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
+  font-size: 13px;
   color: var(--lnx-text-muted);
-  line-height: 1.7;
+  line-height: 1.55;
 }
 
 .login-form {

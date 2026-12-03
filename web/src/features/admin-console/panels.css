@@ -3,11 +3,11 @@
 .panel {
   min-width: 0;
   overflow: hidden;
-  padding: 18px;
+  padding: 20px;
   border: 1px solid var(--lnx-line);
-  border-radius: 8px;
+  border-radius: var(--lnx-radius-card);
   background: var(--lnx-surface);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--lnx-text) 5%, transparent);
+  box-shadow: var(--lnx-shadow-card);
 }
 
 .panel :deep(.el-table) {
@@ -58,8 +58,9 @@
 
 .report-summary div {
   min-height: 76px;
-  padding: 12px;
-  border-radius: 8px;
+  padding: 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
   background: var(--lnx-surface-soft);
 }
 
@@ -67,13 +68,16 @@
   display: block;
   color: var(--lnx-text-muted);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .report-summary strong {
   display: block;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--lnx-text);
+  font-family: var(--lnx-font-mono);
   font-size: 22px;
+  font-variant-numeric: tabular-nums;
 }
 
 .drawer-alert,

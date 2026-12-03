@@ -82,5 +82,195 @@ async function copy() { await copyValue(generated.value,'snippet') }
 onMounted(load)
 </script>
 <style scoped>
-.developer-docs{display:grid;min-width:0;gap:18px;padding:24px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-surface);box-shadow:var(--lnx-shadow-card)}.developer-docs>*{min-width:0}.developer-docs header h2{margin:4px 0 8px;font-size:24px;color:var(--lnx-text)}.developer-docs header p{margin:0;color:var(--lnx-text-muted);line-height:1.7}.docs-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.docs-config-grid label{display:grid;min-width:0;gap:7px}.docs-config-grid label>span,.docs-endpoints span{color:var(--lnx-text-muted);font-size:12px;font-weight:700}.docs-endpoints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.docs-endpoint-item{display:grid;min-width:0;gap:6px;padding:12px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-surface-soft)}.docs-endpoint-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.docs-mini-copy{padding:2px 8px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-control);background:var(--lnx-surface);color:var(--lnx-text-regular);font-size:12px;font-weight:600;cursor:pointer}.docs-mini-copy:hover{border-color:var(--lnx-line-strong);color:var(--lnx-text)}.docs-mini-copy.copied{border-color:var(--lnx-success);background:var(--lnx-success-surface);color:var(--lnx-success)}.docs-endpoints code{overflow:auto;color:var(--lnx-brand-700);font-size:13px;white-space:nowrap}.docs-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.developer-docs>pre{max-width:100%;overflow:auto;margin:0;padding:18px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-code-bg);color:var(--lnx-code-text);font-size:13px;line-height:1.7}.developer-docs>pre code{color:var(--lnx-code-text);background:transparent}.docs-checklist{min-width:0;color:var(--lnx-text-regular);line-height:1.75}.docs-checklist ol,.docs-checklist li{min-width:0}.docs-checklist ol{margin-bottom:0}.docs-checklist code{overflow-wrap:anywhere;word-break:break-all}@media(max-width:680px){.docs-config-grid,.docs-endpoints{grid-template-columns:1fr}.developer-docs{padding:16px}}
+.developer-docs {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+  margin-bottom: 48px;
+  padding: 28px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-lg);
+  background: var(--lnx-surface);
+  box-shadow: var(--lnx-shadow-card);
+}
+
+.developer-docs > * {
+  min-width: 0;
+}
+
+.developer-docs .eyebrow {
+  margin: 0 0 6px;
+  color: var(--lnx-brand-600);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.developer-docs header h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--lnx-text);
+}
+
+.developer-docs header p {
+  margin: 0;
+  color: var(--lnx-text-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.developer-docs header code,
+.docs-checklist code {
+  padding: 1px 6px;
+  border: 1px solid var(--lnx-line);
+  border-radius: 4px;
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text);
+  font-size: 12px;
+}
+
+.docs-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.docs-config-grid label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.docs-config-grid label > span,
+.docs-endpoints span {
+  color: var(--lnx-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.docs-endpoints {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.docs-endpoint-item {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+}
+
+.docs-endpoint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.docs-mini-copy {
+  padding: 2px 9px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-control);
+  background: var(--lnx-surface);
+  color: var(--lnx-text-regular);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.docs-mini-copy:hover {
+  border-color: var(--lnx-line-strong);
+  color: var(--lnx-text);
+}
+
+.docs-mini-copy.copied {
+  border-color: var(--lnx-success);
+  background: var(--lnx-success-surface);
+  color: var(--lnx-success);
+}
+
+.docs-endpoints code {
+  overflow: auto;
+  color: var(--lnx-brand-700);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.docs-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.docs-code-head strong {
+  color: var(--lnx-text);
+  font-size: 14px;
+}
+
+.developer-docs > pre {
+  max-width: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--lnx-code-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-code-bg);
+  color: var(--lnx-code-text);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.developer-docs > pre code {
+  color: var(--lnx-code-text);
+  background: transparent;
+}
+
+.docs-checklist {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--lnx-line);
+  border-radius: var(--lnx-radius-card);
+  background: var(--lnx-surface-soft);
+  color: var(--lnx-text-regular);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.docs-checklist b {
+  color: var(--lnx-text);
+  font-size: 13px;
+}
+
+.docs-checklist ol,
+.docs-checklist li {
+  min-width: 0;
+}
+
+.docs-checklist ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.docs-checklist code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+@media (max-width: 680px) {
+  .docs-config-grid,
+  .docs-endpoints {
+    grid-template-columns: 1fr;
+  }
+
+  .developer-docs {
+    padding: 18px;
+  }
+}
 </style>
