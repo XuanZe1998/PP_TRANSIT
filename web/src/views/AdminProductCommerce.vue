@@ -13,7 +13,7 @@
     </el-form>
     <ServiceInventoryManager v-if="form?.fulfillmentMode === 'AUTOMATIC_DELIVERY'" :service="form" @order="viewOrder" @orders="viewOrders" />
     <section class="panel"><div class="panel-title"><h3>优惠码</h3><el-button type="primary" @click="openCoupon()">新增</el-button></div>
-      <PagedTable :data="coupons" list-id="AdminProductCommerce-2" pagination="external"><el-table-column prop="code" label="代码" /><el-table-column label="固定优惠"><template #default="{ row }">{{ (row.discountCents / 100).toFixed(2) }}</template></el-table-column><el-table-column prop="remainingUses" label="剩余次数" /><el-table-column label="状态"><template #default="{ row }">{{ row.enabled ? '启用' : '停用' }}</template></el-table-column><el-table-column label="操作"><template #default="{ row }"><el-button link @click="openCoupon(row)">编辑</el-button><el-button link type="danger" @click="disableCoupon(row.id)">停用</el-button></template></el-table-column></PagedTable>
+      <PagedTable :data="coupons" list-id="AdminProductCommerce-2" pagination="external"><el-table-column prop="code" label="代码" /><el-table-column label="固定优惠"><template #default="{ row }">{{ (row.discountCents / 100).toFixed(2) }}</template></el-table-column><el-table-column prop="remainingUses" label="剩余次数" /><el-table-column label="状态"><template #default="{ row }">{{ row.enabled ? '启用' : '停用' }}</template></el-table-column><el-table-column label="操作"><template #default="{ row }"><el-button link @click="openCoupon(row)">编辑</el-button><el-button link type="danger" :disabled="!row.enabled || disablingCoupon !== null" :loading="disablingCoupon === row.id" @click="disableCoupon(row)">停用</el-button></template></el-table-column></PagedTable>
       <ListPagination v-if="couponTotal > 0" v-model:page="couponPage" v-model:size="couponSize" :total="couponTotal" :allow-all="false" @change="loadCoupons" />
     </section>
     <el-dialog v-model="couponVisible" title="优惠码" width="560px"><el-form label-position="top"><el-form-item label="代码"><el-input v-model="couponForm.code" /></el-form-item><el-form-item label="固定优惠金额"><el-input-number v-model="couponForm.discount" :min="0" :precision="2" /></el-form-item><el-form-item label="剩余次数"><el-input-number v-model="couponForm.remainingUses" :min="0" /></el-form-item><el-form-item label="适用服务"><el-select v-model="couponForm.serviceIds" multiple style="width:100%"><el-option v-for="item in services" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item><el-form-item label="启用"><el-switch v-model="couponForm.enabled" /></el-form-item></el-form><template #footer><el-button @click="couponVisible=false">取消</el-button><el-button type="primary" @click="saveCoupon">保存</el-button></template></el-dialog>
@@ -25,7 +25,7 @@ import ListPagination from '@/components/ListPagination.vue'
 import ServiceInventoryManager from '@/components/ServiceInventoryManager.vue'
 import { useRouter } from 'vue-router'
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import http, { getHttpErrorMessage } from '@/utils/http'
 type ProductService = Record<string, any> & { id:number; name:string }
 type Coupon = { id?:number; code:string; discountCents:number; remainingUses:number; enabled:boolean; serviceIds:number[] }
@@ -44,7 +44,21 @@ function viewOrder(id: number) { router.replace({ query: { tab: 'orders', orderI
 function viewOrders(id: number) { router.replace({ query: { tab: 'orders', serviceId: String(id) } }) }
 function openCoupon(c?:Coupon){Object.assign(couponForm,c?{...c,discount:c.discountCents/100}:{id:undefined,code:'',discount:0,remainingUses:1,enabled:true,serviceIds:[]});couponVisible.value=true}
 async function saveCoupon(){const p={code:couponForm.code,discountCents:Math.round(couponForm.discount*100),remainingUses:couponForm.remainingUses,enabled:couponForm.enabled,serviceIds:couponForm.serviceIds};if(couponForm.id)await http.put(`/api/service-orders/admin/coupons/${couponForm.id}`,p);else await http.post('/api/service-orders/admin/coupons',p);couponVisible.value=false;await loadCoupons()}
-async function disableCoupon(id:number){await http.delete(`/api/service-orders/admin/coupons/${id}`);await loadCoupons()}
+const disablingCoupon = ref<number | null>(null)
+async function disableCoupon(coupon: {id: number; code: string}) {
+  if (disablingCoupon.value !== null) return
+  disablingCoupon.value = coupon.id
+  try {
+    await ElMessageBox.confirm(coupon.code, '确认停用优惠券', { type: 'warning' })
+    await http.delete('/api/service-orders/admin/coupons/' + coupon.id)
+    ElMessage.success('优惠券已停用')
+    await loadCoupons()
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') ElMessage.error(getHttpErrorMessage(error))
+  } finally {
+    disablingCoupon.value = null
+  }
+}
 onMounted(()=>load().catch(e=>ElMessage.error(getHttpErrorMessage(e,'商品能力加载失败'))))
 </script>
 <style scoped>.commerce-admin{display:grid;gap:18px;margin-top:24px}.panel{padding:18px;border:1px solid var(--lnx-line);border-radius:10px}.inventory-panel{display:grid;gap:12px}.panel-title,.inventory-import-actions{display:flex;align-items:center;justify-content:space-between;gap:16px}.inventory-import-actions span,.security-hint{color:var(--lnx-text-muted);font-size:12px}.security-hint{display:block;margin-top:6px}</style>

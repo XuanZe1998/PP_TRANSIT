@@ -39,7 +39,7 @@
         <article class="panel">
           <div class="panel-head">
             <h3>渠道健康</h3>
-            <el-tag type="success">{{ rows.length }} 个渠道</el-tag>
+            <el-tag type="success">{{ dashboard.channelHealth?.length ?? '—' }} 个渠道</el-tag>
           </div>
           <PagedTable :data="dashboard.channelHealth || []" size="small" list-id="AdminConsole-1">
             <el-table-column prop="name" label="渠道" min-width="160" />
@@ -58,12 +58,14 @@
             <el-tag type="warning">{{ (dashboard.riskQueue || []).length }} 条</el-tag>
           </div>
           <el-empty v-if="!(dashboard.riskQueue || []).length" description="暂无风险" />
-          <div v-else class="risk-list">
-            <div v-for="risk in dashboard.riskQueue" :key="risk.title">
-              <span></span>
-              <p><strong>{{ risk.title }}</strong><small>{{ risk.type }} / {{ risk.severity }}</small></p>
+          <PagedList v-else :data="dashboard.riskQueue" list-id="AdminConsole-risk" v-slot="{ items }">
+            <div class="risk-list">
+              <div v-for="risk in items" :key="risk.title">
+                <span></span>
+                <p><strong>{{ risk.title }}</strong><small>{{ risk.type }} / {{ risk.severity }}</small></p>
+              </div>
             </div>
-          </div>
+          </PagedList>
         </article>
       </section>
       <section class="panel dashboard-usage-panel">
@@ -737,6 +739,7 @@ import { useAdminSettings } from '@/features/admin-console/useAdminSettings';
 import { useAdminUsers } from '@/features/admin-console/useAdminUsers';
 
 import SelectablePagination from '@/components/SelectablePagination.vue';
+import PagedList from '@/components/PagedList.vue'
 import PagedTable from '@/components/PagedTable.vue';
 
 import AdminPageToolbar from '@/components/AdminPageToolbar.vue';
@@ -745,7 +748,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { Plus, Refresh, Search } from '@element-plus/icons-vue';
 import { useRoute, useRouter } from 'vue-router';
 import http, { getHttpErrorMessage, getHttpErrorNotice } from '@/utils/http';
-import { formatPerMillionUsd, formatUsd } from '@/utils/money';
+import { formatPerMillionUsd, formatUsd as formatKnownUsd, type AmountUnits } from '@/utils/money';
 import { money, percent } from '@/features/admin-console/format';
 import { DEFAULT_PAGE_SIZE } from '@/utils/listPage';
 const AdminUsageCharts = defineAsyncComponent(() => import('@/components/AdminUsageCharts.vue'))
@@ -786,6 +789,10 @@ const auditPageSize = ref(DEFAULT_PAGE_SIZE)
 const auditTotal = ref(0)
 const testRows = ref<any[]>([])
 const channelLedgerSections = ref<string[]>([])
+function formatUsd(value: AmountUnits | null | undefined) {
+  return value == null ? '—' : formatKnownUsd(value)
+}
+
 const dashboard = ref<Record<string, any>>({})
 const drawerVisible = ref(false)
 const editingId = ref<number | null>(null)

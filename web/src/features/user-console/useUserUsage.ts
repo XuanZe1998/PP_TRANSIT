@@ -110,7 +110,7 @@ export function useUserUsage(current: Ref<{ key: string }>) {
     })
   })
   const usageComposition = computed(() => {
-    const colors = ['#78ad30', '#35a7a0', '#e6a23c', '#6b7fd7']
+    const colors = ['var(--lnx-success)', 'var(--lnx-cyan-700)', 'var(--lnx-warning)', 'var(--lnx-violet)']
     return (usageAnalytics.value.tokenComposition || []).map((slice: any, index: number) => ({
       name: slice.name, value: Number(slice.value || 0), color: colors[index % colors.length]
     }))
@@ -123,7 +123,7 @@ export function useUserUsage(current: Ref<{ key: string }>) {
       const start = cursor; cursor += slice.value / total * 100
       return `${slice.color} ${start}% ${cursor}%`
     })
-    return { background: `conic-gradient(${stops.length ? stops.join(',') : '#e9eeeb 0 100%'})` }
+    return { background: `conic-gradient(${stops.length ? stops.join(',') : 'var(--lnx-surface-muted) 0 100%'})` }
   })
 
   return {
