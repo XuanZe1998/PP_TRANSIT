@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import http from '../src/utils/http'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useGatewayData } from '../src/features/model-gateway/useGatewayData'
 import { useGatewayJobs } from '../src/features/model-gateway/useGatewayJobs'
 import { useGatewaySettings } from '../src/features/model-gateway/useGatewaySettings'
@@ -12,7 +12,8 @@ vi.mock('vue', async original => ({ ...await original<typeof import('vue')>(),
 vi.mock('../src/utils/http', async original => ({ ...await original<typeof import('../src/utils/http')>(),
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 vi.mock('element-plus/es/components/message/style/css', () => ({}))
-vi.mock('element-plus', () => ({ ElMessage: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }))
+vi.mock('element-plus/es/components/message-box/style/css', () => ({}))
+vi.mock('element-plus', () => ({ ElMessageBox: { confirm: vi.fn() }, ElMessage: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }))
 const page = (id: number) => ({ data: { items: [{ id }], total: 30, page: 2, size: 10 } })
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -170,4 +171,15 @@ it('guards duplicate authorization submissions and clears secrets even on failur
   expect(working.value).toBe(false)
   expect(settings.accountAuth.password).toBe('')
   expect(settings.accountAuth.totpCode).toBe('')
+})
+
+it('keeps a group enabled when the operator cancels disabling it', async () => {
+  const settings = useGatewaySettings(ref(undefined), ref([]), ref(false), vi.fn(), vi.fn())
+  settings.editGroup({ id: 5, enabled: true, name: 'Group' })
+  settings.settings.enabled = false
+  vi.mocked(ElMessageBox.confirm).mockRejectedValue('cancel')
+  await settings.saveSettings()
+  expect(ElMessageBox.confirm).toHaveBeenCalledOnce()
+  expect(http.put).not.toHaveBeenCalled()
+  expect(settings.settingsOpen.value).toBe(true)
 })

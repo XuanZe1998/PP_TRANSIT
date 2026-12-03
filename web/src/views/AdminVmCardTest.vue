@@ -524,10 +524,10 @@ onMounted(async () => {
 
 .vmcard-panel {
   padding: 24px;
-  border: 1px solid #e3e8f0;
+  border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+  background: var(--lnx-surface);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--lnx-text) 5%, transparent);
 }
 
 .request-head,
@@ -571,7 +571,7 @@ onMounted(async () => {
   align-content: space-between;
   gap: 10px;
   padding: 14px;
-  border: 1px solid #edf2f7;
+  border: 1px solid var(--lnx-line);
   border-radius: 8px;
   background: var(--lnx-surface-soft);
 }
@@ -621,7 +621,7 @@ onMounted(async () => {
 
 .operation-list button:hover,
 .operation-list button.active {
-  border-color: #bfdbfe;
+  border-color: var(--lnx-line);
   background: var(--lnx-brand-50);
 }
 

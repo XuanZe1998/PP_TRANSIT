@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { chartColors } from '@/utils/chartColors'
 import PagedTable from '@/components/PagedTable.vue'
 import { computed, ref, watch } from 'vue'
 import { formatUsd } from '@/utils/money'
@@ -65,7 +66,6 @@ const measures = [
   { label: '销售额', value: 'total_amount' },
   { label: '利润', value: 'profit_amount' }
 ]
-const palette = ['#1769ff', '#00a8c6', '#6559f5', '#2ab27b', '#ff9d2e', '#ef5da8', '#586b8c', '#00c2ff', '#94a3b8']
 const measure = ref('total_tokens')
 const tablePage = ref(1)
 const activeMeasure = computed(() => measures.find(item => item.value === measure.value) || measures[0])
@@ -96,12 +96,12 @@ const grouped = computed(() => {
 })
 
 const barOption = computed(() => ({
-  color: palette,
-  tooltip: { trigger: 'axis', valueFormatter: (value: number) => chartLabel(value) },
-  legend: { type: 'scroll', bottom: 0, textStyle: { color: '#52627a' } },
+  color: chartColors.value.palette,
+  tooltip: { backgroundColor: chartColors.value.surface, borderColor: chartColors.value.line, textStyle: { color: chartColors.value.text }, trigger: 'axis', valueFormatter: (value: number) => chartLabel(value) },
+  legend: { type: 'scroll', bottom: 0, textStyle: { color: chartColors.value.text } },
   grid: { left: 54, right: 18, top: 24, bottom: 72 },
-  xAxis: { type: 'category', data: grouped.value.dates.map(date => date.slice(5)), axisLine: { lineStyle: { color: '#c9d6eb' } } },
-  yAxis: { type: 'value', splitLine: { lineStyle: { color: '#e8eef8' } } },
+  xAxis: { type: 'category', data: grouped.value.dates.map(date => date.slice(5)), axisLine: { lineStyle: { color: chartColors.value.line } } },
+  yAxis: { type: 'value', splitLine: { lineStyle: { color: chartColors.value.line } } },
   series: grouped.value.names.map((name, index) => ({
     name, type: 'bar', stack: 'total', barMaxWidth: 38,
     itemStyle: { borderRadius: index === grouped.value.names.length - 1 ? [5, 5, 0, 0] : 0 },
@@ -124,14 +124,14 @@ const pieData = computed(() => {
 })
 
 const pieOption = computed(() => ({
-  color: palette,
-  tooltip: { trigger: 'item', formatter: (item: any) => `${item.name}<br/>${chartLabel(item.value)} · ${item.percent}%` },
-  legend: { type: 'scroll', bottom: 0, textStyle: { color: '#52627a' } },
+  color: chartColors.value.palette,
+  tooltip: { backgroundColor: chartColors.value.surface, borderColor: chartColors.value.line, textStyle: { color: chartColors.value.text }, trigger: 'item', formatter: (item: any) => `${item.name}<br/>${chartLabel(item.value)} · ${item.percent}%` },
+  legend: { type: 'scroll', bottom: 0, textStyle: { color: chartColors.value.text } },
   series: [{ type: 'pie', radius: ['46%', '70%'], center: ['50%', '43%'], avoidLabelOverlap: true,
-    itemStyle: { borderColor: '#fff', borderWidth: 3 }, label: { formatter: '{b}\n{d}%' }, data: pieData.value }]
+    itemStyle: { borderColor: chartColors.value.surface, borderWidth: 3 }, label: { formatter: '{b}\n{d}%' }, data: pieData.value }]
 }))
 </script>
 
 <style scoped>
-.usage-dashboard{display:grid;gap:16px}.usage-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.usage-kpis article{padding:14px;border:1px solid var(--lnx-line);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(242,248,255,.88));box-shadow:0 10px 28px rgba(21,80,160,.06)}.usage-kpis span,.chart-panel header span,.usage-chart-toolbar span,.usage-table-title span{display:block;color:var(--lnx-text-muted);font-size:12px}.usage-kpis strong{display:block;margin-top:8px;color:var(--lnx-text);font-family:"JetBrains Mono","Cascadia Code",monospace;font-size:20px}.usage-chart-toolbar,.usage-table-title{display:flex;align-items:center;justify-content:space-between;gap:14px}.usage-chart-toolbar>div>strong,.usage-table-title strong{color:var(--lnx-text)}.usage-chart-toolbar>div>span{margin-top:4px}.usage-chart-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.75fr);gap:14px}.chart-panel{min-width:0;padding:14px;border:1px solid var(--lnx-line);border-radius:14px;background:rgba(255,255,255,.88)}.chart-panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.usage-echart{height:330px}.usage-daily-table{display:grid;gap:12px}.usage-daily-table .el-pagination{justify-content:flex-end}.loss{color:var(--lnx-danger)!important}@media(max-width:1100px){.usage-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.usage-chart-grid{grid-template-columns:1fr}}@media(max-width:680px){.usage-kpis{grid-template-columns:1fr 1fr}.usage-chart-toolbar{align-items:stretch;flex-direction:column}.usage-echart{height:290px}}@media(max-width:430px){.usage-kpis{grid-template-columns:1fr}}
+.usage-dashboard{display:grid;gap:16px}.usage-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.usage-kpis article{padding:14px;border:1px solid var(--lnx-line);border-radius:12px;background:linear-gradient(145deg,var(--lnx-surface),color-mix(in srgb, var(--lnx-brand-50) 88%, transparent));box-shadow:0 10px 28px color-mix(in srgb, var(--lnx-text) 6%, transparent)}.usage-kpis span,.chart-panel header span,.usage-chart-toolbar span,.usage-table-title span{display:block;color:var(--lnx-text-muted);font-size:12px}.usage-kpis strong{display:block;margin-top:8px;color:var(--lnx-text);font-family:"JetBrains Mono","Cascadia Code",monospace;font-size:20px}.usage-chart-toolbar,.usage-table-title{display:flex;align-items:center;justify-content:space-between;gap:14px}.usage-chart-toolbar>div>strong,.usage-table-title strong{color:var(--lnx-text)}.usage-chart-toolbar>div>span{margin-top:4px}.usage-chart-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.75fr);gap:14px}.chart-panel{min-width:0;padding:14px;border:1px solid var(--lnx-line);border-radius:14px;background:color-mix(in srgb, var(--lnx-surface) 88%, transparent)}.chart-panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.usage-echart{height:330px}.usage-daily-table{display:grid;gap:12px}.usage-daily-table .el-pagination{justify-content:flex-end}.loss{color:var(--lnx-danger)!important}@media(max-width:1100px){.usage-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.usage-chart-grid{grid-template-columns:1fr}}@media(max-width:680px){.usage-kpis{grid-template-columns:1fr 1fr}.usage-chart-toolbar{align-items:stretch;flex-direction:column}.usage-echart{height:290px}}@media(max-width:430px){.usage-kpis{grid-template-columns:1fr}}
 </style>

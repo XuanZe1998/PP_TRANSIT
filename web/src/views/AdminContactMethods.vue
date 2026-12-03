@@ -162,7 +162,7 @@ onMounted(load)
 <style scoped>
 .contact-admin { display: grid; gap: 20px; }
 .contact-search { width: 240px; }
-.contact-panel { padding: 20px; border: 1px solid #dce6f2; border-radius: 14px; background: #fff; box-shadow: 0 12px 28px rgba(51, 75, 105, .07); }
+.contact-panel { padding: 20px; border: 1px solid var(--lnx-line); border-radius: 14px; background: var(--lnx-surface); box-shadow: 0 12px 28px color-mix(in srgb, var(--lnx-text) 7%, transparent); }
 @media (max-width: 760px) {
   .contact-search { width: 100%; }
   .contact-panel { padding: 12px; }

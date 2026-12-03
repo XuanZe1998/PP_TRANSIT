@@ -1978,7 +1978,11 @@ async function copyIssuedSecret() {
 }
 
 async function removeRow(row: any) {
-  await ElMessageBox.confirm('确认删除该记录？此操作不可恢复。', '删除确认', { type: 'warning' })
+  try {
+    await ElMessageBox.confirm('确认删除该记录？此操作不可恢复。', '删除确认', { type: 'warning' })
+  } catch {
+    return
+  }
   const urls: Partial<Record<ModuleKey, string>> = {
     channels: `/api/admin/api/channels/${row.id}`,
     models: `/api/admin/api/models/${row.id}`,
@@ -2329,7 +2333,7 @@ function healthType(value: string) {
 .admin-metrics {
   margin-bottom: 0;
 }
-.admin-metrics .metric-card.clickable{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.admin-metrics .metric-card.clickable:hover,.admin-metrics .metric-card.clickable:focus{transform:translateY(-2px);box-shadow:0 14px 30px rgba(37,99,235,.14);outline:2px solid #93c5fd;outline-offset:2px}
+.admin-metrics .metric-card.clickable{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.admin-metrics .metric-card.clickable:hover,.admin-metrics .metric-card.clickable:focus{transform:translateY(-2px);box-shadow:0 14px 30px color-mix(in srgb, var(--lnx-text) 14%, transparent);outline:2px solid var(--lnx-line);outline-offset:2px}
 
 .dashboard-usage-panel,
 .admin-usage-analytics {
@@ -2410,7 +2414,7 @@ function healthType(value: string) {
   align-items: start;
   padding: 12px;
   border-radius: 8px;
-  background: #fff7ed;
+  background: var(--lnx-warning-surface);
 }
 
 .risk-list span {
@@ -2418,7 +2422,7 @@ function healthType(value: string) {
   height: 9px;
   margin-top: 6px;
   border-radius: 50%;
-  background: #f97316;
+  background: var(--lnx-warning);
 }
 
 .risk-list p {
@@ -2428,7 +2432,7 @@ function healthType(value: string) {
 .risk-list small {
   display: block;
   margin-top: 4px;
-  color: #9a3412;
+  color: var(--lnx-warning);
 }
 
 .tabs-panel {
@@ -2508,7 +2512,7 @@ function healthType(value: string) {
 }
 
 .channel-model-manager .model-discovery-error {
-  color: #b45309;
+  color: var(--lnx-warning);
 }
 
 .issued-secret {
@@ -2574,7 +2578,7 @@ function healthType(value: string) {
   display: grid;
   gap: 12px;
   padding: 14px;
-  border: 1px solid #cfe0f6;
+  border: 1px solid var(--lnx-line);
   border-radius: 12px;
   background: var(--lnx-surface-soft);
 }
@@ -2584,7 +2588,7 @@ function healthType(value: string) {
 .credential-pool-head strong { color:var(--lnx-text);font-size:14px; }
 .credential-pool-head span { color:var(--lnx-text-muted);font-size:11px; }
 .credential-form-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px; }
-.unit-price-card { display:grid;gap:14px;padding:16px;border:1px solid #b9d8f5;border-radius:12px;background:#fff; }
+.unit-price-card { display:grid;gap:14px;padding:16px;border:1px solid var(--lnx-line);border-radius:12px;background:var(--lnx-surface); }
 .unit-price-head { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 .unit-price-head strong { color:var(--lnx-text); }
 .unit-price-head span { color:var(--lnx-text-muted);font-size:12px; }
@@ -2641,7 +2645,7 @@ function healthType(value: string) {
   padding: 16px;
   border: 1px solid var(--lnx-brand-100);
   border-radius: 10px;
-  background: #fff;
+  background: var(--lnx-surface);
 }
 
 .price-tier-head {
@@ -2670,8 +2674,8 @@ function healthType(value: string) {
 }
 
 .official-group { background: var(--lnx-surface-soft); }
-.cost-group { background: #fff7ed; border-color: #fed7aa; }
-.sale-group { background: #f0fdf4; border-color: #bbf7d0; }
+.cost-group { background: var(--lnx-warning-surface); border-color: var(--lnx-line); }
+.sale-group { background: var(--lnx-surface-soft); border-color: var(--lnx-line); }
 
 .price-group-head {
   align-items: center;
@@ -2737,7 +2741,7 @@ function healthType(value: string) {
   padding: 12px;
   border: 1px solid var(--lnx-line);
   border-radius: 10px;
-  background: #f8fbff;
+  background: var(--lnx-brand-50);
 }
 
 .sensitive-guide-grid strong,

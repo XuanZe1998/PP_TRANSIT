@@ -1,13 +1,13 @@
 <template>
   <el-container class="admin-shell">
     <el-aside width="260px" class="admin-aside">
-      <div class="brand" @click="$router.push('/')">
+      <RouterLink class="brand" to="/">
         <div class="brand-mark"><img :src="siteConfig.logoUrl" alt="" /></div>
         <div class="brand-copy">
           <div class="brand-title">{{ siteConfig.name }}</div>
           <div class="brand-subtitle">商业运营后台</div>
         </div>
-      </div>
+      </RouterLink>
 
       <el-menu :default-active="activeRoute" class="admin-menu" router>
         <template v-for="item in navItems" :key="item.path">
@@ -33,13 +33,13 @@
       <template #header><span class="sr-only">管理后台导航</span></template>
       <div class="workspace-mobile-menu">
         <div class="mobile-menu-head">
-          <div class="brand" @click="$router.push('/')">
+          <RouterLink class="brand" to="/">
             <div class="brand-mark"><img :src="siteConfig.logoUrl" alt="" /></div>
             <div class="brand-copy">
               <div class="brand-title">{{ siteConfig.name }}</div>
               <div class="brand-subtitle">商业运营后台</div>
             </div>
-          </div>
+          </RouterLink>
           <button class="mobile-menu-close" type="button" aria-label="关闭管理后台菜单" @click="mobileNavigationOpen = false">
             <el-icon><Close /></el-icon>
           </button>
@@ -168,12 +168,14 @@ const logout = async () => {
   -webkit-overflow-scrolling: touch;
   padding: 24px 16px;
   border-right: 1px solid var(--lnx-line);
-  background: linear-gradient(180deg, rgba(250,253,255,.98), rgba(235,244,255,.96));
+  background: var(--lnx-surface-soft);
   color: var(--lnx-text);
-  box-shadow: 12px 0 36px rgba(23,105,255,.06);
+  box-shadow: 12px 0 36px color-mix(in srgb, var(--lnx-text) 6%, transparent);
 }
 
 .brand {
+  color: inherit;
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -259,7 +261,7 @@ const logout = async () => {
   align-items: center;
   min-height: 82px;
   padding: 18px 30px;
-  background: #fff;
+  background: var(--lnx-surface);
   border-bottom: 1px solid var(--lnx-line);
 }
 

@@ -6,8 +6,8 @@
   padding: 18px;
   border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
+  background: var(--lnx-surface);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--lnx-text) 5%, transparent);
 }
 
 .panel :deep(.el-table) {

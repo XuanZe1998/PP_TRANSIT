@@ -25,7 +25,7 @@ export function useAdminUsers(load: () => Promise<void>) {
   }
 
   async function saveAdjust() {
-    if (!adjustTarget.value) return
+    if (adjustSaving.value || !adjustTarget.value) return
     if (!Number.isFinite(adjustForm.amount) || adjustForm.amount === 0) {
       ElMessage.warning('调整金额不能为 0')
       return
@@ -35,6 +35,7 @@ export function useAdminUsers(load: () => Promise<void>) {
       ElMessage.warning('调账原因必须为 3–500 个字符')
       return
     }
+    adjustSaving.value = true
     try {
       await ElMessageBox.confirm(
         `确认将用户 ${adjustTarget.value.username} 的余额调整 ${adjustForm.amount > 0 ? '+' : ''}${adjustForm.amount.toLocaleString()} amount units（${money(adjustForm.amount)}）？`,
@@ -42,9 +43,9 @@ export function useAdminUsers(load: () => Promise<void>) {
         { type: 'warning', confirmButtonText: '确认调账' }
       )
     } catch {
+      adjustSaving.value = false
       return
     }
-    adjustSaving.value = true
     try {
       await http.post(`/api/admin/api/users/${adjustTarget.value.id}/adjust-balance`, {
         amount: adjustForm.amount,

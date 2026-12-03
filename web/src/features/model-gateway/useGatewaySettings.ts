@@ -1,5 +1,5 @@
 import { ref, reactive, onBeforeUnmount, type Ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import http, { getHttpErrorMessage } from '@/utils/http'
 
 export function useGatewaySettings(
@@ -7,6 +7,7 @@ export function useGatewaySettings(
   reloadAll: () => Promise<void>, trackJob: (id: string) => void
 ) {
   const settingsOpen = ref(false), settingsKind = ref('site'), settingsId = ref(0), settingsError = ref('')
+  const groupWasEnabled = ref(false)
   const settings = reactive({ name: '', enabled: false, syncEnabled: true, apiKey: '',
     publicName: '', publicCode: '', badgeText: '', badgeColor: '#2563eb', inheritDisplay: true })
   const accountAuth = reactive({ email: '', password: '', totpCode: '', emailPreview: '',
@@ -33,6 +34,7 @@ export function useGatewaySettings(
   }
 
   function editGroup(row: any) {
+    groupWasEnabled.value = !!row.enabled
     settingsId.value = row.id
     settingsKind.value = 'group'
     Object.assign(settings, { name: row.name, enabled: !!row.enabled, syncEnabled: !!row.sync_enabled,
@@ -53,6 +55,13 @@ export function useGatewaySettings(
 
   function saveSettings() {
     return mutate(async () => {
+      if (settingsKind.value === 'group' && groupWasEnabled.value && !settings.enabled) {
+        try {
+          await ElMessageBox.confirm('停用后，此分组将停止处理新的模型请求。', '确认停用分组', { type: 'warning' })
+        } catch {
+          return
+        }
+      }
       await http.put(`/api/admin/api/gateway/${settingsKind.value === 'site' ? 'sites' : 'groups'}/${settingsId.value}`, settings)
       settings.apiKey = ''
       settingsOpen.value = false

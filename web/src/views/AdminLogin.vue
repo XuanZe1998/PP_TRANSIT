@@ -21,10 +21,9 @@
             show-password
             placeholder="请输入管理员密码"
             autocomplete="current-password"
-            @keyup.enter="submit"
           />
         </el-form-item>
-        <el-button class="submit-btn" type="primary" size="large" :loading="loading" @click="submit">
+        <el-button class="submit-btn" type="primary" size="large" :loading="loading" native-type="submit">
           登录后台
         </el-button>
       </el-form>
@@ -48,6 +47,7 @@ const form = reactive({
 })
 
 const submit = async () => {
+  if (loading.value) return
   if (!form.username || !form.password) {
     ElMessage.warning('请输入管理员账号和密码')
     return
@@ -85,8 +85,8 @@ const submit = async () => {
   place-items: center;
   padding: 24px;
   background:
-    linear-gradient(180deg, rgba(246, 248, 251, 0.94), rgba(238, 242, 247, 0.96)),
-    radial-gradient(circle at 20% 10%, rgba(47, 138, 245, 0.16), transparent 32%);
+    linear-gradient(180deg, color-mix(in srgb, var(--lnx-surface-soft) 94%, transparent), var(--lnx-surface-soft)),
+    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--lnx-brand-50) 16%, transparent), transparent 32%);
 }
 
 .login-panel {
@@ -94,8 +94,8 @@ const submit = async () => {
   padding: 34px;
   border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+  background: var(--lnx-surface);
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--lnx-text) 12%, transparent);
 }
 
 .brand-row {

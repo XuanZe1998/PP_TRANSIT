@@ -25,12 +25,13 @@ defineProps<{
 <style scoped>
 .admin-page-toolbar {
   display: grid;
-  gap: 18px;
+  gap: 12px;
   min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--admin-line, var(--el-border-color));
-  border-radius: 14px;
-  background: var(--admin-surface, var(--el-bg-color));
+  padding: 4px 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--admin-line, var(--el-border-color));
+  border-radius: 0;
+  background: transparent;
 }
 
 .admin-page-toolbar__heading,
@@ -58,7 +59,7 @@ defineProps<{
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 16px;
+  padding-top: 10px;
   border-top: 1px solid var(--admin-line, var(--el-border-color));
 }
 
@@ -93,7 +94,7 @@ defineProps<{
 @media (max-width: 700px) {
   .admin-page-toolbar {
     gap: 14px;
-    padding: 16px;
+    padding: 4px 0 10px;
   }
 
   .admin-page-toolbar__filters,

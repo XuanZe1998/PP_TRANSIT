@@ -70,14 +70,14 @@ describe('console layout contracts', () => {
   it('uses one high-contrast light primary button style without affecting link or plain buttons', () => {
     const css = source('src/style.css')
     expect(css).toContain('.el-button--primary:not(.is-link):not(.is-plain):not(.is-text)')
-    expect(css).toContain('background: #e2efff !important')
-    expect(css).toContain('color: #0d4f9f !important')
+    expect(css).toContain('background: var(--lnx-brand-50) !important')
+    expect(css).toContain('color: var(--lnx-brand-700) !important')
     expect(css).not.toContain('.market-page .el-button--primary')
   })
 
   it('uses the shared administrator navigation palette', () => {
     const layout = source('src/components/AdminLayout.vue')
-    expect(layout).toContain('rgba(250,253,255,.98)')
+    expect(layout).toContain('var(--lnx-surface-soft)')
     expect(layout).toContain('background: var(--lnx-brand-50)')
     expect(layout).toContain('color: var(--lnx-brand-700)')
     expect(layout).toContain('.el-sub-menu__title')
