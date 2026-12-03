@@ -69,8 +69,7 @@ async function loadResale() {
   } catch (error) { ElMessage.error(getHttpErrorMessage(error, '订阅差价明细加载失败')) }
 }
 async function copySubscriptionLink() {
-  await navigator.clipboard.writeText(subscriptionLink.value)
-  ElMessage.success('订阅分享链接已复制')
+  await copyLink(subscriptionLink.value, '订阅分享链接已复制')
 }
 async function loadWithdrawals() {
   try {
@@ -82,7 +81,15 @@ async function loadWithdrawals() {
 async function apply(){try{await http.post('/api/user/agent/apply',{});ElMessage.success('申请已提交');await load()}catch(e){ElMessage.error(getHttpErrorMessage(e,'申请提交失败'))}}
 async function transfer(){try{await http.post('/api/user/agent/transfer',{amount:amountUnits.value,eventKey:crypto.randomUUID()});ElMessage.success('已转入余额');await load()}catch(e){ElMessage.error(getHttpErrorMessage(e,'佣金转入失败'))}}
 async function withdraw(){try{await http.post('/api/user/agent/withdrawals',{amount:amountUnits.value,destinationType:'MANUAL'});ElMessage.success('提现申请已提交');await load()}catch(e){ElMessage.error(getHttpErrorMessage(e,'提现申请失败'))}}
-async function copyInvite(){await navigator.clipboard.writeText(inviteLink.value);ElMessage.success('邀请链接已复制')}
+function copyInvite() { return copyLink(inviteLink.value, '邀请链接已复制') }
+async function copyLink(value: string, message: string) {
+  try {
+    await navigator.clipboard.writeText(value)
+    ElMessage.success(message)
+  } catch {
+    ElMessage.error('复制失败')
+  }
+}
 const money=(v:unknown)=>formatCny(Number(v || 0) * 10_000 / Number(summary.feature?.amountScale || 10_000))
 const statusLabel=(v:string)=>({PENDING:'待审核',ACTIVE:'合作中',SUSPENDED:'已暂停',REJECTED:'未通过'} as any)[v]||v
 onMounted(load)

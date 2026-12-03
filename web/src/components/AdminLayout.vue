@@ -1,6 +1,6 @@
 <template>
-  <el-container class="admin-shell">
-    <el-aside width="260px" class="admin-aside">
+  <el-container class="admin-shell" :class="{ 'sidebar-hidden': sidebarHidden }">
+    <el-aside width="260px" class="admin-aside" id="admin-aside">
       <RouterLink class="brand" to="/">
         <div class="brand-mark"><img :src="siteConfig.logoUrl" alt="" /></div>
         <div class="brand-copy">
@@ -64,7 +64,10 @@
 
     <el-container>
       <el-header class="admin-header">
-        <el-button class="admin-menu-toggle" :icon="Menu" circle aria-label="打开管理后台菜单" @click="mobileNavigationOpen = true" />
+        <el-button class="desktop-sidebar-toggle" :icon="sidebarHidden ? Expand : Fold" circle
+            aria-label="切换侧边栏" title="切换侧边栏" aria-controls="admin-aside" :aria-expanded="!sidebarHidden"
+            @click="sidebarHidden = !sidebarHidden" />
+          <el-button class="admin-menu-toggle" :icon="Menu" circle aria-label="打开管理后台菜单" @click="mobileNavigationOpen = true" />
         <div class="header-copy">
           <strong>管理后台</strong>
           <p>统一管理渠道、模型、用户、计费、安全、审计和履约。</p>
@@ -87,7 +90,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Close, Connection, DataBoard, Grid, Lock, Menu, Setting, User, Wallet } from '@element-plus/icons-vue'
+import { ChatDotRound, Close, Expand, Fold, Connection, DataBoard, Grid, Lock, Menu, Setting, User, Wallet } from '@element-plus/icons-vue'
 import http from '@/utils/http'
 import { clearAuth } from '@/utils/auth'
 import { siteConfig } from '@/config/site'
@@ -96,6 +99,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 const route = useRoute()
 const router = useRouter()
 const verificationWarning = ref('')
+const sidebarHidden = ref(false)
 const mobileNavigationOpen = ref(false)
 
 type NavItem = { path: string; label: string; icon?: Component; children?: Array<{ path: string; label: string }> }

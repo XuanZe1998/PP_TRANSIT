@@ -1,6 +1,6 @@
 <template>
   <div class="public-site user-console-page">
-    <div class="user-console user-console-embedded">
+    <div class="user-console user-console-embedded" :class="{ 'sidebar-hidden': sidebarHidden }">
       <header class="user-mobile-header">
         <button class="site-menu-toggle" type="button" aria-label="打开用户工作台菜单" @click="mobileMenuOpen = true">
           <el-icon><Menu /></el-icon>
@@ -12,7 +12,7 @@
         <el-button size="small" type="primary" @click="openRechargePanel">充值</el-button>
       </header>
 
-      <aside class="user-sidebar">
+      <aside class="user-sidebar" id="user-sidebar">
         <button class="site-brand console-brand" title="用户工作台" aria-label="用户工作台" @click="go('/console')">
           <img class="site-brand-mark brand-image" src="/brand/linknux-mark-192.png" alt="" />
           <span>
@@ -91,7 +91,10 @@
             <span class="console-hero-sub">{{ current.subtitle }}</span>
           </div>
           <div class="console-hero-actions">
-            <ThemeToggle />
+            <el-button class="desktop-sidebar-toggle" :icon="sidebarHidden ? Expand : Fold" circle
+            aria-label="切换侧边栏" title="切换侧边栏" aria-controls="user-sidebar" :aria-expanded="!sidebarHidden"
+            @click="sidebarHidden = !sidebarHidden" />
+          <ThemeToggle />
             <el-button @click="go('/market')">
               <el-icon><Compass /></el-icon>
               模型广场
@@ -264,7 +267,7 @@ import PaymentActionDialog from '@/components/PaymentActionDialog.vue';
 
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Close, Compass, DataLine, Document, HomeFilled, Key, MagicStick, Menu, Monitor, Promotion, ShoppingCart, SwitchButton, Tickets, Wallet, User } from '@element-plus/icons-vue';
+import { Close, Compass, Expand, Fold, DataLine, Document, HomeFilled, Key, MagicStick, Menu, Monitor, Promotion, ShoppingCart, SwitchButton, Tickets, Wallet, User } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { clearAuth, getUser } from '@/utils/auth';
 import http, { getHttpErrorMessage } from '@/utils/http';
@@ -279,6 +282,7 @@ import { normalizeModelCatalog, type CallableModel } from '@/utils/modelCatalog'
 
 const router = useRouter()
 const route = useRoute()
+const sidebarHidden = ref(false)
 const mobileMenuOpen = ref(false)
 const currentUser = computed(() => getUser())
 const dashboard = ref<any>({ stats: {}, tokens: [], recentLogs: [], models: [], modelCatalog: [] as CallableModel[] })
