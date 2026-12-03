@@ -18,7 +18,11 @@ public class NewApiCatalogClient {
         public boolean pricingComplete() { return pricing != null; }
     }
 
-    public List<String> models(String base,String key) { urls.validate(base); return parseModels(get(base+"/v1/models",key,null)); }
+    public List<String> models(String base,String key) { urls.validate(base); return parseModels(get(modelsEndpoint(base),key,null)); }
+    static String modelsEndpoint(String base) {
+        return com.transit.provider.OpenAiCompatibleEndpoints.resolve(base, "/models", false);
+    }
+
     static String haoeeModelsEndpoint(String base) {
         String normalized = base.replaceAll("/+$", "");
         return normalized.endsWith("/v1") ? normalized + "/models/" : normalized + "/v1/models/";
@@ -33,7 +37,7 @@ public class NewApiCatalogClient {
         JsonNode pricing = null;
         String modelError = null, pricingError = null;
         GatewaySyncProgress.phase("MODELS");
-        try { models = parseModels(get(base + "/v1/models", key, null)); }
+        try { models = parseModels(get(modelsEndpoint(base), key, null)); }
         catch (RuntimeException e) { modelError = safeError("模型目录", e); }
         GatewaySyncProgress.phase("PRICING");
         try { pricing = parsePricing(get(base + "/api/pricing", pricingToken, userId)); }

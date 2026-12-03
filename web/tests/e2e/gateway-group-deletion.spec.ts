@@ -119,6 +119,7 @@ test('generic upstream wizard imports a model without provider-specific pricing 
   await mockGateway(page)
   let connected: Record<string, unknown> | undefined
   await page.route('**/gateway/onboard/openai-compatible/*', async route => {
+    if (route.request().url().endsWith('/presets')) return route.fulfill({ json: [] })
     const payload = route.request().postDataJSON()
     if (route.request().url().endsWith('/preview')) {
       return route.fulfill({ json: { baseUrl: payload.baseUrl, suggestedName: 'Demo', models: ['chat-model'], groups: [], prices: [] } })
@@ -130,7 +131,7 @@ test('generic upstream wizard imports a model without provider-specific pricing 
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText('接入方式', { exact: true })).toHaveCount(0)
   await expect(dialog.getByText(/好易智算|AiAPIBank|sub2api|New API/)).toHaveCount(0)
-  await dialog.getByPlaceholder('https://example.com（也支持 /v1 地址）').fill('https://example.org/v1')
+  await dialog.getByRole('textbox', { name: '站点地址' }).fill('https://example.org/v1')
   await dialog.locator('input[type=password]').fill('test-key')
   await dialog.getByRole('button', { name: '读取模型' }).click()
   await expect(dialog.getByText('确认该 Key 在上游所属的分组')).toHaveCount(0)

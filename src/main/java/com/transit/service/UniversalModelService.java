@@ -323,21 +323,25 @@ public class UniversalModelService {
                 estimatedInput + estimatedOutput, reservedAmount, traceId, auth.model());
         AtomicReference<Usage> observed = new AtomicReference<>(Usage.zero());
         AtomicInteger streamedBytes = new AtomicInteger();
+        AtomicBoolean receivedChunk = new AtomicBoolean();
+        AtomicBoolean uncertainFailure = new AtomicBoolean();
         AtomicBoolean finished = new AtomicBoolean();
         long started = System.currentTimeMillis();
         String path = route.mapping().getEndpointPath() == null || route.mapping().getEndpointPath().isBlank()
                 ? "/v1/chat/completions" : route.mapping().getEndpointPath();
         return haoee.stream(route.channel(), route.mapping().getChannelModelName(), path, payload)
                 .map(data -> {
+                    receivedChunk.set(true);
                     if (data != null) streamedBytes.addAndGet(data.getBytes(StandardCharsets.UTF_8).length);
                     Usage parsed = streamUsage(data);
                     if (parsed.input() > 0 || parsed.output() > 0) observed.set(parsed);
                     return ServerSentEvent.builder(data).build();
                 })
+                .doOnError(error -> uncertainFailure.set(ambiguousTimeout(error)))
                 .doFinally(signal -> Schedulers.boundedElastic().schedule(() -> {
                     if (!finished.compareAndSet(false, true)) return;
                     boolean complete = signal == reactor.core.publisher.SignalType.ON_COMPLETE;
-                    if (!complete && streamedBytes.get() == 0 && signal == reactor.core.publisher.SignalType.ON_ERROR) {
+                    if (signal == reactor.core.publisher.SignalType.ON_ERROR && !receivedChunk.get() && !uncertainFailure.get()) {
                         settlement.release(reservation, "Streaming request failed before any data was emitted");
                         writeLog(auth, route, Usage.zero(), PricingQuote.zero(route.mapping()), 0, exchangeRate,
                                 traceId, started, "FAILED", "Streaming request failed before any data was emitted");
@@ -345,22 +349,27 @@ public class UniversalModelService {
                         return;
                     }
                     Usage actual = observed.get();
-                    if (actual.input() == 0 && actual.output() == 0) {
-                        actual = new Usage(estimatedInput,
-                                complete ? Math.max(1, streamedBytes.get() / 3) : 0, 0, 0);
+                    if (!complete) {
+                        String reason = "Streaming request ended with signal: " + signal;
+                        settlement.markUnknown(reservation, reason);
+                        writeLog(auth, route, actual, PricingQuote.zero(route.mapping()), 0, exchangeRate,
+                                traceId, started, "UNKNOWN", reason);
+                        credentials.releaseUnknown(route.credentialId());
+                        return;
                     }
-                    PricingQuote finalQuote = complete
-                            ? quote(route.mapping(), payload, actual.input(), actual.output(), actual.cacheRead(), actual.cacheWrite())
-                            : reservedQuote;
+                    if (actual.input() == 0 && actual.output() == 0) {
+                        actual = new Usage(estimatedInput, Math.max(1, streamedBytes.get() / 3), 0, 0);
+                    }
+                    PricingQuote finalQuote = quote(route.mapping(), payload, actual.input(), actual.output(),
+                            actual.cacheRead(), actual.cacheWrite());
                     long chargeCny = money().usdToCnyAmount(finalQuote.saleAmount(), exchangeRate);
                     long costCny = money().usdToCnyAmount(finalQuote.costAmount(), exchangeRate);
                     try {
                         settleUsage(reservation, Math.max(1, actual.input() + actual.output()), chargeCny, costCny,
                                 "Streaming API usage " + auth.model() + " (" + traceId + ")");
                         writeLog(auth, route, actual, finalQuote, chargeCny, exchangeRate, traceId, started,
-                                complete ? "SUCCESS" : "UNKNOWN", complete ? null : "Streaming request ended before a final usage event");
-                        if (complete) credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
-                        else credentials.releaseUnknown(route.credentialId());
+                                "SUCCESS", null);
+                        credentials.recordSuccess(route.credentialId(), System.currentTimeMillis() - started);
                     } catch (RuntimeException settlementError) {
                         settlement.markUnknown(reservation, safe(settlementError));
                         writeLog(auth, route, actual, finalQuote, chargeCny, exchangeRate, traceId, started,

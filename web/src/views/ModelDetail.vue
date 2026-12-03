@@ -16,12 +16,12 @@
       <header class="detail-card detail-hero">
         <div class="detail-hero-main">
           <div class="detail-badges">
-            <span class="detail-badge primary">{{ model.vendor || 'AI Model' }}</span>
+            <span class="detail-badge primary">{{ model.publisherName || 'AI Model' }}</span>
             <span class="detail-badge">{{ model.capability || 'TEXT' }}</span>
             <span class="detail-badge">{{ model.pricingUnit || 'TOKEN' }}</span>
           </div>
-          <h1>{{ model.publicModelName }}</h1>
-          <p class="detail-summary">通过 Linknux 统一 OpenAI 兼容端点调用 {{ model.publicModelName }}，实时按实际用量与定价快照结算。</p>
+          <h1>{{ model.publicName }}</h1>
+          <p class="detail-summary">通过 Linknux 统一 OpenAI 兼容端点调用 {{ model.publicName }}，实时按实际用量与定价快照结算。</p>
         </div>
         <div class="detail-hero-actions">
           <el-button type="primary" @click="openPlayground">在线调试该模型</el-button>
@@ -34,10 +34,10 @@
           <h2>公开计费标准</h2>
           <dl class="detail-spec-list">
             <div><dt>计费单位</dt><dd>{{ model.pricingUnit || 'TOKEN' }}</dd></div>
-            <div v-if="model.inputPricePerMillion != null"><dt>输入价格（每百万 Token）</dt><dd>${{ model.inputPricePerMillion }}</dd></div>
-            <div v-if="model.outputPricePerMillion != null"><dt>输出价格（每百万 Token）</dt><dd>${{ model.outputPricePerMillion }}</dd></div>
-            <div v-if="model.cachedPricePerMillion != null"><dt>缓存读取（每百万 Token）</dt><dd>${{ model.cachedPricePerMillion }}</dd></div>
-            <div v-if="model.saleUnitPrice != null"><dt>按单位单价</dt><dd>${{ model.saleUnitPrice }} / {{ model.pricingUnit }}</dd></div>
+            <div v-if="model.minInputPricePerMillion != null"><dt>输入价格（每百万 Token）</dt><dd>{{ formatCurrencyValue(model.minInputPricePerMillion) }}</dd></div>
+            <div v-if="model.minOutputPricePerMillion != null"><dt>输出价格（每百万 Token）</dt><dd>{{ formatCurrencyValue(model.minOutputPricePerMillion) }}</dd></div>
+            <div v-if="model.minCachedPricePerMillion != null"><dt>缓存读取（每百万 Token）</dt><dd>{{ formatCurrencyValue(model.minCachedPricePerMillion) }}</dd></div>
+            <div v-if="model.saleUnitPrice != null"><dt>按单位单价</dt><dd>{{ formatCurrencyValue(model.saleUnitPrice) }} / {{ model.pricingUnit }}</dd></div>
             <div><dt>支持协议</dt><dd>{{ protocolLabel }}</dd></div>
           </dl>
         </article>
@@ -55,8 +55,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { normalizePublicModel, type PublicModelOffer } from '@/utils/modelMarket'
+import { formatCurrencyValue } from '@/utils/money'
 import http from '@/utils/http'
 import { setModelDetailMetadata } from '@/seo/metadata'
 
@@ -64,16 +66,15 @@ const route = useRoute()
 const router = useRouter()
 const loading = ref(true)
 const copied = ref(false)
-const model = ref<any>(null)
+const model = ref<ReturnType<typeof normalizePublicModel> | null>(null)
 
 const modelId = computed(() => {
   const raw = route.params.model
-  return decodeURIComponent(Array.isArray(raw) ? raw.join('/') : String(raw || ''))
+  return Array.isArray(raw) ? raw.join('/') : String(raw || '')
 })
 
 const protocolLabel = computed(() => {
   const list = model.value?.protocols
-  if (Array.isArray(list) && list.length) return list.join(' · ')
   return typeof list === 'string' && list.trim() ? list : 'OpenAI Chat Completions'
 })
 
@@ -100,31 +101,37 @@ function openPlayground() {
   router.push({ path: '/console/playground', query: { model: modelId.value } })
 }
 
-async function loadModel() {
+async function loadModel(id: string, current: () => boolean) {
   loading.value = true
   try {
-    const { data } = await http.get<any>('/api/public/models', { params: { query: modelId.value, size: 50 }, timeout: 8000 })
-    const list = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : []
-    const matched = list.find((item: any) =>
-      String(item.publicModelName || item.id || '').toLowerCase() === modelId.value.toLowerCase()
-    ) || null
-    model.value = matched
-    if (matched) {
-      setModelDetailMetadata(
-        matched.publicModelName || modelId.value,
-        matched.vendor || 'AI Model',
-        `在 Linknux 调用 ${matched.publicModelName || modelId.value} API：查看实时透明定价、支持协议与 OpenAI 兼容调用示例。`
-      )
+    const size = 50
+    for (let page = 1; current(); page++) {
+      const { data } = await http.get<{ total: number; items: PublicModelOffer[] }>('/api/public/models', {
+        params: { query: id, page, size }, timeout: 8000
+      })
+      if (!current()) return
+      const matched = data.items.map(normalizePublicModel).find(item => item.publicName.toLowerCase() === id.toLowerCase())
+      if (matched) {
+        model.value = matched
+        setModelDetailMetadata(matched.publicName, matched.publisherName || 'AI Model',
+          `在 Linknux 调用 ${matched.publicName} API：查看实时透明定价、支持协议与 OpenAI 兼容调用示例。`)
+        return
+      }
+      if (!data.items.length || page * size >= data.total) break
     }
+    if (current()) model.value = null
   } catch {
-    model.value = null
+    if (current()) model.value = null
   } finally {
-    loading.value = false
+    if (current()) loading.value = false
   }
 }
 
-watch(modelId, () => { void loadModel() })
-onMounted(() => { void loadModel() })
+watch(modelId, (id, _, onCleanup) => {
+  let current = true
+  onCleanup(() => { current = false })
+  void loadModel(id, () => current)
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -281,7 +288,7 @@ onMounted(() => { void loadModel() })
     padding: 20px 16px 40px;
   }
   .detail-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

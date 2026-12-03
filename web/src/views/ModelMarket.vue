@@ -77,7 +77,7 @@
                 </div>
                 <div class="market-card-badges"><span class="market-badge">{{ model.verificationStatus === 'AVAILABLE' && model.verifiedAt ? '有历史实测记录' : '已上架 · 未实测' }}</span></div>
               </header>
-              <h3>{{ model.displayName || model.upstreamModelName || model.publicName }}</h3>
+              <h3><RouterLink :to="'/market/' + encodeURIComponent(model.publicName)">{{ model.displayName || model.upstreamModelName || model.publicName }}</RouterLink></h3>
               <div class="market-tags"><span>{{ categoryLabel(model.category) }}</span><span>{{ capabilityLabel(model.capability) }}</span><span>{{ model.inputModalities || '未声明' }} → {{ model.outputModalities || '未声明' }}</span><span>{{ model.protocols || '未声明' }}</span></div>
             </div>
             <footer>

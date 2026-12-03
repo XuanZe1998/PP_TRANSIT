@@ -23,6 +23,17 @@ class OpenAiCompatibleOnboardingTests {
             "https://example.org/v1", "test-key", "", List.of("chat-model"));
 
     @Test
+    void nativeAndManualPresetsNeverSendBearerDiscovery() {
+        for (String url : List.of("https://api.anthropic.com", "https://generativelanguage.googleapis.com",
+                "https://spark-api-open.xf-yun.com/v1")) {
+            var manual = new NewApiOnboardingService.Request(url, "test-key", "", List.of("model"));
+            assertThrows(ResponseStatusException.class, () -> onboarding.preview(manual));
+            assertThrows(ResponseStatusException.class, () -> onboarding.connect(manual));
+        }
+        verifyNoInteractions(catalog, channels, sites, transactions);
+    }
+
+    @Test
     void connectRechecksTheVisibleDirectoryBeforeWriting() {
         when(catalog.models("https://example.org", "test-key"))
                 .thenReturn(List.of("chat-model")).thenReturn(List.of());

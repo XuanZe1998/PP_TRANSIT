@@ -93,22 +93,24 @@
       <el-button @click="router.push('/market')">浏览全部模型 →</el-button>
     </div>
     <div v-if="featuredModels.length" class="home-model-grid">
-      <article v-for="item in featuredModels" :key="item.model" class="home-section-card home-model-card" @click="router.push(`/market/${encodeURIComponent(item.model)}`)">
+      <RouterLink v-for="item in featuredModels" :key="JSON.stringify([item.publicName, item.pricingUnit])" class="home-section-card home-model-card" :to="`/market/${encodeURIComponent(item.publicName)}`">
         <div class="home-model-top">
-          <strong>{{ item.model }}</strong>
-          <span class="home-model-badge">{{ item.vendor || 'Model' }}</span>
+          <strong>{{ item.publicName }}</strong>
+          <span class="home-model-badge">{{ item.publisherName || 'Model' }}</span>
         </div>
         <p class="home-model-meta">{{ item.capability || 'TEXT' }} · {{ item.pricingUnit || 'TOKEN' }}</p>
         <div class="home-model-price">
-          <span>{{ item.priceLabel }}</span>
+          <span>{{ priceLabel(item) }}</span>
           <small>查看详情 →</small>
         </div>
-      </article>
+      </RouterLink>
     </div>
     <div v-else class="home-section-card home-empty-strip">
       <span>前往模型广场查看当前已上架的完整模型目录与实时定价。</span>
       <el-button type="primary" plain @click="router.push('/market')">进入模型广场</el-button>
     </div>
+    <ListPagination v-if="modelTotal" v-model:page="modelPage" v-model:size="modelSize" :total="modelTotal"
+      :allow-all="false" list-id="HomePage-1" @change="loadModels" />
   </section>
 
   <section class="home-commercial-band" aria-label="三步快速接入">
@@ -177,11 +179,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import ListPagination from '@/components/ListPagination.vue'
+import { normalizePublicModel, type PublicModelOffer } from '@/utils/modelMarket'
+import { formatCurrencyValue } from '@/utils/money'
 import http from '@/utils/http'
 import { isEnglish } from '@/i18n/locale'
 
 type ModelSummary = { total: number; publisherCount: number }
-type FeaturedModel = { model: string; vendor?: string; capability?: string; pricingUnit?: string; priceLabel: string }
+type FeaturedModel = ReturnType<typeof normalizePublicModel>
 
 const route = useRoute()
 const router = useRouter()
@@ -307,39 +312,42 @@ const openAuth = (mode: 'login' | 'register') => router.replace({
   query: { ...route.query, auth: mode }
 })
 
+const modelPage = ref(1)
+const modelSize = ref(10)
+const modelTotal = ref(0)
+let requestVersion = 0
+
+function priceLabel(item: FeaturedModel) {
+  const input = item.minInputPricePerMillion
+  const output = item.minOutputPricePerMillion
+  if (item.pricingUnit === 'TOKEN' && input != null && output != null)
+    return `${formatCurrencyValue(input)} / ${formatCurrencyValue(output)} · 1M`
+  return item.saleUnitPrice == null ? '查看实时定价' : `${formatCurrencyValue(item.saleUnitPrice)} / ${item.pricingUnit}`
+}
+
+async function loadModels() {
+  const version = ++requestVersion
+  try {
+    const { data } = await http.get<{ items: PublicModelOffer[]; total: number }>('/api/public/models', {
+      params: { page: modelPage.value, size: modelSize.value }, timeout: 5000
+    })
+    if (version !== requestVersion) return
+    featuredModels.value = data.items.map(normalizePublicModel).filter(item => item.publicName)
+    modelTotal.value = data.total
+  } catch {
+    if (version === requestVersion) featuredModels.value = []
+  }
+}
+
 onMounted(async () => {
+  void loadModels()
   loading.value = true
   try {
-    const [summaryRes, modelsRes] = await Promise.allSettled([
-      http.get<ModelSummary>('/api/public/models/summary', { timeout: 5000 }),
-      http.get<any>('/api/public/models', { params: { page: 1, size: 6 }, timeout: 5000 })
-    ])
-    if (summaryRes.status === 'fulfilled') {
-      total.value = summaryRes.value.data.total
-      publisherCount.value = summaryRes.value.data.publisherCount
-    }
-    if (modelsRes.status === 'fulfilled') {
-      const rawList = Array.isArray(modelsRes.value.data)
-        ? modelsRes.value.data
-        : Array.isArray(modelsRes.value.data?.items)
-          ? modelsRes.value.data.items
-          : []
-      featuredModels.value = rawList.slice(0, 6).map((row: any) => {
-        const input = row.inputPricePerMillion ?? row.pricing?.inputPricePerMillion
-        const output = row.outputPricePerMillion ?? row.pricing?.outputPricePerMillion
-        const unit = row.pricingUnit || 'TOKEN'
-        const priceLabel = unit === 'TOKEN' && input != null && output != null
-          ? `$${input} / $${output} · 1M`
-          : (row.saleUnitPrice != null ? `$${row.saleUnitPrice} / ${unit}` : '查看实时定价')
-        return {
-          model: row.publicModelName || row.id || row.model || '',
-          vendor: row.vendor || row.publisher,
-          capability: row.capability,
-          pricingUnit: unit,
-          priceLabel
-        }
-      }).filter((item: FeaturedModel) => Boolean(item.model))
-    }
+    const { data } = await http.get<ModelSummary>('/api/public/models/summary', { timeout: 5000 })
+    total.value = data.total
+    publisherCount.value = data.publisherCount
+  } catch {
+    total.value = publisherCount.value = '—'
   } finally {
     loading.value = false
   }
@@ -401,6 +409,7 @@ onMounted(async () => {
   gap: 8px;
 }
 
+.home-model-card { text-decoration: none; color: inherit; min-width: 0; }
 .home-model-card:hover {
   border-color: var(--lnx-brand-500);
 }

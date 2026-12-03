@@ -340,6 +340,7 @@ public class TransitService {
                     if (!firstChunkEmitted.get() && index + 1 < routes.size() && isRetryableUpstreamError(error)) {
                         log.warn("Stream channel {} failed before first chunk for {}; falling back: {}",
                                 route.channel().getName(), traceId, safeMessage(error));
+                        finalized.set(true); // The fallback now owns the reservation.
                         return executeNativeStream(routes, index + 1, callerToken, tokenKey, request, publicModel,
                                 traceId, startedAt, estimatedPromptTokens, customerPriceRatio, exchangeRate, reservation);
                     }

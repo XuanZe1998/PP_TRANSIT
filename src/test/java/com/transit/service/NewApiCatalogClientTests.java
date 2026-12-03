@@ -9,6 +9,16 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.*;
 
 class NewApiCatalogClientTests {
+    @Test void resolvesOfficialVersionedAndExplicitModelPaths() {
+        for (String path : java.util.List.of("/api/v3", "/api/paas/v4", "/v2", "/v1/openai")) {
+            String base = "https://example.org" + path;
+            assertThat(NewApiCatalogClient.modelsEndpoint(base + "/")).isEqualTo(base + "/models");
+            assertThat(NewApiCatalogClient.modelsEndpoint(base + "/models")).isEqualTo(base + "/models");
+        }
+        assertThat(NewApiCatalogClient.modelsEndpoint("https://api.deepseek.com")).endsWith(".com/models");
+        assertThat(NewApiCatalogClient.modelsEndpoint("https://example.org")).endsWith(".org/v1/models");
+    }
+
     @Test void haoeeCatalogUsesCanonicalSlashPathForBothBaseForms() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         try {

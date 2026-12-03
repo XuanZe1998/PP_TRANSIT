@@ -88,6 +88,22 @@ class UniversalModelServiceResponsesTests {
                 .thenReturn(reservation);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+    void interruptedChatKeepsReservationForReconciliation(boolean cancel) {
+        mapping.setProtocols("chat-completions");
+        Flux<String> tail = cancel ? Flux.never() : Flux.error(new IllegalStateException("stream interrupted"));
+        when(haoee.stream(any(), anyString(), anyString(), any())).thenReturn(Flux.just("partial").concatWith(tail));
+        var verifier = StepVerifier.create(service.streamChat("Bearer test-secret", "127.0.0.1", request(true)))
+                .expectNextCount(1);
+        if (cancel) verifier.thenCancel().verify();
+        else verifier.expectErrorMessage("stream interrupted").verify();
+        verify(credentials, timeout(1000)).releaseUnknown(66L);
+        verify(settlement).markUnknown(eq(reservation), anyString());
+        verify(settlement, never()).settle(any(), anyInt(), anyLong(), anyString());
+        verify(logs).insert(argThat((Log log) -> "UNKNOWN".equals(log.getStatus())));
+    }
+
     @Test
     void completedEventRewritesModelUsesNestedUsageAndSettlesExactlyOnce() {
         ServerSentEvent<String> completed = event("response.completed", """

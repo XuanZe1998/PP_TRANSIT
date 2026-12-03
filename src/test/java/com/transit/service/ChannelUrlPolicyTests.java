@@ -23,6 +23,14 @@ class ChannelUrlPolicyTests {
     }
 
     @Test
+    void connectionGuardRejectsResolvedPrivateDestination() {
+        var client = new ChannelUrlPolicy(false).guardConnections(reactor.netty.http.client.HttpClient.create());
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.get().uri(java.net.URI.create("http://127.0.0.1:18080/"))
+                .response().block(java.time.Duration.ofSeconds(5)))
+                .hasMessageContaining("Upstream channel URL is not allowed");
+    }
+
+    @Test
     void explicitPrivateDevelopmentModeAllowsLocalHttpMock() {
         ChannelUrlPolicy policy = new ChannelUrlPolicy(true);
         assertDoesNotThrow(() -> policy.validate("http://127.0.0.1:8099"));

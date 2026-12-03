@@ -136,7 +136,7 @@ public class CreativeAssetStorage {
                 .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(c.accessKey(), c.secretKey())))
                 .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(c.pathStyle()).build()).build();
     }
-    private long maxImageBytes() { if (configs == null) return legacyMaxImageBytes; Object v=configs.settings().get("maxImageBytes"); return v instanceof Number n?n.longValue():10*1024*1024L; }
+    long maxImageBytes() { if (configs == null) return legacyMaxImageBytes; Object v=configs.settings().get("maxImageBytes"); return v instanceof Number n?n.longValue():10*1024*1024L; }
     private String storeLegacy(byte[] bytes, String extension) {
         try { Files.createDirectories(legacyDirectory); String name=UUID.randomUUID().toString().toLowerCase(Locale.ROOT)+"."+extension;
             Files.write(safeLegacy(name),bytes,StandardOpenOption.CREATE_NEW); String path=PUBLIC_PREFIX+name; return legacyPublicBaseUrl.isBlank()?path:legacyPublicBaseUrl+path;

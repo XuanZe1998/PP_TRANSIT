@@ -46,3 +46,5 @@
 | P2-2 | SEO / GEO 扩展 (`web/src/seo/pages.mjs`, `metadata.ts`, `ModelDetail.vue`, `router/index.ts`) | 为静态预渲染页与动态 SPA 路由注入 Schema.org JSON-LD（`Organization`、`WebSite`、`SoftwareApplication`、`TechArticle`、`WebPage`），新增独立公开模型详情页 `/market/:model`（含动态 canonical、元数据与可复制 cURL） | 已完成并验证 | 通过 `publicSeo.test.ts`、`npm run test`、`npm run i18n:check` 与 `npm run build` |
 | P2-3 | 管理后台运营指标增强 (`AdminDashboardService.java`, `AdminConsole.vue`, `LIST_PAGINATION_INVENTORY.md`) | 严格区分充值收入、实际消费收入、上游采购成本与平台毛利，新增 Top 10 模型/渠道/用户排行（`PagedTable` 分页）及在售模型成本倒挂实时巡检告警 | 已完成并验证 | 新增 `AdminDashboardServiceTests` 通过；前端分页守卫、单测与生产构建全部通过 |
 | P2-4 | 全量回归、覆盖率门禁与生产外联核验 | 执行全量 120 个后端测试类回归、JaCoCo 覆盖率门禁、前端测试/构建与 Playwright 截图巡检；剩余生产外联项（真实上游密钥、生产 MySQL 与 k6 线上压测）待授权 | 已完成并验证（代码与测试门禁）/ 存在外部阻塞（生产外联） | `.\mvnw.cmd verify` `BUILD SUCCESS`（120 类 / 530 用例 / 0 失败 / 0 错误 / 9 跳过均为需外部 MySQL 或 VMCard 沙箱凭据用例）；JaCoCo 386 类全门禁通过（LINE 56.86% ≥ 40%、BRANCH 39.81% ≥ 20%、INSTRUCTION 53.72%、METHOD 54.84%）；前端 Vitest 29 文件 151/151、i18n 4,337/4,337、`vite build` 与 Playwright 桌面/移动双主题巡检全通过 |
+
+首页与模型详情已对齐公开目录的 `publicName`、发布方、Token 最低价与单位价格。首页和广场均可进入详情；首页使用服务端分页。运营总览沿用日志 USD 与钱包 CNY 的金额口径，分别调用对应币种的显示函数。

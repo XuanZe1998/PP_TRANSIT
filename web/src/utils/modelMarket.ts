@@ -53,6 +53,25 @@ export type PublicModelOffer = ModelCategoryInput & {
   unitPriceVariants?: Array<Record<string, any>>
 }
 
+type PublicModelRow = Partial<PublicModelOffer> & {
+  publicModelName?: string; id?: string; model?: string
+  minCachedPricePerMillion?: number; inputPricePerMillion?: number
+  outputPricePerMillion?: number; cachedPricePerMillion?: number
+}
+
+export function normalizePublicModel(row: PublicModelRow) {
+  return {
+    ...row,
+    publicName: row.publicName || row.publicModelName || row.id || row.model || '',
+    publisherName: row.publisherName || row.vendor,
+    pricingUnit: row.pricingUnit || 'TOKEN',
+    minInputPricePerMillion: row.minInputPricePerMillion ?? row.inputPricePerMillion ?? row.pricing?.inputPricePerMillion,
+    minOutputPricePerMillion: row.minOutputPricePerMillion ?? row.outputPricePerMillion ?? row.pricing?.outputPricePerMillion,
+    minCachedPricePerMillion: row.minCachedPricePerMillion ?? row.minCacheReadPricePerMillion ?? row.cachedPricePerMillion,
+    saleUnitPrice: row.saleUnitPrice ?? row.pricing?.saleUnitPrice
+  }
+}
+
 export type ModelFacetOption = { value: string; label: string; count: number }
 export type ModelFacets = Record<string, ModelFacetOption[]>
 export type ModelComparison = { comparisonKey: string; displayName: string; comparableCount: number; offers: PublicModelOffer[] }

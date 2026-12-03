@@ -29,7 +29,8 @@
       <el-form-item label="上游推理 API Key">
         <el-input v-model="apiKey" type="password" show-password autocomplete="off" :disabled="busy" />
       </el-form-item>
-      <p>使用上游 API Key 读取 /v1/models，选择模型后手工配置价格并发布。</p>
+      <p v-if="manualPreset">请通过渠道管理 API 手动接入。<code>POST /admin/api/channels</code> · type = <code>{{ activePreset?.protocol }}</code> · models = 模型 ID</p>
+      <p v-else>使用上游 API Key 读取模型目录，选择模型后手工配置价格并发布。</p>
     </el-form>
     <template v-else>
       <p>{{ preview.baseUrl }} · 读取到 {{ preview.models.length }} 个模型</p>
@@ -51,7 +52,7 @@
     <template #footer>
       <el-button :disabled="busy" @click="visible = false">取消</el-button>
       <el-button v-if="preview" :disabled="busy" @click="preview = null; error = ''">上一步</el-button>
-      <el-button v-if="!preview" type="primary" :loading="busy" :disabled="!baseUrl.trim() || !apiKey.trim()" @click="readModels">读取模型</el-button>
+      <el-button v-if="!preview" type="primary" :loading="busy" :disabled="manualPreset || !baseUrl.trim() || !apiKey.trim()" @click="readModels">读取模型</el-button>
       <el-button v-else type="primary" :loading="busy" :disabled="!selected.length || tooLong" @click="connect">导入模型</el-button>
     </template>
   </el-dialog>
@@ -77,6 +78,7 @@ const apiKey = ref('')
 const presets = ref<ProviderPreset[]>([])
 const selectedPresetId = ref('')
 const activePreset = computed(() => presets.value.find(p => p.id === selectedPresetId.value) || null)
+const manualPreset = computed(() => !!activePreset.value && (activePreset.value.protocol !== 'openai-compatible' || !activePreset.value.supportsModelDiscovery))
 const presetGroups = computed(() => {
   const labels: Record<string, string> = {
     international: '国际官方模型供应商',
@@ -154,6 +156,7 @@ function requestData() {
   return { siteId: siteId.value, baseUrl: baseUrl.value, apiKey: apiKey.value }
 }
 async function readModels() {
+  if (busy.value || manualPreset.value) return
   busy.value = true; error.value = ''
   try {
     const { data } = await http.post<Preview>(endpoint + '/preview', requestData(), { timeout: 50_000 })

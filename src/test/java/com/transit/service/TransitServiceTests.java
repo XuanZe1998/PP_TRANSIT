@@ -233,6 +233,13 @@ class TransitServiceTests {
         verify(fallbackGateway).chatCompletionsStream(any(), any(), anyString(), anyString());
         verify(settlementService, org.mockito.Mockito.timeout(1_000))
                 .settle(eq(reservation), eq(3), eq(14L), startsWith("Streaming API usage public-model"));
+        verify(logMapper, org.mockito.Mockito.timeout(1_000)).insert(argThat((Log log) -> fallback.getId().equals(log.getChannelId())));
+        verify(logMapper).insert(any(Log.class));
+        verify(settlementService).settle(any(), anyInt(), anyLong(), anyString());
+        verify(settlementService, never()).markUnknown(any(), anyString());
+        verify(channelHealthService, never()).recordSuccess(eq(primary), anyLong());
+        verify(channelHealthService).recordSuccess(eq(fallback), anyLong());
+        verify(channelHealthService, org.mockito.Mockito.timeout(1_000)).recordFailure(eq(primary), any());
     }
 
     @Test

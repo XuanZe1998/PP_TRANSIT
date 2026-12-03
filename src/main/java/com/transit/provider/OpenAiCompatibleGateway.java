@@ -218,18 +218,8 @@ public class OpenAiCompatibleGateway implements ProviderGateway {
     }
 
     static String chatCompletionsUrl(Channel channel) {
-        String baseUrl = channel.getBaseUrl() == null ? "" : channel.getBaseUrl().replaceAll("/+$", "");
-        if (baseUrl.endsWith("/chat/completions")) {
-            return baseUrl;
-        }
-        String type = channel.getType() == null ? "" : channel.getType().toLowerCase(Locale.ROOT);
-        if ("deepseek".equals(type) || baseUrl.contains("api.deepseek.com")) {
-            return baseUrl + "/chat/completions";
-        }
-        if (baseUrl.matches("(?i).*/v\\d+(?:/openai)?$")) {
-            return baseUrl + "/chat/completions";
-        }
-        return baseUrl + "/v1/chat/completions";
+        return OpenAiCompatibleEndpoints.resolve(channel.getBaseUrl(), "/chat/completions",
+                "deepseek".equalsIgnoreCase(channel.getType()));
     }
 
     private WebClient client(Channel channel) {

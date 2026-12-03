@@ -73,7 +73,11 @@ class AdminDashboardServiceTests {
         assertThat(inversions).anyMatch(row -> modelName.equals(row.get("public_model_name")));
 
         List<Map<String, Object>> topModels = (List<Map<String, Object>>) overview.get("topModels");
-        assertThat(topModels).anyMatch(row -> modelName.equals(row.get("model")));
+        assertThat(topModels).anySatisfy(row -> {
+            assertThat(row.get("model")).isEqualTo(modelName);
+            assertThat(((Number) row.get("revenue")).longValue()).isEqualTo(5000L);
+            assertThat(((Number) row.get("cost")).longValue()).isEqualTo(2000L);
+        });
 
         List<Map<String, Object>> topChannels = (List<Map<String, Object>>) overview.get("topChannels");
         assertThat(topChannels).anyMatch(row -> ("dash-ch-" + suffix).equals(row.get("channel_name")));

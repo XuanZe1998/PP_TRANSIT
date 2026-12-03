@@ -29,7 +29,7 @@ public class UpstreamProxyHttpClientFactory {
         String protocol = String.valueOf(row.get("protocol")), host = String.valueOf(row.get("host"));
         int port = ((Number) row.get("port")).intValue();
         String auth = row.get("encrypted_auth") == null ? null : secrets.decrypt(String.valueOf(row.get("encrypted_auth")));
-        HttpClient client = HttpClient.create().proxy(spec -> {
+        HttpClient client = HttpClient.create().followRedirect(false).proxy(spec -> {
             ProxyProvider.Builder builder = spec.type("SOCKS5".equalsIgnoreCase(protocol) ? ProxyProvider.Proxy.SOCKS5 : ProxyProvider.Proxy.HTTP).host(host).port(port);
             if (auth != null && !auth.isBlank()) {
                 int split = auth.indexOf(':'); String user = split < 0 ? auth : auth.substring(0, split); String password = split < 0 ? "" : auth.substring(split + 1);

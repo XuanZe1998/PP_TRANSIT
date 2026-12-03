@@ -30,6 +30,7 @@ public class WebClientConfig {
 
     @Bean
     public WebClient webClient(WebClient.Builder builder,
+                               com.transit.service.ChannelUrlPolicy urlPolicy,
                                ConnectionProvider upstreamConnectionProvider,
                                @Value("${gateway.http.connect-timeout-ms:10000}") int connectTimeoutMs,
                                @Value("${gateway.http.response-timeout-seconds:90}") long responseTimeoutSeconds,
@@ -39,7 +40,7 @@ public class WebClientConfig {
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, Math.max(1_000, connectTimeoutMs))
                 .responseTimeout(Duration.ofSeconds(Math.max(3, responseTimeoutSeconds)));
         return builder
-                .clientConnector(new ReactorClientHttpConnector(client))
+                .clientConnector(new ReactorClientHttpConnector(urlPolicy.guardConnections(client)))
                 .codecs(configurer -> configurer.defaultCodecs()
                         .maxInMemorySize(Math.max(1_048_576, maxInMemoryBytes)))
                 .build();

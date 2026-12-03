@@ -3,8 +3,10 @@ package com.transit.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
+import reactor.netty.http.client.HttpClient;
 
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.URI;
 import java.util.Locale;
 import java.util.Set;
@@ -42,6 +44,17 @@ public class ChannelUrlPolicy {
         } catch (Exception exception) {
             throw rejected();
         }
+    }
+
+    public HttpClient guardConnections(HttpClient client) {
+        if (allowPrivateAddresses) return client;
+        return client.resolvedAddressesSelector((config, addresses) -> {
+            for (var target : addresses) {
+                if (!(target instanceof InetSocketAddress socket) || socket.isUnresolved()
+                        || isBlockedAddress(socket.getAddress())) throw rejected();
+            }
+            return addresses;
+        });
     }
 
     static boolean isBlockedAddress(InetAddress address) {
@@ -99,7 +112,7 @@ public class ChannelUrlPolicy {
         return b0 >= 224;
     }
 
-    private ResponseStatusException rejected() {
+    private static ResponseStatusException rejected() {
         return new ResponseStatusException(BAD_GATEWAY, "Upstream channel URL is not allowed");
     }
 }

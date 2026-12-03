@@ -25,6 +25,11 @@ public class OpenAiCompatibleOnboarding {
     public NewApiOnboardingService.Preview preview(NewApiOnboardingService.Request request) {
         NewApiOnboardingService.secret(request.apiKey(), true);
         String base = NewApiOnboardingService.normalizeBaseUrl(request.baseUrl());
+        String catalogUrl = NewApiCatalogClient.modelsEndpoint(base);
+        boolean manual = com.transit.provider.ProviderPresetCatalog.all().stream()
+                .filter(preset -> !ADAPTER.equals(preset.protocol()) || !preset.supportsModelDiscovery())
+                .anyMatch(preset -> catalogUrl.equalsIgnoreCase(NewApiCatalogClient.modelsEndpoint(preset.baseUrl())));
+        if (manual) throw bad("请在渠道管理中选择对应协议并手动配置模型");
         List<String> models = catalog.models(base, request.apiKey().trim());
         String host = URI.create(base).getHost();
         return new NewApiOnboardingService.Preview(base, host.substring(0, Math.min(100, host.length())),

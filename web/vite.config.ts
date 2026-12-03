@@ -9,7 +9,7 @@ import ElementPlus from 'unplugin-element-plus/vite'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
-  const envDir = path.resolve(__dirname, '../config')
+  const envDir = path.resolve(import.meta.dirname, '../config')
   const env = loadEnv(mode, envDir, '')
   const productionBuild = command === 'build' && mode === 'production'
 
@@ -26,7 +26,7 @@ export default defineConfig(({ mode, command }) => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(import.meta.dirname, './src'),
       },
     },
     build: {

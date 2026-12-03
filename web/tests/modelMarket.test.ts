@@ -1,3 +1,4 @@
+import { normalizePublicModel } from '../src/utils/modelMarket'
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -78,4 +79,12 @@ describe('model marketplace helpers', () => {
     expect(router).toContain("const OtherServices=()=>import('@/views/OtherServices.vue')")
     expect(router).toContain("const DocsPage=()=>import('@/views/DocsPage.vue')")
   })
+})
+
+it('normalizes public catalog fields without losing a zero price', () => {
+  const model = normalizePublicModel({ publicName: 'vendor/chat', publisherName: 'Vendor', vendor: 'legacy',
+    minInputPricePerMillion: 0, minOutputPricePerMillion: 4, minCacheReadPricePerMillion: 0.5,
+    pricing: { saleUnitPrice: 2 } })
+  expect(model).toMatchObject({ publicName: 'vendor/chat', publisherName: 'Vendor', minInputPricePerMillion: 0,
+    minOutputPricePerMillion: 4, minCachedPricePerMillion: 0.5, saleUnitPrice: 2 })
 })

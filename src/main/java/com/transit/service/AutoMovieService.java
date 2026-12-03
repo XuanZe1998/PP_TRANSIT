@@ -28,9 +28,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferUtils;
+import org.springframework.web.reactive.function.client.WebClient;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
@@ -61,6 +61,8 @@ public class AutoMovieService {
     private static final List<String> RESOLUTIONS = List.of("480p", "720p", "1080p");
     private static final List<String> ACTIVE = List.of("SCRIPT_GENERATING", "VISUALS_GENERATING", "VIDEO_GENERATING", "COMPOSING");
 
+    private final WebClient webClient;
+    private final ChannelUrlPolicy urlPolicy;
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
     private final OpenAiCreativeProvider openAiProvider;
@@ -396,10 +398,11 @@ public class AutoMovieService {
                 CreativeImageProvider.GeneratedImage image = openAiProvider.generate(Objects.toString(asset.get("prompt")), Objects.toString(p.get("image_model"), null), access);
                 String url;
                 if (StringUtils.hasText(image.url())) {
-                    HttpRequest request = HttpRequest.newBuilder(URI.create(image.url())).timeout(Duration.ofMinutes(2)).GET().build();
-                    HttpResponse<byte[]> response = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build().send(request, HttpResponse.BodyHandlers.ofByteArray());
-                    if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IOException("下载生成图片失败：HTTP " + response.statusCode());
-                    url = storage.storeImage(user.getId(), projectId, response.body());
+                    int limit = (int) Math.min(Integer.MAX_VALUE, storage.maxImageBytes());
+                    WebClient imageClient = webClient.mutate().codecs(codecs -> codecs.defaultCodecs()
+                            .maxInMemorySize(limit)).build();
+                    byte[] bytes = mediaRequest(imageClient, image.url()).bodyToMono(byte[].class).block(Duration.ofMinutes(2));
+                    url = storage.storeImage(user.getId(), projectId, bytes);
                 } else url = storage.storeImage(user.getId(), projectId, image.bytes());
                 jdbc.update("UPDATE creative_assets SET image_url=?,status='SUCCEEDED',error_message=NULL,updated_at=? WHERE id=?", url, now(), asset.get("id")); success++;
             } catch (Exception e) { jdbc.update("UPDATE creative_assets SET status='FAILED',error_message=?,updated_at=? WHERE id=?", safe(e), now(), asset.get("id")); }
@@ -560,7 +563,17 @@ public class AutoMovieService {
     private void requireStatus(Map<String, Object> p, List<String> allowed) { String status = Objects.toString(p.get("status")); if (!allowed.contains(status)) throw conflict("当前项目状态不允许执行此操作：" + status); }
     private boolean retryable(Exception e) { if (e instanceof ResponseStatusException r) { int code = r.getStatusCode().value(); return code == 429 || code >= 500; } return e instanceof IOException; }
     private int[] dimensions(String ratio, String resolution) { int h = switch (resolution) { case "1080p" -> 1080; case "480p" -> 480; default -> 720; }; return switch (ratio) { case "9:16" -> new int[]{h, h * 16 / 9}; case "1:1" -> new int[]{h, h}; case "4:3" -> new int[]{h * 4 / 3, h}; case "3:4" -> new int[]{h, h * 4 / 3}; default -> new int[]{h * 16 / 9, h}; }; }
-    private void download(String url, Path target) throws Exception { HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(10)).GET().build(); HttpResponse<Path> response = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build().send(request, HttpResponse.BodyHandlers.ofFile(target)); if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IOException("下载镜头失败：HTTP " + response.statusCode()); }
+    private WebClient.ResponseSpec mediaRequest(WebClient client, String url) {
+        urlPolicy.validate(url);
+        return client.get().uri(URI.create(url)).retrieve()
+                .onStatus(status -> !status.is2xxSuccessful(), response ->
+                        reactor.core.publisher.Mono.just(new IOException("Media download returned HTTP " + response.statusCode().value())));
+    }
+
+    private void download(String url, Path target) {
+        DataBufferUtils.write(mediaRequest(webClient, url).bodyToFlux(DataBuffer.class), target).block(Duration.ofMinutes(10));
+    }
+
     private String workerId() { return "worker-" + UUID.nameUUIDFromBytes(System.getProperty("user.dir").getBytes(StandardCharsets.UTF_8)); }
     private LocalDateTime now() { return LocalDateTime.now(ZoneOffset.UTC); }
     private void requireEnabled() { if (!enabled()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "TXT 自动成片功能尚未启用"); }
