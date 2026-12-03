@@ -6,16 +6,15 @@
         <h1>模型广场</h1>
       </div>
       <div class="market-stats">
-        <article><span>目录模型</span><strong>{{ total }}</strong></article>
-        <article><span>公开可调用</span><strong>{{ total }}</strong></article>
-        <article><span>模型发布方</span><strong>{{ facets.publishers?.length || 0 }}</strong></article>
+        <article><span>目录模型</span><strong>{{ loading || error ? '—' : total }}</strong></article>
+        <article><span>模型发布方</span><strong>{{ loading || error ? '—' : facets.publishers?.length || 0 }}</strong></article>
       </div>
     </div>
 
-    <div v-if="error" class="market-fallback-note">{{ error }}</div>
+    <div v-if="error" class="market-fallback-note" role="alert">{{ error }}</div>
     <div ref="resultsElement" class="market-catalog">
       <div class="market-toolbar">
-          <div class="market-result-count"><strong>{{ total }}</strong><span> 个模型</span></div>
+          <div class="market-result-count"><strong>{{ loading || error ? '—' : total }}</strong><span> 个模型</span></div>
           <el-input v-model="filters.query" clearable placeholder="搜索模型名称或发布方" class="market-search" />
           <el-select v-model="filters.sort" class="market-select" aria-label="排序方式">
             <el-option label="优先级（高到低）" value="priority" />
@@ -102,7 +101,13 @@
             </footer>
           </article>
         </div>
-        <div v-else class="market-empty"><el-empty description="没有找到匹配模型"><el-button @click="clearFilters">清空筛选</el-button></el-empty></div>
+        <div v-else class="market-empty">
+          <el-empty :description="emptyDescription">
+            <el-button v-if="error" @click="fetchCatalog">重试</el-button>
+            <el-button v-else-if="hasFilters" @click="clearFilters">清空筛选</el-button>
+            <el-button v-else @click="router.push('/docs')">查看接入文档</el-button>
+          </el-empty>
+        </div>
 
         <div v-if="total" class="market-pagination">
           <ListPagination v-model:page="page" v-model:size="pageSize" :total="total"
@@ -151,6 +156,7 @@ const filters = reactive<FilterState>({ query: '', sort: 'priority', publishers:
 const facetGroups = computed(() => filterDefinitions.map(group => ({ ...group, options: facets.value[group.key] || [], selected: filters[group.key] })))
 const activeFilters = computed(() => filterDefinitions.flatMap(group => filters[group.key].map(value => ({ key: group.key, value, label: facets.value[group.key]?.find(item => item.value === value)?.label || value }))))
 const hasFilters = computed(() => Boolean(filters.query || filters.sort !== 'priority' || activeFilters.value.length))
+const emptyDescription = computed(() => error.value ? '读取列表失败' : hasFilters.value ? '没有找到匹配模型' : '暂无已上架模型')
 const configuredBase = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const sdkExample = `import OpenAI from "openai";\n\nconst client = new OpenAI({\n  apiKey: "YOUR_API_KEY",\n  baseURL: "${configuredBase || window.location.origin}/v1"\n});`
 
@@ -206,3 +212,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => marketResultsObserver?.disconnect())
 </script>
+
+<style scoped>
+.market-hero .market-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+</style>
