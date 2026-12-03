@@ -1,17 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildPublicPages, renderPage } from '../scripts/build-public-pages.mjs'
 import { publicPages, renderHead, escapeHtml } from '../src/seo/pages.mjs'
 
-const template = '<html><head><title>Linknux</title><meta name="description" content="old"></head><body><div id="app"></div><script type="module" src="/assets/app.js"></script></body></html>'
+const template = '<html><head><title>Linknux</title><link rel="stylesheet" href="/seo-shell.css"><link rel="stylesheet" crossorigin href="/assets/app.css"><meta name="description" content="old"></head><body><div id="app"></div><script type="module" src="/assets/app.js"></script></body></html>'
 
 describe('public SEO build', () => {
   it('emits distinct readable pages and preserves the application assets', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'linknux-seo-'))
     try {
       await writeFile(join(directory, 'index.html'), template)
+      await mkdir(join(directory, '.vite'))
+      const manifest = {
+        'src/layouts/PublicLayout.vue': { file: 'assets/layout-a.js', imports: ['shared'] },
+        'src/views/HomePage.vue': { file: 'assets/home-b.js', css: ['assets/home-c.css'], imports: ['shared'], dynamicImports: ['dialog'] },
+        shared: { file: 'assets/app.js' },
+        dialog: { file: 'assets/dialog-d.js' }
+      }
+      await writeFile(join(directory, '.vite/manifest.json'), JSON.stringify(manifest))
       await buildPublicPages(directory)
       const titles = new Set()
       for (const page of publicPages) {
@@ -22,10 +30,20 @@ describe('public SEO build', () => {
         expect(html.match(/rel="canonical"/g)).toHaveLength(1)
         expect(html.match(/name="description"/g)).toHaveLength(1)
         expect(html).toContain('/assets/app.js')
+        const home = page.path === '/'
+        expect(html).toContain('<link rel="stylesheet" href="/seo-shell.css">')
+        expect(html.includes('data-app-style')).toBe(home)
+        for (const asset of ['gateway.webp', 'layout-a.js', 'home-b.js', 'home-c.css']) {
+          expect(html.includes(asset)).toBe(home)
+        }
+        expect(html).not.toContain('dialog-d.js')
+        expect(html.match(/(?:src|href)="\/assets\/app\.js"/g)).toHaveLength(1)
         titles.add(html.match(/<title>(.*?)<\/title>/)?.[1])
       }
       expect(titles.size).toBe(3)
       const shell = await readFile(join(directory, 'app.html'), 'utf8')
+      expect(shell).not.toContain('gateway.webp')
+      expect(shell).not.toContain('home-b.js')
       expect(shell).not.toContain('<h1>')
       expect(shell).not.toContain('rel="canonical"')
       const sitemap = await readFile(join(directory, 'sitemap.xml'), 'utf8')

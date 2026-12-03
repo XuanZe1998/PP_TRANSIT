@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { toEnglishCopy } from '../src/i18n/locale'
+import { toEnglishCopy } from '../src/i18n/translateEnglish'
 
 describe('bilingual product contract', () => {
   it('keeps the approved English campaign copy and an authored Chinese counterpart', () => {

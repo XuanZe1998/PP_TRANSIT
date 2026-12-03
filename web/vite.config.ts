@@ -30,6 +30,7 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     build: {
+      manifest: true,
       chunkSizeWarningLimit: 900,
       rollupOptions: {
         output: {

@@ -16,10 +16,20 @@ import { initTheme } from './utils/theme'
 const app = createApp(App)
 
 initTheme()
-initLocale()
+const localeReady = initLocale()
 app.use(router)
-app.mount('#app')
-installDomLocalization()
+// The homepage can paint its static copy before the larger app styles are ready.
+const homeStyles = Array.from(document.querySelectorAll<HTMLLinkElement>('link[data-app-style]'), link =>
+  new Promise<void>(resolve => {
+    link.onload = link.onerror = () => resolve()
+    link.media = 'all'
+    if (link.sheet) resolve()
+  })
+)
+void Promise.all([router.isReady(), localeReady, ...homeStyles]).then(() => {
+  app.mount('#app')
+  installDomLocalization()
+})
 void loadSiteConfig()
 void captureInvite(new URLSearchParams(location.search).get('aff'))
 

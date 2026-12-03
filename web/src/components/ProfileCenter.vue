@@ -18,13 +18,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import {computed,onMounted,reactive,ref} from 'vue';import {ElMessage} from 'element-plus';import http,{getHttpErrorMessage} from '@/utils/http';import {getUser,setAuth,getToken,getRefreshToken} from '@/utils/auth';import {saveOAuthState,type OAuthProvider} from '@/utils/oauthState';import {isEnglish,toEnglishCopy} from '@/i18n/locale'
+import {computed,onMounted,reactive,ref} from 'vue';import {ElMessage} from 'element-plus';import http,{getHttpErrorMessage} from '@/utils/http';import {getUser,setAuth,getToken,getRefreshToken} from '@/utils/auth';import {saveOAuthState,type OAuthProvider} from '@/utils/oauthState';import {isEnglish,localizeCopy} from '@/i18n/locale'
 const loading=ref(false),saving=ref(false),profile=reactive<any>({}),sessions=ref<any[]>([]),bindings=ref<any[]>([]),verificationMode=ref<'EMAIL_ONLY'|'EMAIL_AND_PHONE'>('EMAIL_AND_PHONE'),basics=reactive({displayName:'',locale:'zh-CN',timezone:'Asia/Shanghai'}),contacts=reactive({email:'',emailCode:'',phone:'',phoneCode:''}),password=reactive({currentPassword:'',newPassword:''})
 const requiresPhone=computed(()=>verificationMode.value==='EMAIL_AND_PHONE')
 const loginIpNotice=computed(()=>{
   const source="当前地址：{{ profile.currentLoginIp || '未知' }}。新的未信任地址登录时需要邮箱验证码。"
   const address=String(profile.currentLoginIp || (isEnglish.value?'Unknown':'未知'))
-  return (isEnglish.value?toEnglishCopy(source):source).replace(/\{\{[^{}]*\}\}/u,address)
+  return localizeCopy(source).replace(/\{\{[^{}]*\}\}/u,address)
 })
 const initial=computed(()=>String(profile.displayName||profile.username||'用').slice(0,1).toUpperCase()),completeness=computed(()=>{const fields=[profile.displayName,profile.avatarPath,profile.emailVerifiedAt,profile.timezone];if(requiresPhone.value)fields.push(profile.phoneVerifiedAt);return Math.round(fields.filter(Boolean).length/fields.length*100)})
 async function load(){loading.value=true;try{const [p,s,b,v]=await Promise.all([http.get('/api/user/profile'),http.get('/api/user/profile/sessions'),http.get('/api/user/profile/oauth-bindings'),http.get('/api/auth/verification/policy')]);Object.assign(profile,p.data||{});if(v.data?.mode==='EMAIL_ONLY'||v.data?.mode==='EMAIL_AND_PHONE')verificationMode.value=v.data.mode;Object.assign(basics,{displayName:profile.displayName||'',locale:profile.locale||'zh-CN',timezone:profile.timezone||'Asia/Shanghai'});Object.assign(contacts,{email:profile.email||'',emailCode:'',phone:profile.phone||'',phoneCode:''});sessions.value=Array.isArray(s.data)?s.data:[];bindings.value=Array.isArray(b.data)?b.data:[]}catch(e){ElMessage.error(getHttpErrorMessage(e,'个人信息加载失败'))}finally{loading.value=false}}
