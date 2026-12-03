@@ -4,7 +4,7 @@
       <div class="site-nav-inner">
         <button class="site-brand" @click="go('/')">
           <img class="site-brand-mark brand-image" :src="siteConfig.logoUrl" alt="" />
-          <span>{{ siteConfig.name }}</span>
+          <span>{{ siteConfig.name }}</span><small class="brand-descriptor">AI API</small>
         </button>
         <nav class="site-links" aria-label="Primary navigation">
           <button v-for="item in navigationItems" :key="item.path" :aria-current="route.path === item.path ? 'page' : undefined" :class="{ active: route.path === item.path }" @click="go(item.path)">

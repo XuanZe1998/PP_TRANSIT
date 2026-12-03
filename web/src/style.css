@@ -5652,17 +5652,6 @@ code,
 /* Homepage fidelity pass: reference-led copy, flowing field and route topology. */
 .public-site.home-theme .site-nav-inner { width: min(1510px, calc(100% - 7vw)); max-width: none; min-height: 78px; padding-inline: 0; }
 .public-site.home-theme .site-brand-mark { width: 38px; height: 38px; padding: 0; border-radius: 0; background: transparent !important; box-shadow: none; }
-.public-site.home-theme .site-brand-mark { display: none; }
-.public-site.home-theme .site-brand::before {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border-radius: 8px;
-  background: linear-gradient(145deg, var(--lnx-cyan-600), var(--lnx-action));
-  clip-path: polygon(50% 0, 100% 84%, 70% 84%, 50% 51%, 33% 78%, 59% 78%, 70% 96%, 0 96%);
-  filter: drop-shadow(0 0 9px rgba(54, 191, 255, .42));
-  content: '';
-}
 .public-site.home-theme .site-brand { font-size: 26px; }
 .public-site.home-theme .site-links { gap: 30px; }
 .public-site.home-theme .site-links button { font-size: 15px; }

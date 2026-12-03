@@ -2,7 +2,7 @@
   <main class="admin-login">
     <section class="login-panel">
       <div class="brand-row">
-        <div class="brand-mark"><img src="/brand/linknux-mark-192.png" alt="" /></div>
+        <div class="brand-mark"><img :src="siteConfig.logoUrl" alt="" /></div>
         <div>
           <h1>管理员登录</h1>
           <p>登录后才能访问后台渠道、模型映射和令牌管理。</p>
@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import { siteConfig } from '@/config/site'
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'

@@ -78,7 +78,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/console/organization', component: OrganizationConsole, meta: { title: '企业账户', role: 'user' } },
   { path: '/console/agent', component: AgentConsole, meta: { title: '代理中心', role: 'user' } },
   { path: '/console/referrals', component: () => import('@/views/ReferralConsole.vue'), meta: { title: '邀请有礼', role: 'user' } },
-  { path: '/console/orders', redirect: '/services', meta: { role: 'user' } },
+  { path: '/console/orders', redirect: { path: '/services', query: { tab: 'orders' } }, meta: { role: 'user' } },
   { path: '/admin/login', component: AdminLogin, meta: { title: '管理员登录', role: 'public' } },
   {
     path: '/admin',

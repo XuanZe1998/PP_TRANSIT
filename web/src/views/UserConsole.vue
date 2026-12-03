@@ -5,6 +5,7 @@
         <button class="site-menu-toggle" type="button" aria-label="打开用户工作台菜单" @click="mobileMenuOpen = true">
           <el-icon><Menu /></el-icon>
         </button>
+        <img class="mobile-brand-mark" :src="siteConfig.logoUrl" alt="" />
         <div>
           <strong>{{ current.label }}</strong>
           <small>{{ currentUser?.username || '用户工作台' }}</small>
@@ -14,7 +15,7 @@
 
       <aside class="user-sidebar" id="user-sidebar">
         <button class="site-brand console-brand" title="用户工作台" aria-label="用户工作台" @click="go('/console')">
-          <img class="site-brand-mark brand-image" src="/brand/linknux-mark-192.png" alt="" />
+          <img class="site-brand-mark brand-image" :src="siteConfig.logoUrl" alt="" />
           <span>
             <strong>用户工作台</strong>
             <small>{{ currentUser?.username || '已登录账号' }}</small>
@@ -56,7 +57,7 @@
         <div class="workspace-mobile-menu">
           <div class="mobile-menu-head">
             <button class="site-brand console-brand" type="button" @click="go('/console')">
-              <img class="site-brand-mark brand-image" src="/brand/linknux-mark-192.png" alt="" />
+              <img class="site-brand-mark brand-image" :src="siteConfig.logoUrl" alt="" />
               <span><strong>用户工作台</strong><small>{{ currentUser?.username || '已登录账号' }}</small></span>
             </button>
             <button class="mobile-menu-close" type="button" aria-label="关闭用户工作台菜单" @click="mobileMenuOpen = false">
@@ -248,6 +249,7 @@
 </template>
 
 <script setup lang="ts">
+import { siteConfig } from '@/config/site'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import PlaygroundPanel from '@/features/playground/PlaygroundPanel.vue';
 import { usePlayground } from '@/features/playground/usePlayground';

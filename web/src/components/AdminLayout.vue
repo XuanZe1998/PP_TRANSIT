@@ -68,7 +68,7 @@
             aria-label="切换侧边栏" title="切换侧边栏" aria-controls="admin-aside" :aria-expanded="!sidebarHidden"
             @click="sidebarHidden = !sidebarHidden" />
           <el-button class="admin-menu-toggle" :icon="Menu" circle aria-label="打开管理后台菜单" @click="mobileNavigationOpen = true" />
-        <div class="header-copy">
+        <div class="header-copy"><img class="mobile-brand-mark" :src="siteConfig.logoUrl" alt="" />
           <strong>管理后台</strong>
         </div>
         <div class="header-actions">

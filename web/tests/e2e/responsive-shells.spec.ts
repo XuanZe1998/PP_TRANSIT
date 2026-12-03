@@ -167,7 +167,7 @@ for (const locale of ['zh-CN', 'en-US']) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.locator('.account-trigger').first().click()
     await expect(page.locator('.account-dropdown .el-dropdown-menu__item').first()).toBeVisible()
-    await expect(page.locator('.account-dropdown .el-dropdown-menu__item').first()).toHaveCSS('color', 'rgb(36, 62, 99)')
+    await expect(page.locator('.account-dropdown .el-dropdown-menu__item').first()).toHaveCSS('color', 'rgb(48, 54, 65)')
     await page.screenshot({path:`test-results/account-${locale}.png`})
   })
 }

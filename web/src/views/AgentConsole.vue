@@ -1,7 +1,7 @@
 <template>
   <main class="agent-page">
     <header class="agent-header">
-      <button class="site-brand" @click="router.push('/console')"><img class="site-brand-mark brand-image" src="/brand/linknux-mark-192.png" alt="" /><span>Linknux 代理中心</span></button>
+      <button class="site-brand" @click="router.push('/console')"><img class="site-brand-mark brand-image" :src="siteConfig.logoUrl" alt="" /><span>Linknux 代理中心</span></button>
       <el-button @click="router.push('/console')">返回控制台</el-button>
     </header>
     <section class="agent-content">
@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import { siteConfig } from '@/config/site'
 import AgentSubscriptionPrices from '@/components/AgentSubscriptionPrices.vue'
 import PagedTable from '@/components/PagedTable.vue'
 import ListPagination from '@/components/ListPagination.vue'

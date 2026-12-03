@@ -2,7 +2,6 @@
   <section class="other-services-page site-section">
     <div class="services-hero" :class="{ 'without-notice': !notice.enabled }">
       <div class="services-heading">
-        <p class="eyebrow">AI SUBSCRIPTIONS</p>
         <h1>AI订阅</h1>
       </div>
       <aside v-if="notice.enabled" class="subscription-notice" aria-labelledby="subscription-notice-title">
@@ -12,67 +11,50 @@
           <p>{{ notice.content }}</p>
         </div>
       </aside>
-      <p class="services-description">所有服务统一配置价格、服务费和购买状态，并支持创建订单、支付与进度跟踪。</p>
+      <p class="services-description">选择订阅服务，核对费用后创建订单。</p>
     </div>
 
-    <el-skeleton v-if="loading" :rows="6" animated />
-    <el-empty v-else-if="services.length === 0" description="暂无AI订阅" />
-    <div v-else class="services-grid">
-      <article v-for="(service, index) in services" :key="service.id" class="service-card">
-        <div class="service-image">
-          <img
-            v-if="service.imageUrl && !failedImages.has(service.id)"
-            :src="resolveApiResourceUrl(service.imageUrl)"
-            :alt="service.name"
-            crossorigin="anonymous"
-            @error="markImageFailed(service.id)"
-          />
-          <div v-else class="service-image-placeholder" aria-label="服务图片待上传">
-            <span>SERVICE</span>
-            <small>管理员可在后台配置展示图片</small>
-          </div>
-        </div>
-        <div class="service-card-body">
-          <div class="service-card-meta">
-            <span class="service-index">SERVICE {{ String(index + 1).padStart(2, '0') }}</span>
-            <el-tag v-if="service.productType === 'CARD_KEY'" type="success" effect="plain">卡密自动发货</el-tag>
-          </div>
-          <h2>{{ service.name }}</h2>
-          <div class="service-stock">可用库存：{{ service.availableStock ?? '未限制 / 上游供货' }}</div>
-          <p>{{ service.description || '服务内容待完善' }}</p>
-          <div class="service-order-row">
-            <div class="service-price">
-              <strong>{{ formatMoney(service.amountCents, service.currency) }}</strong>
-              <small>
-                商品 {{ formatMoney(service.priceCents, service.currency) }}
-                + 服务费 {{ formatMoney(service.serviceFeeCents, service.currency) }}
-              </small>
+    <nav class="subscription-tabs" aria-label="AI订阅">
+      <button type="button" :aria-pressed="section === 'catalog'" @click="section = 'catalog'">服务目录</button>
+      <button type="button" :aria-pressed="section === 'orders'" @click="showOrders">我的订单</button>
+    </nav>
+    <template v-if="section === 'catalog'">
+      <el-skeleton v-if="loading" :rows="6" animated />
+      <el-result v-else-if="catalogError" icon="warning" title="服务目录加载失败"><template #extra><el-button @click="loadCatalog">重试</el-button></template></el-result>
+      <el-empty v-else-if="!services.length" description="暂无AI订阅" />
+      <div v-else class="subscription-shop">
+        <div class="subscription-list">
+          <article v-for="service in services" :key="service.id" class="service-card subscription-product" :class="{ selected: selectedService?.id === service.id }">
+            <img class="subscription-art" crossorigin="anonymous" :src="service.imageUrl && !failedImages.has(service.id) ? resolveApiResourceUrl(service.imageUrl) : fallbackArt(service)" alt="" @error="markImageFailed(service.id)" />
+            <div class="subscription-info">
+              <h2><button type="button" class="select-service" :aria-pressed="selectedService?.id === service.id" @click="selectProduct(service)">{{ service.name }}</button></h2>
+              <p v-if="service.description" class="subscription-description">{{ service.description }}</p>
+              <p class="subscription-stock"><span v-if="service.productType === 'CARD_KEY'">卡密自动发货</span><span v-else-if="service.fulfillmentMode === 'MANUAL_PROCESSING'">人工处理</span><span v-if="service.availableStock != null">可用库存：{{ service.availableStock }}</span></p>
+              <div class="service-price"><strong>{{ formatMoney(service.amountCents, service.currency) }}</strong><small>商品 {{ formatMoney(service.priceCents, service.currency) }} + 服务费 {{ formatMoney(service.serviceFeeCents, service.currency) }}</small></div>
+              <el-button v-if="service.redemptionConfigured" class="redemption-link" link @click="router.push(service.redemptionPath || '/services/' + service.id + '/redeem')">去兑换</el-button>
             </div>
-            <div class="service-actions">
-              <el-button
-                type="primary"
-                class="service-buy-button"
-                :loading="buyingServiceId === service.id"
-                :disabled="!service.orderEnabled"
-                @click="handleServiceAction(service)"
-              >
-                {{ service.availableStock === 0 ? '已售罄' : (service.actionLabel || '立即购买') }}
-              </el-button>
-              <el-button
-                v-if="service.redemptionConfigured"
-                plain
-                @click="router.push(service.redemptionPath || `/services/${service.id}/redeem`)"
-              >
-                去兑换
-              </el-button>
-            </div>
-          </div>
+          </article>
+          <ListPagination v-if="serviceTotal > 0" v-model:page="servicePage" v-model:size="serviceSize" :total="serviceTotal" :allow-all="false" @change="loadCatalog" />
         </div>
-      </article>
-    </div>
-    <ListPagination v-if="serviceTotal > 0" v-model:page="servicePage" v-model:size="serviceSize" :total="serviceTotal" :allow-all="false" @change="loadCatalog" />
-
-    <section v-if="authenticated" class="service-orders">
+        <aside v-if="selectedService" class="subscription-summary" aria-labelledby="subscription-summary-title">
+          <h2 id="subscription-summary-title" tabindex="-1" ref="summaryTitle">订单确认</h2>
+          <dl>
+            <div><dt>商品</dt><dd>{{ selectedService.name }}</dd></div>
+            <div><dt><label for="catalog-quantity">购买数量</label></dt><dd><el-input-number id="catalog-quantity" v-model="orderForm.quantity" :min="1" :max="selectedService.maxPurchaseQuantity || 1" :disabled="!authenticated" @change="refreshQuote" /></dd></div>
+            <div><dt><label for="catalog-coupon">优惠码（选填）</label></dt><dd><el-input id="catalog-coupon" v-model="orderForm.couponCode" :disabled="!authenticated" maxlength="80" clearable @input="invalidateQuote" @change="refreshQuote" /></dd></div>
+          </dl>
+          <dl aria-live="polite">
+            <div><dt>商品金额</dt><dd>{{ formatMoney(quote?.merchandiseSubtotalCents ?? catalogAmount(selectedService.priceCents), selectedService.currency) }}</dd></div>
+            <div v-if="quote?.wholesaleDiscountCents"><dt>阶梯优惠</dt><dd>−{{ formatMoney(quote.wholesaleDiscountCents, quote.currency) }}</dd></div>
+            <div v-if="quote?.couponDiscountCents"><dt>优惠码抵扣</dt><dd>−{{ formatMoney(quote.couponDiscountCents, quote.currency) }}</dd></div>
+            <div><dt>服务费</dt><dd>{{ formatMoney(quote?.serviceFeeCents ?? catalogAmount(selectedService.serviceFeeCents), selectedService.currency) }}</dd></div>
+          </dl>
+          <div class="summary-total"><span>应付金额</span><strong>{{ formatMoney(quote?.amountCents ?? catalogAmount(selectedService.amountCents), selectedService.currency) }}</strong></div>
+          <el-button type="primary" class="service-buy-button" :disabled="!selectedService.orderEnabled || selectedService.availableStock === 0 || quote?.available === false" :loading="quoteLoading" @click="openOrderDialog(selectedService)"><span v-if="selectedService.availableStock === 0">已售罄</span><span v-else-if="customActionLabel">{{ customActionLabel }}</span><span v-else>填写账单信息</span></el-button>
+        </aside>
+      </div>
+    </template>
+    <section v-else-if="authenticated" class="service-orders">
       <div class="orders-head">
         <div>
           <p class="eyebrow">订单中心</p>
@@ -138,7 +120,7 @@
             <el-input-number v-model="orderForm.quantity" :min="1" :max="selectedService?.maxPurchaseQuantity || 1" @change="refreshQuote" />
           </el-form-item>
           <el-form-item label="优惠码（可选）">
-            <el-input v-model="orderForm.couponCode" maxlength="80" clearable placeholder="每笔订单限填一张券码" @change="refreshQuote" />
+            <el-input v-model="orderForm.couponCode" maxlength="80" clearable placeholder="每笔订单限填一张券码" @input="invalidateQuote" @change="refreshQuote" />
           </el-form-item>
           <el-form-item v-for="field in quote?.inputFields || []" :key="field.key" :label="field.label" :required="field.required">
             <el-input v-model="orderForm.customFields[field.key]" :maxlength="field.maxLength" show-word-limit />
@@ -352,6 +334,10 @@ const agentCode = computed(() => typeof route.query.agent === 'string' ? route.q
 const router = useRouter()
 const services = ref<OtherService[]>([])
 const orders = ref<ServiceOrder[]>([])
+const section = ref<'catalog' | 'orders'>('catalog')
+const catalogError = ref(false)
+let catalogRequest = 0
+let quoteRequest = 0
 const servicePage = ref(1)
 const serviceSize = ref(10)
 const serviceTotal = ref(0)
@@ -444,8 +430,46 @@ function markImageFailed(id: number) {
 }
 
 
-async function handleServiceAction(service: OtherService) {
-  openOrderDialog(service)
+function fallbackArt(service: OtherService) {
+  return service.productType === 'CARD_KEY' ? '/brand/art/card-key.webp' : '/brand/art/subscription.webp'
+}
+
+function invalidateQuote() {
+  ++quoteRequest
+  quote.value = null
+  quoteLoading.value = false
+}
+
+function selectService(service: OtherService | null) {
+  if (selectedService.value === service) return
+  invalidateQuote()
+  selectedService.value = service
+  orderForm.quantity = 1
+  orderForm.couponCode = ''
+  orderForm.customFields = {}
+}
+
+const customActionLabel = computed(() => {
+  const label = selectedService.value?.actionLabel
+  return label && label !== '立即购买' ? label : ''
+})
+const summaryTitle = ref<HTMLElement | null>(null)
+
+function selectProduct(service: OtherService) {
+  selectService(service)
+  if (window.matchMedia('(max-width: 820px)').matches) {
+    summaryTitle.value?.focus({ preventScroll: true })
+    summaryTitle.value?.scrollIntoView({ block: 'center' })
+  }
+}
+
+function catalogAmount(cents?: number) {
+  return orderForm.quantity === 1 && !orderForm.couponCode && !quoteLoading.value ? cents : undefined
+}
+
+function showOrders() {
+  if (authenticated) section.value = 'orders'
+  else router.push({ path: '/login', query: { redirect: router.resolve({ path: '/services', query: { ...route.query, tab: 'orders' } }).fullPath } })
 }
 
 function goToPayment(paymentUrl?: string) {
@@ -522,10 +546,23 @@ async function resumePendingPayment() {
 async function loadCatalog() {
   const endpoint = authenticated ? '/api/service-orders/catalog' : '/api/public/other-services'
   const code = agentCode.value
-  const response = await http.get(endpoint, { params: { listPage: true, page: servicePage.value, size: serviceSize.value, agentCode: code || undefined } })
-  if (code !== agentCode.value) return
-  services.value = response.data?.items || []
-  serviceTotal.value = Number(response.data?.total || 0)
+  const request = ++catalogRequest
+  loading.value = true
+  catalogError.value = false
+  try {
+    const response = await http.get(endpoint, { params: { listPage: true, page: servicePage.value, size: serviceSize.value, agentCode: code || undefined } })
+    if (request !== catalogRequest) return
+    services.value = response.data?.items || []
+    serviceTotal.value = Number(response.data?.total || 0)
+    selectService(services.value.find(item => item.id === selectedService.value?.id) || services.value[0] || null)
+  } catch {
+    if (request === catalogRequest) {
+      catalogError.value = true
+      selectService(null)
+    }
+  } finally {
+    if (request === catalogRequest) loading.value = false
+  }
 }
 
 async function loadOrders() {
@@ -578,16 +615,15 @@ async function openOrderDialog(service: OtherService) {
     return
   }
   checkoutAcknowledged.value = false
-  selectedService.value = service
-  orderForm.quantity = 1
-  orderForm.couponCode = ''
-  orderForm.customFields = {}
+  selectService(service)
   orderDialogVisible.value = true
   await refreshQuote()
 }
 
 async function refreshQuote() {
-  if (!selectedService.value) return
+  if (!selectedService.value || !authenticated) return
+  const request = ++quoteRequest
+  quote.value = null
   quoteLoading.value = true
   try {
     const response = await http.post<Quote>('/api/service-orders/quote', {
@@ -596,15 +632,17 @@ async function refreshQuote() {
       couponCode: orderForm.couponCode || undefined,
       agentCode: agentCode.value || undefined
     })
+    if (request !== quoteRequest) return
     quote.value = response.data
     for (const field of quote.value.inputFields || []) {
       if (!(field.key in orderForm.customFields)) orderForm.customFields[field.key] = ''
     }
   } catch (error: unknown) {
+    if (request !== quoteRequest) return
     quote.value = null
     ElMessage.error(getHttpErrorMessage(error, '报价失败'))
   } finally {
-    quoteLoading.value = false
+    if (request === quoteRequest) quoteLoading.value = false
   }
 }
 
@@ -794,6 +832,7 @@ async function downloadDocument(id: number, type: 'invoice' | 'receipt') {
 
 watch(agentCode, () => {
   orderDialogVisible.value = false
+  selectService(null)
   servicePage.value = 1
   void loadCatalog().catch(error => ElMessage.error(getHttpErrorMessage(error, '订阅商品加载失败')))
 })
@@ -803,6 +842,7 @@ onMounted(async () => {
     await loadCatalog()
     if (authenticated) {
       await loadOrders()
+      if (route.query.tab === 'orders' || route.query.orderId || (!services.value.length && !catalogError.value && orderTotal.value)) section.value = 'orders'
       await resumePendingPayment()
     }
   } catch {
@@ -992,3 +1032,5 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+
+<style src="../styles/subscriptions.css"></style>

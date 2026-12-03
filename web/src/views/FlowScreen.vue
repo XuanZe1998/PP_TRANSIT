@@ -2,7 +2,7 @@
   <div class="flow-shell" :class="`role-${screen.role}`">
     <aside v-if="screen.role !== 'public'" class="flow-sidebar">
       <div class="flow-brand" @click="go('/')">
-        <img class="brand-mark" src="/brand/linknux-mark-192.png" alt="" />
+        <img class="brand-mark" :src="siteConfig.logoUrl" alt="" />
         <div>
           <strong>Linknux</strong>
           <span>{{ screen.role === 'admin' ? 'Admin Console' : 'User Console' }}</span>
@@ -117,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import { siteConfig } from '@/config/site'
 import PagedList from "@/components/PagedList.vue"
 import PagedTable from '@/components/PagedTable.vue'
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'

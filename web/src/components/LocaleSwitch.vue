@@ -103,7 +103,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', keepOnScreen))
   padding: 0 10px;
   border: 1px solid color-mix(in srgb, var(--lnx-line-strong) 40%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--lnx-code-bg) 82%, transparent);
+  background: color-mix(in srgb, var(--lnx-surface) 95%, transparent);
   color: var(--lnx-text-muted);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--lnx-text) 20%, transparent);
   backdrop-filter: blur(14px);
@@ -114,7 +114,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', keepOnScreen))
 }
 .locale-switch.is-dragging { cursor: grabbing; }
 .locale-switch i { width: 1px; height: 13px; background: currentColor; opacity: .35; }
-.locale-switch span.active { color: var(--lnx-on-action); }
-.locale-switch:hover, .locale-switch:focus-visible { border-color: var(--lnx-line-strong); outline: none; }
+.locale-switch span.active { color: var(--lnx-text); font-weight: 800; }
+.locale-switch:hover { border-color: var(--lnx-line-strong); }
+.locale-switch:focus-visible { outline: 2px solid var(--lnx-brand-600); outline-offset: 2px; }
 @media (max-width: 760px) { .locale-switch { right: 14px; bottom: 14px; } }
 </style>

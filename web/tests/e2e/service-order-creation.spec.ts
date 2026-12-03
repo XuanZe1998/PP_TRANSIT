@@ -37,7 +37,7 @@ async function prepare(page: Page, state: 'closed-payment' | 'missing-terms' | '
     return route.fulfill({ json: {} })
   })
   await page.goto(agentCode ? `/services?agent=${agentCode}` : '/services')
-  await page.getByRole('button', { name: '立即购买', exact: true }).click()
+  await page.getByRole('button', { name: '填写账单信息', exact: true }).click()
   return { dialog: page.getByRole('dialog', { name: '填写账单信息', exact: true }), creates, payments, quotes }
 }
 
@@ -63,12 +63,12 @@ test('payment readiness does not disable consent or creation of an unpaid servic
   await expect(page.getByRole('heading', { name: 'AI订阅', exact: true })).toBeVisible()
   await expect(page.locator('.site-links')).toContainText('AI订阅')
   await expect(page.locator('.site-links')).not.toContainText('订阅服务')
-  const buy = page.getByRole('button', { name: '立即购买', exact: true })
+  const buy = page.getByRole('button', { name: '填写账单信息', exact: true })
   // Close the dialog to inspect the actual purchase-button hover state.
   await dialog.getByRole('button', { name: '取消', exact: true }).click()
   await buy.hover()
   await expect(buy).toHaveCSS('color', 'rgb(255, 255, 255)')
-  await expect(buy).toHaveCSS('background-color', 'rgb(29, 78, 216)')
+  await expect(buy).toHaveCSS('background-color', 'rgb(55, 59, 67)')
   const footerRows = await page.locator('.site-legal-footer nav a').evaluateAll(elements => {
     const rows: Record<string, number> = {}
     for (const el of elements) { const top = String(Math.round(el.getBoundingClientRect().top)); rows[top] = (rows[top] || 0) + 1 }

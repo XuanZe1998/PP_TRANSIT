@@ -1,7 +1,7 @@
 <template>
   <div class="creative-studio">
     <header class="studio-nav">
-      <button class="studio-brand" @click="router.push('/')"><span class="brand-orb">✦</span><span><b>灵感工坊</b><small>AI 创作聚合平台</small></span></button>
+      <button class="studio-brand" @click="router.push('/')"><img class="studio-logo" :src="siteConfig.logoUrl" alt="" /><span><b>灵感工坊</b><small>AI 创作聚合平台</small></span></button>
       <nav><button class="active">开始创作</button><button @click="scrollTo('template-zone')">灵感模板</button><button @click="scrollTo('works-zone')">我的作品</button></nav>
       <div class="studio-nav-actions"><span class="provider-pill" :class="{ ready: providerConfigured }"><i></i>{{ providerConfigured ? 'Seedance 已连接' : '等待连接模型' }}</span><el-button class="back-main-button" plain round aria-label="返回主界面" @click="router.push('/')">← 返回主界面</el-button><el-button v-if="loggedIn" text @click="openConnectionDialog">模型设置</el-button><el-button v-if="!loggedIn" round @click="login">登录后创作</el-button><el-button v-else round @click="router.push('/console')">控制台</el-button></div>
     </header>
@@ -84,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+import { siteConfig } from '@/config/site'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'

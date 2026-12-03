@@ -12,21 +12,22 @@
   --lnx-cyan-600: #0891b2;
   --lnx-cyan-50: #ecfeff;
 
+  --lnx-signal: linear-gradient(90deg, #00bfea, #347cff 55%, #7936ff);
   --lnx-brand-gradient: var(--lnx-action);
   --lnx-brand-gradient-hover: var(--lnx-action-hover);
   --lnx-page-gradient: none;
   --lnx-card-gradient: linear-gradient(#ffffff, #ffffff);
   --lnx-soft-gradient: linear-gradient(#f1f5f9, #f1f5f9);
 
-  --lnx-bg: #f8fafc;
+  --lnx-bg: #ffffff;
   --lnx-surface: #ffffff;
-  --lnx-surface-soft: #f4f6fa;
-  --lnx-surface-muted: #edf1f7;
-  --lnx-line: #e2e8f0;
+  --lnx-surface-soft: #f7f8fa;
+  --lnx-surface-muted: #eff1f4;
+  --lnx-line: #dce0e6;
   --lnx-line-strong: #cbd5e1;
-  --lnx-text: #0f172a;
-  --lnx-text-regular: #334155;
-  --lnx-text-muted: #64748b;
+  --lnx-text: #181a1f;
+  --lnx-text-regular: #363b45;
+  --lnx-text-muted: #57616e;
   --lnx-text-placeholder: #94a3b8;
 
   --lnx-success: #047857;
@@ -42,7 +43,7 @@
   --lnx-radius-card: 8px;
   --lnx-radius-lg: 12px;
   --lnx-radius-pill: 999px;
-  --lnx-shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 12px rgba(15, 23, 42, .025);
+  --lnx-shadow-card: 0 1px 3px rgba(24, 28, 38, .04);
   --lnx-shadow-card-hover: 0 2px 6px rgba(15, 23, 42, .06), 0 10px 24px rgba(15, 23, 42, .06);
   --lnx-shadow-overlay: 0 20px 48px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
   --lnx-focus-ring: rgba(37, 99, 235, .18);
@@ -60,21 +61,21 @@
   --lnx-type-body: 14px;
   --lnx-type-title: clamp(20px, 1.6vw, 26px);
   --lnx-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-  --lnx-nav-height: 60px;
-  --lnx-nav-bg: rgba(255, 255, 255, 0.88);
-  --lnx-action: #245cce;
-  --lnx-menu-text: #243e63;
-  --lnx-action-hover: #1d4ed8;
+  --lnx-nav-height: 68px;
+  --lnx-nav-bg: #ffffff;
+  --lnx-action: #232529;
+  --lnx-menu-text: #303641;
+  --lnx-action-hover: #373b43;
   --lnx-on-action: #ffffff;
   --lnx-mask: rgba(15, 23, 42, .48);
   --lnx-violet: #6d28d9;
   --lnx-violet-surface: #f5f3ff;
   --lnx-text-link: var(--lnx-brand-700);
   --lnx-color-border: var(--lnx-line);
-  --lnx-code-bg: #0f172a;
-  --lnx-code-surface: #162033;
+  --lnx-code-bg: #fcfcfe;
+  --lnx-code-surface: #f5f6f9;
   --lnx-code-line: rgba(148, 163, 184, 0.16);
-  --lnx-code-text: #e2e8f0;
+  --lnx-code-text: #252939;
 
   --el-color-success: var(--lnx-success);
   --el-color-warning: var(--lnx-warning);
