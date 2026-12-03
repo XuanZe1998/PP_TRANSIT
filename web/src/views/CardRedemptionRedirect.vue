@@ -50,7 +50,7 @@ onMounted(() => window.setTimeout(redirect, 500))
   padding: 48px;
   border: 1px solid var(--lnx-brand-100);
   border-radius: 20px;
-  background: #fff;
+  background: var(--lnx-surface);
   box-shadow: 0 24px 70px rgb(15 23 42 / 10%);
   text-align: center;
 }
@@ -62,7 +62,7 @@ onMounted(() => window.setTimeout(redirect, 500))
   place-items: center;
   border-radius: 18px;
   background: var(--lnx-brand-600);
-  color: #fff;
+  color: var(--lnx-on-action);
   font-size: 26px;
   font-weight: 700;
 }

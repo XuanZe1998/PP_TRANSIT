@@ -854,11 +854,11 @@ onBeforeUnmount(() => {
   gap: 18px;
   align-items: flex-start;
   padding: 24px;
-  border: 2px solid #f59e0b;
+  border: 2px solid var(--lnx-line-strong);
   border-left-width: 6px;
   border-radius: 16px;
-  background: linear-gradient(115deg, #fff7db, #fffdf5);
-  color: #78350f;
+  background: linear-gradient(115deg, var(--lnx-warning-surface), var(--lnx-warning-surface));
+  color: var(--lnx-warning);
   box-shadow: 0 8px 24px rgb(180 83 9 / 10%);
 }
 .subscription-notice-icon {
@@ -867,12 +867,12 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #b45309;
-  color: #fff;
+  background: var(--lnx-warning);
+  color: var(--lnx-on-action);
   font-size: 24px;
   font-weight: 800;
 }
-.subscription-notice h2 { margin: 0 0 8px; font-size: 20px; color: #78350f; }
+.subscription-notice h2 { margin: 0 0 8px; font-size: 20px; color: var(--lnx-warning); }
 .subscription-notice p { margin: 0; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 .subscription-notice > div { min-width: 0; }
 @media (max-width: 640px) {
@@ -955,7 +955,7 @@ onBeforeUnmount(() => {
   padding: 24px;
   border: 1px solid var(--lnx-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--lnx-surface);
 }
 
 .orders-head h2 {

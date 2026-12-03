@@ -7,6 +7,10 @@
     </nav>
 
     <div v-if="loading" class="detail-card"><el-skeleton :rows="5" animated /></div>
+    <div v-else-if="loadFailed" class="detail-card" role="alert">
+      <p>读取列表失败</p>
+      <el-button @click="retryVersion++">重试</el-button>
+    </div>
     <div v-else-if="!model" class="detail-card detail-empty">
       <h1>未找到该模型</h1>
       <p>模型 {{ modelId }} 当前未上架或已更名，请前往模型广场查看最新在售目录。</p>
@@ -55,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { ElMessage } from 'element-plus'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { normalizePublicModel, type PublicModelOffer } from '@/utils/modelMarket'
@@ -65,6 +70,8 @@ import { setModelDetailMetadata } from '@/seo/metadata'
 const route = useRoute()
 const router = useRouter()
 const loading = ref(true)
+const retryVersion = ref(0)
+const loadFailed = ref(false)
 const copied = ref(false)
 const model = ref<ReturnType<typeof normalizePublicModel> | null>(null)
 
@@ -94,6 +101,7 @@ async function copyCode() {
     window.setTimeout(() => { copied.value = false }, 1800)
   } catch {
     copied.value = false
+    ElMessage.error('复制失败')
   }
 }
 
@@ -103,6 +111,7 @@ function openPlayground() {
 
 async function loadModel(id: string, current: () => boolean) {
   loading.value = true
+  loadFailed.value = false
   try {
     const size = 50
     for (let page = 1; current(); page++) {
@@ -121,13 +130,13 @@ async function loadModel(id: string, current: () => boolean) {
     }
     if (current()) model.value = null
   } catch {
-    if (current()) model.value = null
+    if (current()) loadFailed.value = true
   } finally {
     if (current()) loading.value = false
   }
 }
 
-watch(modelId, (id, _, onCleanup) => {
+watch([modelId, retryVersion], ([id], _, onCleanup) => {
   let current = true
   onCleanup(() => { current = false })
   void loadModel(id, () => current)
@@ -276,8 +285,8 @@ watch(modelId, (id, _, onCleanup) => {
   margin: 0;
   padding: 16px;
   border-radius: 10px;
-  background: var(--lnx-code-bg, #172337);
-  color: var(--lnx-code-text, #e2eaf5);
+  background: var(--lnx-code-bg, var(--lnx-code-bg));
+  color: var(--lnx-code-text, var(--lnx-text));
   overflow-x: auto;
   font-size: 13px;
   line-height: 1.6;

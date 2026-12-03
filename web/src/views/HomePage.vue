@@ -1,15 +1,7 @@
 <template>
   <section class="site-hero">
-    <div class="hero-atmosphere" aria-hidden="true">
-      <i class="orbit orbit-one"></i>
-      <i class="orbit orbit-two"></i>
-      <i class="signal signal-one"></i>
-      <i class="signal signal-two"></i>
-      <i class="signal signal-three"></i>
-    </div>
 
     <div class="hero-copy">
-      <p class="hero-brandline">Linknux <i>•</i> <span>{{ hero.eyebrow }}</span></p>
       <h1>{{ hero.title }}</h1>
       <p>{{ hero.description }}</p>
       <p class="hero-promise">{{ hero.promise }}</p>
@@ -31,57 +23,22 @@
     </div>
 
     <div class="hero-product" aria-label="Linknux product preview">
-      <div class="product-toolbar">
-        <span class="product-logo">△</span>
-        <strong>智能调度网络</strong>
-        <em><i></i> 实时运行中</em>
-        <button type="button" @click="router.push('/market')">查看详情 <span>→</span></button>
-      </div>
-      <div class="routing-map">
-        <svg class="routing-lines" viewBox="0 0 700 390" preserveAspectRatio="none" aria-hidden="true">
-          <g class="routing-input-lines">
-            <path v-for="(_, index) in sourceNodes" :key="`input-${index}`" :d="`M 188 ${42 + index * 51} C 278 ${42 + index * 51}, 266 195, 350 195`" />
-          </g>
-          <g class="routing-output-lines">
-            <path v-for="(_, index) in outputNodes" :key="`output-${index}`" :d="`M 350 195 C 432 195, 424 ${52 + index * 64}, 512 ${52 + index * 64}`" />
-          </g>
-        </svg>
-        <div class="source-stack">
-          <article v-for="node in sourceNodes" :key="node.name">
-            <img :src="node.icon" alt="" />
-            <strong>{{ node.name }}</strong>
-            <small>{{ node.latency }}</small>
-            <i></i>
-          </article>
+      <div class="home-code-panel">
+        <div class="home-code-tabs">
+          <div class="home-code-tab-list" role="tablist">
+            <button v-for="tab in sdkTabs" :key="tab.id" type="button" role="tab" :aria-selected="activeSdk === tab.id" :class="{ active: activeSdk === tab.id }" @click="activeSdk = tab.id">{{ tab.label }}</button>
+          </div>
+          <button type="button" class="home-copy-btn" @click="copySnippet">{{ copied ? '已复制' : '复制代码' }}</button>
         </div>
-        <div class="routing-core">
-          <span>△</span>
-          <strong>智能路由</strong>
-        </div>
-        <div class="output-stack">
-          <article v-for="node in outputNodes" :key="node.name">
-            <b>{{ node.icon }}</b><strong>{{ node.name }}</strong><i></i>
-          </article>
-        </div>
+        <pre class="home-code-pre"><code>{{ activeSnippet }}</code></pre>
       </div>
       <div class="routing-stats">
         <p><strong>{{ loading ? '—' : total }}</strong><small>当前模型</small></p>
         <p><strong>{{ loading ? '—' : publisherCount }}</strong><small>模型厂商</small></p>
         <p><strong>API</strong><small>统一协议接入</small></p>
-        <span class="routing-chart" aria-hidden="true"><i v-for="n in 18" :key="n"></i></span>
       </div>
     </div>
 
-    <div class="model-constellations" aria-hidden="true">
-      <span class="constellation constellation-one">GPT</span>
-      <span class="constellation constellation-two">Claude</span>
-      <span class="constellation constellation-three">Gemini</span>
-      <span class="constellation constellation-four">Qwen</span>
-    </div>
-    <footer class="hero-footnote">
-      <span></span>
-      <p>更开放的 AI，更强大的创造力<small>BUILD CONNECTIONS FOR A BRIGHTER TOMORROW</small></p>
-    </footer>
   </section>
 
   <section class="home-commercial-band" aria-label="热门模型与透明计费">
@@ -92,7 +49,11 @@
       </div>
       <el-button @click="router.push('/market')">浏览全部模型 →</el-button>
     </div>
-    <div v-if="featuredModels.length" class="home-model-grid">
+    <el-skeleton v-if="modelsLoading" :rows="2" animated />
+    <el-alert v-else-if="modelError" type="error" :closable="false" title="读取列表失败">
+      <el-button text @click="loadModels">重试</el-button>
+    </el-alert>
+    <div v-else-if="featuredModels.length" class="home-model-grid">
       <RouterLink v-for="item in featuredModels" :key="JSON.stringify([item.publicName, item.pricingUnit])" class="home-section-card home-model-card" :to="`/market/${encodeURIComponent(item.publicName)}`">
         <div class="home-model-top">
           <strong>{{ item.publicName }}</strong>
@@ -148,15 +109,7 @@
           </div>
         </li>
       </ol>
-      <div class="home-code-panel">
-        <div class="home-code-tabs">
-          <div class="home-code-tab-list" role="tablist">
-            <button v-for="tab in sdkTabs" :key="tab.id" type="button" role="tab" :aria-selected="activeSdk === tab.id" :class="{ active: activeSdk === tab.id }" @click="activeSdk = tab.id">{{ tab.label }}</button>
-          </div>
-          <button type="button" class="home-copy-btn" @click="copySnippet">{{ copied ? '已复制' : '复制代码' }}</button>
-        </div>
-        <pre class="home-code-pre"><code>{{ activeSnippet }}</code></pre>
-      </div>
+
     </div>
   </section>
 
@@ -177,6 +130,7 @@
 </template>
 
 <script setup lang="ts">
+import { ElMessage } from 'element-plus'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ListPagination from '@/components/ListPagination.vue'
@@ -245,6 +199,7 @@ async function copySnippet() {
     window.setTimeout(() => { copied.value = false }, 1800)
   } catch {
     copied.value = false
+    ElMessage.error('复制失败')
   }
 }
 
@@ -268,14 +223,12 @@ const faqs = [
 ]
 
 const hero = computed(() => isEnglish.value ? {
-  eyebrow: 'ONE OPENAI-COMPATIBLE API',
   title: 'One API. Every AI Model.',
   description: 'Access GPT, Claude, Gemini, DeepSeek, Qwen, GLM, Kimi and more through one OpenAI-compatible API.',
   promise: 'One API key. One endpoint. One bill.',
   primary: 'Get your API key',
   secondary: 'Explore models',
 } : {
-  eyebrow: '一个接口 · 万般智能',
   title: '一个接口，万般智能。',
   description: '从 GPT、Claude、Gemini 到 DeepSeek、通义千问、智谱 GLM、Kimi，以 OpenAI 兼容协议接入不断生长的全球模型生态。',
   promise: '一把密钥，一个端点，一张清晰账单。',
@@ -290,23 +243,6 @@ const heroFeatures = [
   { icon: '♧', title: '企业协作', meta: '让团队高效共创' }
 ]
 
-const sourceNodes = [
-  { name: 'OpenAI', latency: 'OpenAI 兼容', icon: '/model-icons/model-gateway.png' },
-  { name: 'Claude', latency: 'Anthropic 协议', icon: '/model-icons/anthropic.svg' },
-  { name: 'Gemini', latency: 'Gemini 协议', icon: '/model-icons/gemini.svg' },
-  { name: 'DeepSeek', latency: '推理与对话', icon: '/model-icons/meta.svg' },
-  { name: 'Mistral', latency: '多语言与代码', icon: '/model-icons/mistral.svg' },
-  { name: 'Qwen', latency: '通义千问生态', icon: '/model-icons/qwen.svg' }
-]
-
-const outputNodes = [
-  { name: '文本生成', icon: '▤' },
-  { name: '图像生成', icon: '▧' },
-  { name: '多模态理解', icon: '◇' },
-  { name: '代码助手', icon: '</>' },
-  { name: '企业知识库', icon: '◎' }
-]
-
 const openAuth = (mode: 'login' | 'register') => router.replace({
   path: route.path,
   query: { ...route.query, auth: mode }
@@ -315,6 +251,8 @@ const openAuth = (mode: 'login' | 'register') => router.replace({
 const modelPage = ref(1)
 const modelSize = ref(10)
 const modelTotal = ref(0)
+const modelsLoading = ref(true)
+const modelError = ref(false)
 let requestVersion = 0
 
 function priceLabel(item: FeaturedModel) {
@@ -327,6 +265,8 @@ function priceLabel(item: FeaturedModel) {
 
 async function loadModels() {
   const version = ++requestVersion
+  modelsLoading.value = true
+  modelError.value = false
   try {
     const { data } = await http.get<{ items: PublicModelOffer[]; total: number }>('/api/public/models', {
       params: { page: modelPage.value, size: modelSize.value }, timeout: 5000
@@ -335,7 +275,9 @@ async function loadModels() {
     featuredModels.value = data.items.map(normalizePublicModel).filter(item => item.publicName)
     modelTotal.value = data.total
   } catch {
-    if (version === requestVersion) featuredModels.value = []
+    if (version === requestVersion) modelError.value = true
+  } finally {
+    if (version === requestVersion) modelsLoading.value = false
   }
 }
 
@@ -517,8 +459,8 @@ onMounted(async () => {
 }
 
 .home-code-panel {
-  background: var(--lnx-code-bg, #172337);
-  color: var(--lnx-code-text, #e2eaf5);
+  background: var(--lnx-code-bg, var(--lnx-code-bg));
+  color: var(--lnx-code-text, var(--lnx-text));
   border-radius: 12px;
   border: 1px solid var(--lnx-line);
   overflow: hidden;
@@ -531,7 +473,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid color-mix(in srgb, var(--lnx-line) 8%, transparent);
 }
 
 .home-code-tab-list {
@@ -541,9 +483,9 @@ onMounted(async () => {
 
 .home-code-tab-list button,
 .home-copy-btn {
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid color-mix(in srgb, var(--lnx-line) 14%, transparent);
   background: transparent;
-  color: #cbd5e1;
+  color: var(--lnx-text-muted);
   font-size: 12px;
   padding: 5px 10px;
   border-radius: 7px;
@@ -551,9 +493,9 @@ onMounted(async () => {
 }
 
 .home-code-tab-list button.active {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #ffffff;
+  background: var(--lnx-action);
+  border-color: var(--lnx-line-strong);
+  color: var(--lnx-on-action);
 }
 
 .home-code-pre {
@@ -595,4 +537,20 @@ onMounted(async () => {
     padding: 28px 16px;
   }
 }
+
+#app .site-hero { min-height: auto !important; height: auto; padding-block: clamp(32px, 6vw, 80px); gap: clamp(20px, 4vw, 56px); }
+#app .hero-product { align-self: center; padding: 0; overflow: hidden; border: 1px solid var(--lnx-line); border-radius: var(--lnx-radius-card); box-shadow: none; }
+#app .hero-product .home-code-panel { border: 0; border-radius: 0; min-width: 0; }
+#app .hero-product .home-code-pre { min-height: 14rem; max-height: 16rem; overflow: auto; color: var(--lnx-code-text); background: var(--lnx-code-bg); }
+#app .routing-stats { margin: 0; min-height: 64px; grid-template-columns: repeat(3,minmax(0,1fr)); border: 0; border-top: 1px solid var(--lnx-line); border-radius: 0; }
+#app .home-quickstart-grid { display: block; }
+#app .home-steps { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media (max-width: 760px) { #app .home-steps { grid-template-columns: 1fr; } }
+
+#app .hero-copy h1 { font-size: clamp(32px, 3.9vw, 58px); line-height: 1.14; white-space: normal; }
+#app .hero-copy .hero-feature-grid article { box-shadow: none !important; border-radius: 0; border-width: 0 0 1px; background: transparent !important; }
+#app .hero-product .home-code-pre, #app .hero-product .home-code-pre code { color: var(--lnx-code-text) !important; background: var(--lnx-code-bg) !important; }
+#app .home-code-tabs { background: var(--lnx-code-bg); }
+#app .home-code-tabs button { color: var(--lnx-code-text); }
+#app .home-code-tabs button.active { background: var(--lnx-action); color: var(--lnx-on-action); }
 </style>

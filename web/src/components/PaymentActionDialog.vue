@@ -107,5 +107,5 @@ function openAction() {
 .payment-action .el-alert { text-align:left; }
 .payment-expiry { font-size:13px; line-height:1.8; overflow-wrap:anywhere; }
 .payment-countdown { font-size:18px; font-variant-numeric:tabular-nums; }
-.qr-frame { padding:14px; border:1px solid #dbe3ec; border-radius:14px; background:#fff; line-height:0; }
+.qr-frame { padding:14px; border:1px solid var(--lnx-line); border-radius:14px; background:var(--lnx-surface); line-height:0; }
 </style>

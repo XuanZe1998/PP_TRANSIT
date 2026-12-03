@@ -7,7 +7,7 @@
           <span>{{ siteConfig.name }}</span>
         </button>
         <nav class="site-links" aria-label="Primary navigation">
-          <button v-for="item in navigationItems" :key="item.path" :class="{ active: route.path === item.path }" @click="go(item.path)">
+          <button v-for="item in navigationItems" :key="item.path" :aria-current="route.path === item.path ? 'page' : undefined" :class="{ active: route.path === item.path }" @click="go(item.path)">
             {{ item.label }}
           </button>
         </nav>
@@ -42,12 +42,13 @@
           </button>
         </div>
         <nav class="site-mobile-links" aria-label="移动端导航">
-          <button v-for="item in navigationItems" :key="item.path" :class="{ active: route.path === item.path }" @click="go(item.path)">
+          <button v-for="item in navigationItems" :key="item.path" :aria-current="route.path === item.path ? 'page' : undefined" :class="{ active: route.path === item.path }" @click="go(item.path)">
             <el-icon><component :is="item.icon" /></el-icon>
             {{ item.label }}
           </button>
         </nav>
         <div class="site-mobile-actions">
+          <ThemeToggle />
           <el-button v-if="loggedIn" type="primary" @click="go('/console')">{{ t('console') }}</el-button>
           <template v-else>
             <el-button @click="openAuth('login')">{{ t('login') }}</el-button>
@@ -109,47 +110,47 @@ onBeforeUnmount(() => {
 .site-auth-button {
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid #cfdced;
+  border: 1px solid var(--lnx-line);
   border-radius: 8px;
-  background: #fff;
-  color: #38506c;
+  background: var(--lnx-surface);
+  color: var(--lnx-text-regular);
   cursor: pointer;
 }
 
 .site-auth-button.primary {
-  border-color: #9fc5f5;
-  background: #e2efff;
-  color: #0d4f9f;
+  border-color: var(--lnx-line);
+  background: var(--lnx-brand-50);
+  color: var(--lnx-brand-700);
 }
 
 .site-auth-button:hover,
 .site-auth-button:focus-visible {
-  border-color: #75acef;
+  border-color: var(--lnx-line-strong);
   outline: none;
 }
 
 .home-theme .site-auth-button {
-  border-color: rgba(111, 145, 220, 0.46);
-  background: rgba(8, 16, 39, 0.58);
-  color: #e8f1ff;
-  box-shadow: inset 0 0 0 1px rgba(112, 157, 255, 0.04);
+  border-color: color-mix(in srgb, var(--lnx-line-strong) 46%, transparent);
+  background: color-mix(in srgb, var(--lnx-code-bg) 58%, transparent);
+  color: var(--lnx-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lnx-surface) 4%, transparent);
 }
 
 .home-theme .site-auth-button.primary {
-  border-color: rgba(79, 124, 255, 0.92);
-  background: linear-gradient(135deg, #2aa8ff, #4858ff);
-  color: #fff;
-  box-shadow: 0 10px 28px rgba(55, 103, 255, 0.28);
+  border-color: color-mix(in srgb, var(--lnx-line-strong) 92%, transparent);
+  background: linear-gradient(135deg, var(--lnx-action), var(--lnx-action));
+  color: var(--lnx-on-action);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--lnx-surface) 28%, transparent);
 }
 
 .home-theme .site-auth-button:hover,
 .home-theme .site-auth-button:focus-visible {
-  border-color: #39c7ff;
-  background: rgba(24, 43, 88, 0.72);
+  border-color: var(--lnx-line-strong);
+  background: color-mix(in srgb, var(--lnx-action) 72%, transparent);
 }
 
 .home-theme .site-auth-button.primary:hover,
 .home-theme .site-auth-button.primary:focus-visible {
-  background: linear-gradient(135deg, #42c8ff, #5a64ff);
+  background: linear-gradient(135deg, var(--lnx-cyan-600), var(--lnx-action));
 }
 </style>
