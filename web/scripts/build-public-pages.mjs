@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { publicPages, renderHead, renderStaticBody, SITE_ORIGIN } from '../src/seo/pages.mjs'
 
 function homepageResourceHints(manifest, template) {
-  const hints = ['<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/brand/art/gateway.webp">']
+  const hints = []
   const visited = new Set()
   const linked = new Set(Array.from(template.matchAll(/(?:src|href)="([^"]+)"/g), match => match[1]))
 
@@ -44,7 +44,11 @@ export async function buildPublicPages(directory) {
   const manifest = JSON.parse(await readFile(resolve(directory, '.vite/manifest.json'), 'utf8'))
   // The static shell has its own stylesheet. Fetch the Vue styles in parallel and
   // apply them in their original order before replacing the shell.
+  const criticalStyle = await readFile(new URL('../src/seo/home-entry.css', import.meta.url), 'utf8')
   const homeTemplate = template
+    .replace(/<link rel="stylesheet" href="\/seo-shell\.css"\s*\/?>/, () =>
+      '<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/brand/art/gateway.webp">\n' +
+      `<style>${criticalStyle}</style>`)
     .replace(/<link rel="stylesheet" crossorigin /g, '<link rel="stylesheet" media="print" fetchpriority="high" data-app-style crossorigin ')
     .replace('</head>', () => homepageResourceHints(manifest, template) + '\n  </head>')
   // The neutral SPA entry prevents private/other routes from returning homepage SEO copy.

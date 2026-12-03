@@ -4,7 +4,7 @@
       <el-icon><ChatDotRound /></el-icon>
       <span>{{ copy.title }}</span>
     </button>
-    <div v-show="open" class="contact-card">
+    <div v-if="open" class="contact-card">
       <header :title="copy.drag" @pointerdown="startDrag">
         <div><strong>{{ copy.title }}</strong><small>{{ copy.subtitle }}</small></div>
         <button type="button" :aria-label="copy.close" @pointerdown.stop @click="close">×</button>
@@ -28,13 +28,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ChatDotRound } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import ListPagination from '@/components/ListPagination.vue'
 import http from '@/utils/http'
 import { isEnglish } from '@/i18n/locale'
 import { useListPage } from '@/utils/listPage'
+
+const ListPagination = defineAsyncComponent(() => import('@/components/ListPagination.vue'))
 
 type ContactMethod = { id: number; channel: string; number: string }
 

@@ -125,6 +125,14 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({ history: createWebHistory(), routes })
 
 router.beforeEach(to => {
+  // A fragment lets a click during startup preserve the query and the current download.
+  if (to.path === '/' && (to.hash === '#start-register' || to.hash === '#start-login')) {
+    return { path: '/', query: { ...to.query, auth: to.hash === '#start-register' ? 'register' : 'login' }, replace: true }
+  }
+  if (to.path === '/' && (to.query.auth === 'login' || to.query.auth === 'register')) {
+    // Load the requested form alongside the homepage on a cold navigation.
+    void import('@/components/AuthDialog.vue').catch(() => { /* The component loader handles mount errors. */ })
+  }
   if (to.path.startsWith('/admin') && to.path !== '/admin/login') {
     const user = getUser('admin')
     if (!getToken('admin') || user?.role !== 'ADMIN') {

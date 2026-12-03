@@ -44,3 +44,28 @@ test('language switch presents the approved English campaign and persists the ch
   await page.reload()
   await expect(page.getByRole('heading', { name: 'One API. Every AI Model.' })).toBeVisible()
 })
+
+for (const chunk of ['index', 'HomePage']) {
+  test(`registration click survives a delayed ${chunk} without a reload`, async ({ page }) => {
+    let resume!: () => void
+    const gate = new Promise<void>(resolve => { resume = resolve })
+    let documents = 0
+    page.on('request', request => { if (request.resourceType() === 'document') documents++ })
+    await page.route(new RegExp('/assets/' + chunk + '-[^/]+\\.js$'), async route => {
+      await gate
+      await route.continue()
+    })
+    try {
+      await page.goto('/?utm_source=startup-test', { waitUntil: 'commit' })
+      if (chunk === 'HomePage') await page.waitForSelector('html[data-theme]')
+      await page.getByRole('link', { name: /立即获取 API Key/ }).click()
+      await expect(page.locator('#start-register')).toBeVisible()
+    } finally {
+      resume()
+    }
+    await expect(page.locator('.auth-dialog input').first()).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('auth')).toBe('register')
+    expect(new URL(page.url()).searchParams.get('utm_source')).toBe('startup-test')
+    expect(documents).toBe(1)
+  })
+}

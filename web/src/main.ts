@@ -17,6 +17,14 @@ const app = createApp(App)
 
 initTheme()
 const localeReady = initLocale()
+// Vue Router installs its history listener after the first route has resolved.
+const followEntryLink = (event: HashChangeEvent) => {
+  const target = new URL(event.newURL)
+  if (target.pathname === '/' && (target.hash === '#start-login' || target.hash === '#start-register')) {
+    void router.replace(target.pathname + target.search + target.hash)
+  }
+}
+window.addEventListener('hashchange', followEntryLink)
 app.use(router)
 // The homepage can paint its static copy before the larger app styles are ready.
 const homeStyles = Array.from(document.querySelectorAll<HTMLLinkElement>('link[data-app-style]'), link =>
@@ -27,6 +35,7 @@ const homeStyles = Array.from(document.querySelectorAll<HTMLLinkElement>('link[d
   })
 )
 void Promise.all([router.isReady(), localeReady, ...homeStyles]).then(() => {
+  window.removeEventListener('hashchange', followEntryLink)
   app.mount('#app')
   installDomLocalization()
 })

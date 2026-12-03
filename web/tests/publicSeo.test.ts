@@ -31,7 +31,13 @@ describe('public SEO build', () => {
         expect(html.match(/name="description"/g)).toHaveLength(1)
         expect(html).toContain('/assets/app.js')
         const home = page.path === '/'
-        expect(html).toContain('<link rel="stylesheet" href="/seo-shell.css">')
+        expect(html.includes('/seo-shell.css')).toBe(!home)
+        if (home) {
+          expect(html).toContain('href="#start-register"')
+          expect(html).toContain('href="/market">查看模型广场</a>')
+          expect(html).toContain('<img class="gateway-art"')
+          expect(html.indexOf('as="image"')).toBeLessThan(html.indexOf('data-app-style'))
+        }
         expect(html.includes('data-app-style')).toBe(home)
         for (const asset of ['gateway.webp', 'layout-a.js', 'home-b.js', 'home-c.css']) {
           expect(html.includes(asset)).toBe(home)

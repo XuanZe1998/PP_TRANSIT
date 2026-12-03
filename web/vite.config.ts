@@ -36,6 +36,13 @@ export default defineConfig(({ mode, command }) => {
         output: {
           manualChunks(id) {
             const moduleId = id.replace(/\\/g, '/')
+            // Keep the shared public controls in one cacheable request on high-latency connections.
+            if (/\/node_modules\/element-plus\/(?:es\/(?:hooks|utils|tokens|constants)\/|es\/components\/(?:button|icon|overlay|focus-trap|dialog|drawer|switch|message)\/|theme-chalk\/el-(?:base|button|icon|overlay|dialog|drawer|switch|message)\.css)/.test(moduleId)) {
+              return 'public-controls'
+            }
+            if (/\/node_modules\/element-plus\/(?:es\/components\/(?:alert|checkbox|divider|form|input|radio)\/|theme-chalk\/el-(?:alert|checkbox|divider|form|form-item|input|radio|radio-group|radio-button)\.css)/.test(moduleId)) {
+              return 'form-controls'
+            }
             if (moduleId.includes('/node_modules/axios/')) {
               return 'axios'
             }

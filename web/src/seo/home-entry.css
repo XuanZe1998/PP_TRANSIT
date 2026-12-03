@@ -1,0 +1,50 @@
+/* Inlined in the homepage document so its navigation works during app startup. */
+body:has(.home-entry) { margin: 0; }
+.home-entry {
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--lnx-text, #181a1f);
+  background: var(--lnx-bg, #fff);
+  min-height: 100vh;
+}
+.home-entry * { box-sizing: border-box; }
+.home-entry a { color: inherit; text-decoration: none; }
+.home-entry a:focus-visible { outline: 2px solid #347cff; outline-offset: 3px; }
+.home-entry header { border-bottom: 1px solid var(--lnx-line, #dfe2e7); }
+.home-entry nav {
+  width: min(1480px, calc(100% - 64px)); min-height: 68px;
+  margin: auto; display: flex; align-items: center; gap: 20px; font-size: 14px;
+}
+.home-entry nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-entry .entry-brand { margin-right: auto; gap: 8px; font-size: 21px; font-weight: 700; }
+.home-entry main {
+  display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
+  gap: clamp(24px,4vw,64px); align-items: start; width: min(1480px,100%);
+  margin: auto; padding: clamp(36px,5vw,80px) clamp(24px,4vw,64px);
+}
+.home-entry h1 {
+  max-width: 5em; margin: 0; font-size: clamp(48px,5.6vw,84px); line-height: 1.13;
+  font-weight: 800; letter-spacing: -.054em;
+}
+.home-entry h1::after {
+  content: ''; display: block; width: 53px; height: 4px; margin: 22px 0;
+  border-radius: 3px; background: var(--lnx-signal, linear-gradient(90deg,#00bfea,#347cff 55%,#7936ff));
+}
+.home-entry p { margin: 8px 0; max-width: 33em; font-size: clamp(15px,1.38vw,21px); line-height: 1.65; }
+.home-entry .entry-actions { display: flex; gap: 12px; margin: 30px 0; }
+.home-entry .entry-actions a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 0 20px; border: 1px solid var(--lnx-line, #dfe2e7); border-radius: 6px;
+}
+.home-entry .hero-primary { background: var(--lnx-action, #232529); color: var(--lnx-on-action, white); }
+.home-entry .entry-status { display: none; font-size: 14px; }
+.home-entry .entry-status:target { display: block; }
+.home-entry .gateway-art { display: block; width: 100%; height: clamp(148px,19vw,280px); object-fit: contain; }
+@media (max-width: 960px) {
+  .home-entry main { grid-template-columns: minmax(0,1fr); max-width: 780px; }
+}
+@media (max-width: 600px) {
+  .home-entry nav { width: calc(100% - 32px); gap: 12px; }
+  .home-entry main { padding: 30px 18px; gap: 18px; }
+  .home-entry h1 { font-size: 46px; }
+  .home-entry .entry-actions { flex-direction: column; margin: 20px 0; }
+}

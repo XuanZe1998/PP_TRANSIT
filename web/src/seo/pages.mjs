@@ -8,7 +8,7 @@ export const publicPages = [
       title: 'Linknux | 面向开发者与团队的统一 AI API 平台',
       description: 'Linknux 为开发者与团队提供 OpenAI 兼容的统一 AI 接入入口。查看模型、接入文档和价格，了解多模型接入与用量管理。',
       heading: '一个接口，万般智能。',
-      summary: '从 GPT、Claude、Gemini 到 DeepSeek、通义千问、智谱 GLM、Kimi，以 OpenAI 兼容协议接入不断生长的全球模型生态。',
+      summary: '通过一个 OpenAI 兼容接口，接入 GPT、Claude、Gemini 和 DeepSeek。',
       detail: '一把密钥，一个端点，一张清晰账单。',
     },
     en: {
@@ -122,6 +122,21 @@ export function renderHead(page, english = false) {
 
 export function renderStaticBody(page) {
   const copy = page.zh
+  if (page.path === '/') {
+    return `<div class="home-entry">
+      <header><nav aria-label="站点导航">
+        <a class="entry-brand" href="/"><img src="/brand/linknux-mark-192.png" width="36" height="36" alt="">Linknux</a>
+        <a href="/docs">接入文档</a><a href="/pricing">价格与计费</a><a href="#start-login">登录</a>
+      </nav></header>
+      <main><section>
+        <h1>${escapeHtml(copy.heading)}</h1>
+        <p>${escapeHtml(copy.summary)}</p><p>${escapeHtml(copy.detail)}</p>
+        <div class="entry-actions"><a class="hero-primary" href="#start-register">立即获取 API Key <span aria-hidden="true">→</span></a><a href="/market">查看模型广场</a></div>
+        <p class="entry-status" id="start-register" role="status">正在打开注册表单…<noscript>请启用 JavaScript 以继续注册。</noscript></p>
+        <p class="entry-status" id="start-login" role="status">正在打开登录表单…<noscript>请启用 JavaScript 以继续登录。</noscript></p>
+      </section><img class="gateway-art" src="/brand/art/gateway.webp" width="1050" height="440" alt="" fetchpriority="high"></main>
+    </div>`
+  }
   return `<main class="seo-public-shell">
     <a href="/">Linknux</a>
     <h1>${escapeHtml(copy.heading)}</h1>

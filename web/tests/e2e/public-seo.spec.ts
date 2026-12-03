@@ -13,6 +13,11 @@ test('public pages remain readable without JavaScript and have distinct initial 
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://linknux.com${entry.path}`)
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', entry.zh.description)
       await expect(page.getByRole('link', { name: '接入文档' })).toBeVisible()
+      if (entry.path === '/') {
+        await expect(page.getByRole('link', { name: /立即获取 API Key/ })).toHaveAttribute('href', '#start-register')
+        await page.getByRole('link', { name: '查看模型广场' }).click()
+        await expect(page).toHaveURL(/\/market$/)
+      }
     }
   } finally {
     await context.close()
