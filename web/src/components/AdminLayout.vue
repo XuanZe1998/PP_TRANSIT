@@ -89,7 +89,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Close, Expand, Fold, Connection, DataBoard, Grid, Lock, Menu, Setting, User, Wallet } from '@element-plus/icons-vue'
+import { ChatDotRound, Close, Expand, Fold, Connection, DataBoard, Grid, Lock, Menu, Monitor, Setting, User, Wallet } from '@element-plus/icons-vue'
 import http from '@/utils/http'
 import { clearAuth } from '@/utils/auth'
 import { siteConfig } from '@/config/site'
@@ -117,8 +117,9 @@ const navItems: NavItem[] = [
   ] },
   { path: '/admin/contact-methods', label: '联系方式', icon: ChatDotRound },
   { path: 'finance-operations', label: '额度与财务', icon: Wallet, children: [
-    { path: '/admin/finance', label: '钱包财务' }, { path: '/admin/referrals', label: '邀请与佣金' }, { path: '/admin/agents', label: '代理、号池与运维' }, { path: '/admin/vmcard-test', label: 'VMCard 测试' }
+    { path: '/admin/finance', label: '钱包财务' }, { path: '/admin/referrals', label: '邀请与佣金' }, { path: '/admin/agents', label: '代理管理' }
   ] },
+  { path: '/admin/operations', label: '运维管理', icon: Monitor },
   { path: 'audit-security', label: '审计与安全', icon: Lock, children: [
     { path: '/admin/audit-logs', label: '调用审计' }, { path: '/admin/security', label: '安全策略' }, { path: '/admin/model-probe', label: '模型鉴别' }
   ] },

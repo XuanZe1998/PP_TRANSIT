@@ -9,7 +9,6 @@ import com.transit.model.ProviderAuthContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,29 +33,24 @@ public class ProviderCredentialService {
     private final ConcurrentHashMap<Long, AtomicInteger> inFlight = new ConcurrentHashMap<>();
     @Autowired(required = false)
     private StringRedisTemplate redis;
-    @Autowired(required = false)
-    private ProviderOAuthTokenService oauthTokens;
-    @Value("${features.linknux.provider-accounts.enabled:false}")
-    private boolean providerAccountsEnabled;
 
     public List<ProviderCredential> list(Long channelId) {
         return mapper.selectList(new LambdaQueryWrapper<ProviderCredential>()
                         .eq(ProviderCredential::getChannelId, channelId)
+                        .eq(ProviderCredential::getAuthType, "API_KEY")
                         .orderByDesc(ProviderCredential::getPriority)
                         .orderByAsc(ProviderCredential::getId))
                 .stream().map(this::redact).toList();
     }
 
     public boolean hasAvailable(Channel channel) {
-        if (channel == null || channel.getId() == null) return false;
+        if (channel == null || channel.getId() == null || channel.isManaged()) return false;
         LambdaQueryWrapper<ProviderCredential> query = new LambdaQueryWrapper<ProviderCredential>()
                 .eq(ProviderCredential::getChannelId, channel.getId())
+                .eq(ProviderCredential::getAuthType, "API_KEY")
                 .eq(ProviderCredential::isEnabled, true)
                 .and(q -> q.isNull(ProviderCredential::getCooldownUntil)
                         .or().lt(ProviderCredential::getCooldownUntil, LocalDateTime.now()));
-        if (channel.isManaged()) query.eq(ProviderCredential::getAuthType, "OAUTH")
-                .eq(ProviderCredential::getEntitlementStatus, "ACTIVE").eq(ProviderCredential::isCostReliable, true)
-                .in(ProviderCredential::getHealthStatus, List.of("HEALTHY", "DEGRADED"));
         long count = mapper.selectCount(query);
         return count > 0 || (channel.getApiKey() != null && !channel.getApiKey().isBlank());
     }
@@ -122,7 +116,7 @@ public class ProviderCredentialService {
 
     /** Selects one healthy credential while preserving the legacy channel key as a fallback. */
     public SelectedCredential select(Channel channel) {
-        return providerAccountsEnabled || channel.isManaged() ? selectEnhanced(channel, null, null, false) : selectLegacy(channel);
+        return select(channel, null, null, false);
     }
 
     /** Selects an account with optional model compatibility and session stickiness. */
@@ -131,7 +125,8 @@ public class ProviderCredentialService {
     }
 
     public SelectedCredential select(Channel channel, String model, String sessionId, boolean requireReliableCost) {
-        if (!providerAccountsEnabled && !channel.isManaged() && !requireReliableCost) return selectLegacy(channel);
+        if (channel.isManaged()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Channel is retired");
+        if (!requireReliableCost) return selectLegacy(channel);
         return selectEnhanced(channel, model, sessionId, requireReliableCost);
     }
 
@@ -148,6 +143,7 @@ public class ProviderCredentialService {
         }
         List<ProviderCredential> candidates = mapper.selectList(new LambdaQueryWrapper<ProviderCredential>()
                         .eq(ProviderCredential::getChannelId, channel.getId())
+                        .eq(ProviderCredential::getAuthType, "API_KEY")
                         .eq(ProviderCredential::isEnabled, true))
                 .stream()
                 .filter(item -> eligible(item, channel, model))
@@ -190,10 +186,11 @@ public class ProviderCredentialService {
         return selected(selected, channel);
     }
 
-    /** Exact pre-Linknux selection semantics used while the rollout flag is disabled. */
+    /** Selects a channel API key using its priority and current concurrency. */
     private SelectedCredential selectLegacy(Channel channel) {
         List<ProviderCredential> candidates = mapper.selectList(new LambdaQueryWrapper<ProviderCredential>()
                         .eq(ProviderCredential::getChannelId, channel.getId())
+                        .eq(ProviderCredential::getAuthType, "API_KEY")
                         .eq(ProviderCredential::isEnabled, true))
                 .stream()
                 .filter(item -> item.getCooldownUntil() == null || item.getCooldownUntil().isBefore(LocalDateTime.now()))
@@ -225,7 +222,7 @@ public class ProviderCredentialService {
 
     public SelectedCredential select(Channel channel, Long credentialId) {
         ProviderCredential selected = require(channel.getId(), credentialId);
-        if (!selected.isEnabled()) {
+        if (channel.isManaged() || !selected.isEnabled()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Credential is disabled");
         }
         acquire(selected.getId());
@@ -330,15 +327,12 @@ public class ProviderCredentialService {
     private String redisKey(Long credentialId) { return "gateway:credential:" + credentialId + ":inflight"; }
 
     private boolean eligible(ProviderCredential item, Channel channel, String model) {
-        if (item == null || channel == null || !Objects.equals(item.getChannelId(), channel.getId()) || !item.isEnabled()) return false;
+        if (item == null || channel == null || !Objects.equals(item.getChannelId(), channel.getId()) || !item.isEnabled()
+                || !"API_KEY".equalsIgnoreCase(item.getAuthType())) return false;
         LocalDateTime now = LocalDateTime.now();
         if (item.getCooldownUntil() != null && item.getCooldownUntil().isAfter(now)) return false;
         if (item.getTemporaryUnschedulableUntil() != null && item.getTemporaryUnschedulableUntil().isAfter(now)) return false;
         if ("DISABLED".equalsIgnoreCase(item.getHealthStatus())) return false;
-        if ("OAUTH".equalsIgnoreCase(item.getAuthType())) {
-            if (item.getCredentialBundle() == null || item.getCredentialBundle().isBlank()
-                    || !"ACTIVE".equalsIgnoreCase(item.getEntitlementStatus())) return false;
-        }
         if (item.getConcurrencyLimit() > 0 && active(item.getId()) >= item.getConcurrencyLimit()) return false;
         if (model != null && item.getModelScope() != null && !item.getModelScope().isBlank()
                 && java.util.Arrays.stream(item.getModelScope().split(",")).map(String::trim)
@@ -388,7 +382,7 @@ public class ProviderCredentialService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Credential secret is required");
         }
         if (value.getAuthType() != null && !value.getAuthType().isBlank() && !"API_KEY".equalsIgnoreCase(value.getAuthType())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "OAuth/Token/Cookie 凭证不能手工导入，请使用管理员 OAuth 授权向导");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "渠道凭据仅支持 API Key");
         }
         if (value.getWeight() < 0 || value.getRpmLimit() < 0 || value.getTpmLimit() < 0
                 || value.getConcurrencyLimit() < 0) {
@@ -404,7 +398,7 @@ public class ProviderCredentialService {
 
     private ProviderCredential require(Long channelId, Long id) {
         ProviderCredential row = mapper.selectById(id);
-        if (row == null || !channelId.equals(row.getChannelId())) {
+        if (row == null || !channelId.equals(row.getChannelId()) || !"API_KEY".equalsIgnoreCase(row.getAuthType())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Credential not found");
         }
         return row;
@@ -424,12 +418,7 @@ public class ProviderCredentialService {
     }
 
     private String stickyKey(Long channelId, String sessionId) {
-        return "gateway:sticky:" + channelId + ":" + UpstreamOAuthStateService.sha256(sessionId).substring(0, 32);
-    }
-
-    public void refreshOAuth(Long credentialId) {
-        if (oauthTokens == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "OAuth token service is unavailable");
-        oauthTokens.forceRefresh(credentialId);
+        return "gateway:sticky:" + channelId + ":" + java.util.HexFormat.of().formatHex(SecretHashService.digest(sessionId)).substring(0, 32);
     }
 
     private boolean glob(String pattern, String value) {
@@ -442,16 +431,6 @@ public class ProviderCredentialService {
     }
 
     private SelectedCredential selected(ProviderCredential account, Channel channel) {
-        if ("OAUTH".equalsIgnoreCase(account.getAuthType())) {
-            if (oauthTokens == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "OAuth token service is unavailable");
-            try {
-                ProviderAuthContext context = oauthTokens.context(account, channel);
-                return new SelectedCredential(account.getId(), null, context);
-            } catch (RuntimeException error) {
-                release(account.getId());
-                throw error;
-            }
-        }
         String secret = secrets.decrypt(account.getSecret());
         return new SelectedCredential(account.getId(), secret,
                 new ProviderAuthContext(account.getId(), account.getPlatform(), "API_KEY", secret, null,

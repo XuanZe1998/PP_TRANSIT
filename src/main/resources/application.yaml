@@ -159,16 +159,6 @@ features:
       enabled: ${LINKNUX_AGENT_ENABLED:false}
       freeze-days: ${LINKNUX_AGENT_FREEZE_DAYS:7}
       min-withdrawal-cny: ${LINKNUX_AGENT_MIN_WITHDRAWAL_CNY:0.01}
-    provider-accounts:
-      enabled: ${LINKNUX_PROVIDER_ACCOUNTS_ENABLED:false}
-    provider-oauth:
-      enabled: ${LINKNUX_PROVIDER_OAUTH_ENABLED:false}
-      platforms:
-        codex: ${LINKNUX_PROVIDER_OAUTH_CODEX_ENABLED:false}
-        claude: ${LINKNUX_PROVIDER_OAUTH_CLAUDE_ENABLED:false}
-        gemini: ${LINKNUX_PROVIDER_OAUTH_GEMINI_ENABLED:false}
-        antigravity: ${LINKNUX_PROVIDER_OAUTH_ANTIGRAVITY_ENABLED:false}
-        grok: ${LINKNUX_PROVIDER_OAUTH_GROK_ENABLED:false}
     ops:
       enabled: ${LINKNUX_OPS_ENABLED:false}
 
@@ -176,86 +166,11 @@ site:
   name: ${SITE_NAME:Linknux}
   description: ${SITE_DESCRIPTION:一个接口，万般智能。以 OpenAI 兼容协议接入不断生长的全球模型生态。}
 
-# Provider OAuth endpoints and client credentials are deployment secrets. No
-# vendor client identifier or secret is shipped in the repository.
-upstream-oauth:
-  callback-base-url: ${UPSTREAM_OAUTH_CALLBACK_BASE_URL:}
-  providers:
-    codex:
-      client-id: ${CODEX_OAUTH_CLIENT_ID:}
-      client-secret: ${CODEX_OAUTH_CLIENT_SECRET:}
-      authorization-uri: ${CODEX_OAUTH_AUTHORIZATION_URI:}
-      token-uri: ${CODEX_OAUTH_TOKEN_URI:}
-      userinfo-uri: ${CODEX_OAUTH_USERINFO_URI:}
-      models-uri: ${CODEX_OAUTH_MODELS_URI:}
-      probe-uri: ${CODEX_OAUTH_PROBE_URI:}
-      upstream-base-url: ${CODEX_OAUTH_UPSTREAM_BASE_URL:}
-      scopes: ${CODEX_OAUTH_SCOPES:}
-    claude:
-      client-id: ${CLAUDE_OAUTH_CLIENT_ID:}
-      client-secret: ${CLAUDE_OAUTH_CLIENT_SECRET:}
-      authorization-uri: ${CLAUDE_OAUTH_AUTHORIZATION_URI:}
-      token-uri: ${CLAUDE_OAUTH_TOKEN_URI:}
-      userinfo-uri: ${CLAUDE_OAUTH_USERINFO_URI:}
-      models-uri: ${CLAUDE_OAUTH_MODELS_URI:}
-      probe-uri: ${CLAUDE_OAUTH_PROBE_URI:}
-      upstream-base-url: ${CLAUDE_OAUTH_UPSTREAM_BASE_URL:}
-      scopes: ${CLAUDE_OAUTH_SCOPES:}
-    gemini:
-      client-id: ${GEMINI_OAUTH_CLIENT_ID:}
-      client-secret: ${GEMINI_OAUTH_CLIENT_SECRET:}
-      authorization-uri: ${GEMINI_OAUTH_AUTHORIZATION_URI:}
-      token-uri: ${GEMINI_OAUTH_TOKEN_URI:}
-      userinfo-uri: ${GEMINI_OAUTH_USERINFO_URI:}
-      models-uri: ${GEMINI_OAUTH_MODELS_URI:}
-      probe-uri: ${GEMINI_OAUTH_PROBE_URI:}
-      upstream-base-url: ${GEMINI_OAUTH_UPSTREAM_BASE_URL:}
-      scopes: ${GEMINI_OAUTH_SCOPES:}
-    antigravity:
-      client-id: ${ANTIGRAVITY_OAUTH_CLIENT_ID:}
-      client-secret: ${ANTIGRAVITY_OAUTH_CLIENT_SECRET:}
-      authorization-uri: ${ANTIGRAVITY_OAUTH_AUTHORIZATION_URI:}
-      token-uri: ${ANTIGRAVITY_OAUTH_TOKEN_URI:}
-      userinfo-uri: ${ANTIGRAVITY_OAUTH_USERINFO_URI:}
-      models-uri: ${ANTIGRAVITY_OAUTH_MODELS_URI:}
-      probe-uri: ${ANTIGRAVITY_OAUTH_PROBE_URI:}
-      upstream-base-url: ${ANTIGRAVITY_OAUTH_UPSTREAM_BASE_URL:}
-      scopes: ${ANTIGRAVITY_OAUTH_SCOPES:}
-    grok:
-      client-id: ${GROK_OAUTH_CLIENT_ID:}
-      client-secret: ${GROK_OAUTH_CLIENT_SECRET:}
-      authorization-uri: ${GROK_OAUTH_AUTHORIZATION_URI:}
-      token-uri: ${GROK_OAUTH_TOKEN_URI:}
-      userinfo-uri: ${GROK_OAUTH_USERINFO_URI:}
-      models-uri: ${GROK_OAUTH_MODELS_URI:}
-      probe-uri: ${GROK_OAUTH_PROBE_URI:}
-      upstream-base-url: ${GROK_OAUTH_UPSTREAM_BASE_URL:}
-      scopes: ${GROK_OAUTH_SCOPES:}
-
 shopgpt:
   base-url: ${SHOPGPT_BASE_URL:}
   item-id: ${SHOPGPT_ITEM_ID:0}
   max-quantity: ${SHOPGPT_MAX_QUANTITY:10}
   request-timeout-seconds: ${SHOPGPT_REQUEST_TIMEOUT_SECONDS:20}
-
-vmcard:
-  # Fail closed until sandbox credentials and RSA keys are configured.
-  enabled: ${VMCARD_ENABLED:false}
-  environment: ${VMCARD_ENVIRONMENT:sandbox}
-  app-id: ${VMCARD_APP_ID:}
-  app-secret: ${VMCARD_APP_SECRET:}
-  public-key: ${VMCARD_PUBLIC_KEY:}
-  private-key: ${VMCARD_PRIVATE_KEY:}
-  # Sandbox write operations are enabled for the admin API tester by default.
-  # Production still requires the independent switch below.
-  allow-mutations: ${VMCARD_ALLOW_MUTATIONS:false}
-  allow-production-mutations: ${VMCARD_ALLOW_PRODUCTION_MUTATIONS:false}
-  request-timeout-seconds: ${VMCARD_REQUEST_TIMEOUT_SECONDS:30}
-  webhook-secret: ${VMCARD_WEBHOOK_SECRET:}
-  product-code-sync:
-    enabled: ${VMCARD_PRODUCT_CODE_SYNC_ENABLED:false}
-    interval-ms: ${VMCARD_PRODUCT_CODE_SYNC_INTERVAL_MS:60000}
-    initial-delay-ms: ${VMCARD_PRODUCT_CODE_SYNC_INITIAL_DELAY_MS:5000}
 
 dujiao-next:
   enabled: ${DUJIAO_NEXT_ENABLED:false}

@@ -4544,7 +4544,6 @@ body {
 .tier-panel,
 .buy-panel,
 .login-panel,
-.vmcard-panel,
 .form-card,
 .test-result-panel,
 .credential-pool-card,
@@ -4575,7 +4574,6 @@ body {
 .account-summary-grid > div,
 .report-summary > div,
 .gateway-metrics > div,
-.vmcard-status-grid > article,
 .studio-stat {
   border-color: color-mix(in srgb, var(--lnx-line-strong) 24%, transparent) !important;
   background: linear-gradient(145deg, color-mix(in srgb, var(--lnx-action) 86%, transparent), color-mix(in srgb, var(--lnx-code-bg) 86%, transparent)) !important;
@@ -6332,7 +6330,6 @@ pre,
 #app .account-summary-grid strong,
 #app .report-summary strong,
 #app .gateway-metrics strong,
-#app .vmcard-status-grid strong,
 #app .studio-stat strong {
   color: var(--ui-text) !important;
   text-shadow: none !important;
@@ -6355,7 +6352,6 @@ pre,
 #app .account-summary-grid > div,
 #app .report-summary > div,
 #app .gateway-metrics > div,
-#app .vmcard-status-grid > article,
 #app .studio-stat {
   border-color: var(--tech-line) !important;
   background: var(--lnx-surface) !important;
@@ -6522,8 +6518,7 @@ pre,
 #app .gateway-workbench .heading p,
 #app .panel-head small,
 #app .organization-page .page-heading p,
-#app .agent-card > p,
-#app .vmcard-title-row p {
+#app .agent-card > p {
   color: var(--ui-muted) !important;
 }
 
@@ -6846,7 +6841,6 @@ pre,
   .config-tabs,
   .form-card,
   .service-card,
-  .vmcard-panel,
   .probe-form,
   .credential-pool-card,
   .channel-model-pricing-card,
@@ -6871,7 +6865,6 @@ pre,
   .sensitive-guide-grid article,
   .price-group,
   .service-image-placeholder,
-  .vmcard-status-grid > article,
   .account-summary-grid > div,
   .report-summary > div,
   .gateway-metrics > div

@@ -54,7 +54,6 @@ payment.local-test-mode=true
 payment.local-checkout-bypass=true
 mapay.enabled=false
 dujiao-next.allow-purchases=false
-vmcard.enabled=false
 ```
 
 `local-checkout-bypass` 默认关闭，且只有模拟支付开启、真实支付禁用、服务显式绑定回环地址时才生效。`/public/legal` 会返回 `local_checkout_test_mode=true` 和 `checkout_ready=true`；真实收款开关、审核状态及缺失资料保持原值，不修改 `system_settings`，也不伪造法律同意记录。

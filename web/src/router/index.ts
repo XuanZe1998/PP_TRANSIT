@@ -6,7 +6,7 @@ import { updatePageMetadata } from '@/seo/metadata'
 
 const FlowScreen=()=>import('@/views/FlowScreen.vue'),UserConsole=()=>import('@/views/UserConsole.vue')
 const AdminLayout=()=>import('@/components/AdminLayout.vue'),AdminConsole=()=>import('@/views/AdminConsole.vue'),AdminLogin=()=>import('@/views/AdminLogin.vue')
-const AdminOtherServices=()=>import('@/views/AdminOtherServices.vue'),AdminVmCardTest=()=>import('@/views/AdminVmCardTest.vue')
+const AdminOtherServices=()=>import('@/views/AdminOtherServices.vue')
 const ModelGateway=()=>import('@/views/ModelGateway.vue'),AdminCreativeConfig=()=>import('@/views/AdminCreativeConfig.vue')
 const LegalPage=()=>import('@/views/LegalPage.vue')
 const PublicLayout=()=>import('@/layouts/PublicLayout.vue')
@@ -17,6 +17,7 @@ const OtherServices=()=>import('@/views/OtherServices.vue')
 const PricingPage=()=>import('@/views/PricingPage.vue')
 const DocsPage=()=>import('@/views/DocsPage.vue')
 const AgentConsole=()=>import('@/views/AgentConsole.vue')
+const AdminOperations=()=>import('@/views/AdminOperations.vue')
 const AdminAgents=()=>import('@/views/AdminAgents.vue')
 const AdminModelProbe=()=>import('@/views/AdminModelProbe.vue')
 const AdminContactMethods=()=>import('@/views/AdminContactMethods.vue')
@@ -95,12 +96,12 @@ const routes: RouteRecordRaw[] = [
       adminChild('tokens', 'tokens', 'Token 与权限'),
       adminChild('audit-logs', 'audit', '调用审计'),
       adminChild('finance', 'finance', '钱包财务'),
-      { path: 'agents', component: AdminAgents, meta: { title: '代理、号池与运维', role: 'admin' } },
+      { path: 'agents', component: AdminAgents, meta: { title: '代理管理', role: 'admin' } },
       { path: 'referrals', component: () => import('@/views/ReferralConsole.vue'), props: { admin: true }, meta: { title: '邀请与佣金', role: 'admin' } },
       { path: 'model-probe', component: AdminModelProbe, meta: { title: '模型鉴别', role: 'admin' } },
       { path: 'other-services', component: AdminOtherServices, meta: { title: 'AI订阅与订单', role: 'admin' } },
       { path: 'contact-methods', component: AdminContactMethods, meta: { title: '联系方式', role: 'admin' } },
-      { path: 'vmcard-test', component: AdminVmCardTest, meta: { title: 'VMCard 接口测试', role: 'admin' } },
+      { path: 'operations', component: AdminOperations, meta: { title: '运维管理', role: 'admin' } },
       adminChild('security', 'security', '安全策略'),
       adminChild('settings', 'settings', '系统配置与报表'),
       { path: 'reports', redirect: '/admin/settings' },

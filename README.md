@@ -153,7 +153,7 @@ curl -N http://127.0.0.1:8089/v1/chat/completions \
 - `config/application-local.yaml`、`config/.env.local`、上传文件、日志和构建产物已忽略；不要把真实凭据提交到 Git。
 - 渠道 API Key 使用 `DATA_ENCRYPTION_KEY` 加密，管理 API 只返回脱敏预览。
 - 上游 Base URL 默认禁止私网、回环和其他 SSRF 高风险地址；仅在受控开发环境设置 `ALLOW_PRIVATE_UPSTREAMS=true`。
-- MaPay、Dujiao-Next、ShopGPT、VMCard 和创作供应商均默认关闭，配置完成并通过合规审查后再分别启用。
+- MaPay、Dujiao-Next、ShopGPT 和创作供应商均默认关闭，配置完成并通过合规审查后再分别启用。
 - 如果历史提交或工作区曾包含真实凭据，应立即在对应供应商控制台轮换；仅从当前文件删除不能使旧凭据失效。
 
 ## 验证

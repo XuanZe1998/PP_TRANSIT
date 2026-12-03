@@ -45,14 +45,11 @@
 | web/src/components/ModelProbePanel.vue | ModelProbePanel-1 | `tasks` | 页面服务端分页 |
 | web/src/components/ModelProbePanel.vue | ModelProbePanel-1 | `页面数据` | 页面服务端分页 |
 | web/src/components/UpstreamConnect.vue | 归属站点 | OpenAI 兼容站点 | 服务端搜索，ListPagination 默认 10 条 |
-| web/src/views/AdminAgents.vue | AdminAgents-1 | `agents` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminAgents.vue | AdminAgents-2 | `withdrawals` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminAgents.vue | AdminAgents-4 | `oauthClients` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminAgents.vue | AdminAgents-5 | `accounts` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminAgents.vue | AdminAgents-6 | `priceTemplates` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminAgents.vue | AdminAgents-7 | `proxies` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminAgents.vue | AdminAgents-8 | `ops.heartbeats||[]` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminAgents.vue | AdminAgents-9 | `backups` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
+| web/src/views/AdminAgents.vue | AdminAgents-1 | `agents` | 服务端 COUNT + LIMIT/OFFSET |
+| web/src/views/AdminAgents.vue | AdminAgents-2 | `withdrawals` | 服务端 COUNT + LIMIT/OFFSET |
+| web/src/views/AdminOperations.vue | AdminAgents-7 | `proxies` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
+| web/src/views/AdminOperations.vue | AdminAgents-8 | `overview.heartbeats` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
+| web/src/views/AdminOperations.vue | AdminAgents-9 | `backups` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/views/AdminConsole.vue | AdminConsole-1 | `dashboard.channelHealth || []` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/features/admin-console/AdminFinancePanel.vue | AdminConsole-2 | `rows` | 页面服务端分页 |
 | web/src/features/admin-console/AdminFinancePanel.vue | AdminConsole-1 | `页面数据` | 页面服务端分页 |
@@ -72,9 +69,6 @@
 | web/src/views/AdminConsole.vue | AdminConsole-14 | `discoveryResult.missingModels || []` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/views/AdminCreativeConfig.vue | AdminCreativeConfig-1 | `connections` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/views/AdminOtherServices.vue | AdminOtherServices-1 | `services` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminVmCardTest.vue | AdminVmCardTest-1 | `productCodes` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminVmCardTest.vue | AdminVmCardTest-2 | `savedCards` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/AdminVmCardTest.vue | AdminVmCardTest-3 | `events` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/views/AdminContactMethods.vue | AdminContactMethods-1 | `contact_methods` | 独立接口数据库 COUNT + LIMIT/OFFSET；默认10，可选10/20/50/100，全部上限200 |
 | web/src/views/AgentConsole.vue | AgentConsole-1 | `summary.withdrawals || []` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/views/FlowScreen.vue | FlowScreen.vue-1 | `screen.cards` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |

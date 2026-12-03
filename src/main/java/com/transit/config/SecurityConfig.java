@@ -47,9 +47,9 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/register", "/auth/login", "/auth/login/ip-verify", "/auth/refresh", "/auth/validate-identifier", "/auth/verification/**", "/auth/password-reset/**").permitAll()
-                        .requestMatchers("/oauth/authorize", "/oauth/callback/**", "/oauth/token", "/oauth/refresh", "/upstream/oauth/callback/**").permitAll()
+                        .requestMatchers("/oauth/authorize", "/oauth/callback/**", "/oauth/token", "/oauth/refresh").permitAll()
                         .requestMatchers("/admin/auth/login").permitAll()
-                        .requestMatchers("/webhooks/vmcard/**", "/webhooks/mapay",
+                        .requestMatchers("/webhooks/mapay",
                                 "/api/v1/upstream/callback").permitAll()
                         .requestMatchers("/public/**", "/ops/catalog", "/platform/user/docs",
                                 "/creative/catalog", "/creative/templates", "/creative/auto-movie/catalog",

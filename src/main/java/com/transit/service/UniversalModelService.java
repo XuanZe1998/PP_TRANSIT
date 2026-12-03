@@ -545,7 +545,6 @@ public class UniversalModelService {
                 && channel.getCooldownUntil().isBefore(LocalDateTime.now()));
         return healthy && (("new-api".equalsIgnoreCase(channel.getSourceCode())
                 && "images".equalsIgnoreCase(protocol))
-                || channel.isManaged()
                 || "haoee".equalsIgnoreCase(channel.getType())
                 || "haoee-openai".equalsIgnoreCase(channel.getType())
                 || "aiapibank".equalsIgnoreCase(channel.getSourceCode())

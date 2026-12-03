@@ -14,7 +14,7 @@
 | 用户工作台 | /console 总览及其 keys、playground、logs、wallet、profile、docs、model-probe 页面；organization 企业账户、agent 代理中心、referrals 邀请页分别使用独立视图 |
 | 用户交易 | /console/orders 跳转 /services；/payment/result 支付结果，/billing/:type/:id 账单下载；/item 受商品开关控制，/item/68 为兼容入口 |
 | 管理工作台 | /admin/login 登录；/admin 总览及其 users、tokens、audit-logs、finance、security、settings 页面；reports、oauth、integrations 重定向至 settings |
-| 管理业务 | /admin/model-gateway 包含站点、分组、模型、定价和运行记录，channels、models、mappings 为兼容入口；另有 creative-config、agents、referrals、model-probe、other-services、contact-methods、vmcard-test |
+| 管理业务 | /admin/model-gateway 包含站点、分组、模型、定价和运行记录，channels、models、mappings 为兼容入口；另有 creative-config、agents、operations、referrals、model-probe、other-services、contact-methods |
 | 嵌入管理模块 | AdminServiceOrders 订单、AdminProductCommerce 库存及优惠券、AdminPaymentIntents 支付记录嵌入 AdminOtherServices；finished-products 重定向至该管理页 |
 
 ## 修改与效果

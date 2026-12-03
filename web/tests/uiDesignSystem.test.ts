@@ -58,7 +58,7 @@ describe('Linknux UI design system', () => {
       'src/views/AdminModelProbe.vue',
       'src/views/AdminOtherServices.vue',
       'src/views/AdminContactMethods.vue',
-      'src/views/AdminVmCardTest.vue',
+      'src/views/AdminOperations.vue',
     ]
     for (const view of adminViews) expect(source(view), view).toContain('<AdminPageToolbar')
     const toolbar = source('src/components/AdminPageToolbar.vue')

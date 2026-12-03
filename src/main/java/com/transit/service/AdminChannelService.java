@@ -204,7 +204,6 @@ public class AdminChannelService {
         jdbcTemplate.update("DELETE FROM gateway_price_rules WHERE scope_type='GROUP' AND scope_id=?", id);
         jdbcTemplate.update("DELETE FROM upstream_site_channels WHERE channel_id=?", id);
         jdbcTemplate.update("DELETE FROM upstream_display_mappings WHERE channel_id=?", id);
-        jdbcTemplate.update("DELETE FROM provider_account_route_bindings WHERE channel_id=?", id);
         jdbcTemplate.update("DELETE FROM provider_credentials WHERE channel_id=?", id);
         List<Long> mappingIds = modelMappingMapper.selectList(new LambdaQueryWrapper<ModelMapping>()
                         .eq(ModelMapping::getChannelId, id))

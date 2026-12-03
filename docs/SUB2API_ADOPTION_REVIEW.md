@@ -36,11 +36,9 @@ Linknux 保持 Spring Boot、Vue、MySQL、Redis 与现有部署链路。本文�
 - 第三方声明见仓库根目录 `THIRD_PARTY_NOTICES.md`。
 - 本阶段没有复制 Go 源文件；领域表、Java 服务、Vue 页面与测试均为 Linknux 架构下的独立实现。
 
-## 功能开关
+## 当前功能开关
 
-- `LINKNUX_PROVIDER_ACCOUNTS_ENABLED=false`
-- `LINKNUX_PROVIDER_OAUTH_ENABLED=false`
 - `LINKNUX_OPS_ENABLED=false`
 - `LINKNUX_AGENT_ENABLED=false`
 
-账号池 OAuth 与代理结算在生产环境默认关闭。启用顺序必须遵循：迁移与回填 → 现有 API Key 新调度 → 运维观测 → 分平台 OAuth 灰度 → 完整结算周期核对 → 代理返利。
+上游订阅账号池已下线。代理管理和运维管理分别使用独立后台入口，渠道 API Key 和 sub2api 站点接入继续使用模型网关。

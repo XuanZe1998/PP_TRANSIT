@@ -724,46 +724,6 @@ public class SchemaRepairService {
                     PRIMARY KEY (coupon_id, service_id)
                 )
                 """);
-        jdbcTemplate.execute("""
-                CREATE TABLE IF NOT EXISTS vmcard_webhook_events (
-                    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                    event_type VARCHAR(40) NOT NULL,
-                    external_id VARCHAR(128) NOT NULL,
-                    encrypted_payload TEXT NOT NULL,
-                    received_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                )
-                """);
-        jdbcTemplate.execute("""
-                CREATE TABLE IF NOT EXISTS vmcard_saved_cards (
-                    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                    card_id VARCHAR(128) NOT NULL,
-                    environment VARCHAR(20) NOT NULL DEFAULT 'sandbox',
-                    label VARCHAR(160) NULL,
-                    product_code VARCHAR(120) NULL,
-                    email VARCHAR(254) NULL,
-                    card_created_at DATETIME NULL,
-                    disabled_or_frozen_at DATETIME NULL,
-                    encrypted_payload MEDIUMTEXT NOT NULL,
-                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    updated_at DATETIME NULL
-                )
-                """);
-        jdbcTemplate.execute("""
-                CREATE TABLE IF NOT EXISTS vmcard_product_codes (
-                    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                    environment VARCHAR(20) NOT NULL DEFAULT 'sandbox',
-                    bin VARCHAR(32) NULL,
-                    product_code VARCHAR(120) NOT NULL,
-                    type VARCHAR(40) NULL,
-                    network VARCHAR(40) NULL,
-                    media VARCHAR(80) NULL,
-                    issuing_area VARCHAR(120) NULL,
-                    remaining_open_card_num INT NOT NULL DEFAULT 0,
-                    available BOOLEAN NOT NULL DEFAULT TRUE,
-                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    updated_at DATETIME NULL
-                )
-                """);
     }
 
     private void ensurePlatformTables() {
@@ -1341,9 +1301,6 @@ public class SchemaRepairService {
                 WHERE access_expires_at IS NULL
                 """);
         ensureColumn("tokens", "user_id", "ALTER TABLE tokens ADD COLUMN user_id BIGINT NULL");
-        ensureColumn("vmcard_saved_cards", "email", "ALTER TABLE vmcard_saved_cards ADD COLUMN email VARCHAR(254) NULL");
-        ensureColumn("vmcard_saved_cards", "card_created_at", "ALTER TABLE vmcard_saved_cards ADD COLUMN card_created_at DATETIME NULL");
-        ensureColumn("vmcard_saved_cards", "disabled_or_frozen_at", "ALTER TABLE vmcard_saved_cards ADD COLUMN disabled_or_frozen_at DATETIME NULL");
         ensureColumn("tokens", "key_prefix", "ALTER TABLE tokens ADD COLUMN key_prefix VARCHAR(32) NULL");
         ensureColumn("tokens", "allowed_models", "ALTER TABLE tokens ADD COLUMN allowed_models VARCHAR(1000) NULL");
         ensureColumn("tokens", "ip_whitelist", "ALTER TABLE tokens ADD COLUMN ip_whitelist VARCHAR(1000) NULL");
@@ -1642,18 +1599,6 @@ public class SchemaRepairService {
                 "CREATE INDEX idx_reservation_expiry ON gateway_reservations(status, expires_at)");
         ensureIndex("wallet_transactions", "idx_wallet_user_created",
                 "CREATE INDEX idx_wallet_user_created ON wallet_transactions(user_id, created_at)");
-        ensureIndex("vmcard_webhook_events", "uq_vmcard_webhook_event",
-                "CREATE UNIQUE INDEX uq_vmcard_webhook_event ON vmcard_webhook_events(event_type, external_id)");
-        ensureIndex("vmcard_webhook_events", "idx_vmcard_webhook_received",
-                "CREATE INDEX idx_vmcard_webhook_received ON vmcard_webhook_events(received_at)");
-        ensureIndex("vmcard_saved_cards", "uq_vmcard_saved_card",
-                "CREATE UNIQUE INDEX uq_vmcard_saved_card ON vmcard_saved_cards(environment, card_id)");
-        ensureIndex("vmcard_saved_cards", "idx_vmcard_saved_card_created",
-                "CREATE INDEX idx_vmcard_saved_card_created ON vmcard_saved_cards(created_at)");
-        ensureIndex("vmcard_product_codes", "uq_vmcard_product_code",
-                "CREATE UNIQUE INDEX uq_vmcard_product_code ON vmcard_product_codes(environment, product_code)");
-        ensureIndex("vmcard_product_codes", "idx_vmcard_product_code_selection",
-                "CREATE INDEX idx_vmcard_product_code_selection ON vmcard_product_codes(environment, available, remaining_open_card_num)");
     }
 
     private void seedDefaults() {

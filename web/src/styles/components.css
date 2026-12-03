@@ -498,7 +498,7 @@
 }
 
 /* Independent account and operations modules share the same light surfaces. */
-#app :is(.agent-card, .agent-metrics article, .referral-metrics article, .vmcard-panel,
+#app :is(.agent-card, .agent-metrics article, .referral-metrics article,
   .probe-form, .chart-panel, .usage-kpis article, .service-orders, .section-card) {
   border: 1px solid var(--lnx-line) !important;
   border-radius: var(--lnx-radius-card);

@@ -41,7 +41,7 @@ public class SecretHashService {
         return value != null && value.startsWith(PREFIX);
     }
 
-    private byte[] digest(String rawSecret) {
+    static byte[] digest(String rawSecret) {
         try {
             return MessageDigest.getInstance("SHA-256")
                     .digest(rawSecret.getBytes(StandardCharsets.UTF_8));

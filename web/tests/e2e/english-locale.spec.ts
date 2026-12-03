@@ -60,7 +60,7 @@ test('English mode contains no visible Chinese across public and application she
     '/console/docs', '/console/model-probe', '/console/organization', '/console/agent',
     '/admin', '/admin/users', '/admin/model-gateway', '/admin/creative-config', '/admin/tokens',
     '/admin/audit-logs', '/admin/finance', '/admin/agents', '/admin/model-probe', '/admin/other-services',
-    '/admin/vmcard-test', '/admin/security', '/admin/settings',
+    '/admin/operations', '/admin/security', '/admin/settings',
   ]
   for (const route of routes) {
     await page.goto(route)

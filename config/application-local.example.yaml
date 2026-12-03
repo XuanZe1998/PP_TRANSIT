@@ -140,22 +140,6 @@ shopgpt:
   max-quantity: 10
   request-timeout-seconds: 20
 
-vmcard:
-  enabled: false
-  environment: sandbox
-  app-id: ""
-  app-secret: ""
-  public-key: ""
-  private-key: ""
-  webhook-secret: ""
-  allow-mutations: false
-  allow-production-mutations: false
-  request-timeout-seconds: 30
-  product-code-sync:
-    enabled: false
-    interval-ms: 60000
-    initial-delay-ms: 5000
-
 account:
   # EMAIL_AND_PHONE is the secure default; EMAIL_ONLY supports email-only deployments.
   verification-mode: EMAIL_AND_PHONE
