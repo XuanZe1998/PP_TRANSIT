@@ -55,7 +55,7 @@
     <el-table-column label="操作" width="88" fixed="right">
       <template #default="{ row }">
         <el-dropdown trigger="click">
-          <el-button link type="primary" :aria-label="row.site_name + ' / ' + row.group_name + ' 更多操作'">更多</el-button>
+          <el-button link type="primary" :aria-label="row.site_name + ' / ' + row.group_name + ' ' + moreActionsLabel">更多</el-button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item disabled>{{ row.site_name }} / {{ row.group_name }}</el-dropdown-item>
@@ -92,6 +92,7 @@
  </div>
 </template>
 <script setup lang="ts">
+import { isEnglish } from '@/i18n/locale'
 import { Refresh } from '@element-plus/icons-vue'
 import PagedTable from '@/components/PagedTable.vue'
 import AdminPageToolbar from '@/components/AdminPageToolbar.vue'
@@ -106,6 +107,7 @@ import ListPagination from '../components/ListPagination.vue'
 import UpstreamConnect from '../components/UpstreamConnect.vue'
 import GatewayPricingEditor from '../components/GatewayPricingEditor.vue'
 import GatewayModelEditor from '../components/GatewayModelEditor.vue'
+const moreActionsLabel = computed(() => isEnglish.value ? 'More actions' : '更多操作')
 const route=useRoute(),router=useRouter()
 const tab=ref(['models','catalog'].includes(String(route.query.tab))?'models':['health','records'].includes(String(route.query.tab))?'records':'channels')
 const modelEditor=ref<InstanceType<typeof GatewayModelEditor>>()
