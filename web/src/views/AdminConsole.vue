@@ -24,7 +24,7 @@
         <span>{{ metric.label }}</span>
         <div>
           <strong>{{ metric.value }}</strong>
-          <em :class="`tone-${metric.tone}`">{{ metric.badge }}</em>
+          <em v-if="metric.badge" :class="`tone-${metric.tone}`">{{ metric.badge }}</em>
         </div>
       </article>
     </section>
@@ -39,7 +39,7 @@
         <article class="panel">
           <div class="panel-head">
             <h3>渠道健康</h3>
-            <el-tag type="success">{{ dashboard.channelHealth?.length ?? '—' }} 个渠道</el-tag>
+            <small>{{ dashboard.channelHealth?.length ?? '—' }} 个渠道</small>
           </div>
           <PagedTable :data="dashboard.channelHealth || []" size="small" list-id="AdminConsole-1">
             <el-table-column prop="name" label="渠道" min-width="160" />
@@ -55,7 +55,7 @@
         <article class="panel">
           <div class="panel-head">
             <h3>风险队列</h3>
-            <el-tag type="warning">{{ (dashboard.riskQueue || []).length }} 条</el-tag>
+            <small>{{ (dashboard.riskQueue || []).length }} 条</small>
           </div>
           <el-empty v-if="!(dashboard.riskQueue || []).length" description="暂无风险" />
           <PagedList v-else :data="dashboard.riskQueue" list-id="AdminConsole-risk" v-slot="{ items }">
@@ -86,23 +86,23 @@
         </div>
         <PagedTable v-if="dashboardRankTab === 'models'" :data="dashboard.topModels || []" size="small" list-id="AdminConsole-top-models">
           <el-table-column prop="model" label="模型" min-width="200" />
-          <el-table-column prop="requests" label="成功请求" width="110" />
-          <el-table-column prop="tokens" label="Token 用量" width="130" />
-          <el-table-column label="消费收入" width="120"><template #default="{ row }">{{ formatUsd(row.revenue) }}</template></el-table-column>
-          <el-table-column label="上游成本" width="120"><template #default="{ row }">{{ formatUsd(row.cost) }}</template></el-table-column>
+          <el-table-column prop="requests" align="right" label="成功请求" width="110" />
+          <el-table-column prop="tokens" align="right" label="Token 用量" width="130" />
+          <el-table-column label="消费收入" align="right" min-width="184"><template #default="{ row }">{{ formatUsd(row.revenue) }}</template></el-table-column>
+          <el-table-column label="上游成本" align="right" min-width="184"><template #default="{ row }">{{ formatUsd(row.cost) }}</template></el-table-column>
         </PagedTable>
         <PagedTable v-else-if="dashboardRankTab === 'channels'" :data="dashboard.topChannels || []" size="small" list-id="AdminConsole-top-channels">
           <el-table-column prop="channel_name" label="上游渠道" min-width="180" />
-          <el-table-column prop="requests" label="总请求" width="100" />
-          <el-table-column prop="success_requests" label="成功数" width="100" />
-          <el-table-column label="平均延迟" width="110"><template #default="{ row }">{{ Math.round(Number(row.avg_latency_ms || 0)) }} ms</template></el-table-column>
-          <el-table-column label="上游成本" width="120"><template #default="{ row }">{{ formatUsd(row.cost) }}</template></el-table-column>
+          <el-table-column prop="requests" align="right" label="总请求" width="100" />
+          <el-table-column prop="success_requests" align="right" label="成功数" width="100" />
+          <el-table-column align="right" label="平均延迟" width="110"><template #default="{ row }">{{ Math.round(Number(row.avg_latency_ms || 0)) }} ms</template></el-table-column>
+          <el-table-column label="上游成本" align="right" min-width="184"><template #default="{ row }">{{ formatUsd(row.cost) }}</template></el-table-column>
         </PagedTable>
         <PagedTable v-else :data="dashboard.topUsers || []" size="small" list-id="AdminConsole-top-users">
           <el-table-column prop="username" label="用户" min-width="200" />
-          <el-table-column prop="requests" label="成功请求" width="110" />
-          <el-table-column prop="tokens" label="Token 用量" width="130" />
-          <el-table-column label="实际消费" width="120"><template #default="{ row }">{{ formatUsd(row.revenue) }}</template></el-table-column>
+          <el-table-column prop="requests" align="right" label="成功请求" width="110" />
+          <el-table-column prop="tokens" align="right" label="Token 用量" width="130" />
+          <el-table-column label="实际消费" align="right" min-width="184"><template #default="{ row }">{{ formatUsd(row.revenue) }}</template></el-table-column>
         </PagedTable>
       </section>
     </template>
@@ -982,7 +982,8 @@ const metrics = computed<Array<{ label: string; value: string; badge: string; to
       { label: '充值收入', value: m.rechargeRevenue == null ? '—' : money(m.rechargeRevenue), badge: '同期钱包实充', tone: 'green', href: '/admin/finance' },
       { label: '实际消费收入', value: formatUsd(m.revenue), badge: `上游成本 ${formatUsd(m.cost)}`, tone: 'blue', href: auditHref('revenue') },
       { label: '平台毛利', value: formatUsd(m.grossProfit), badge: `毛利率 ${percent(m.grossMargin)}`, tone: 'orange', href: auditHref('margin') },
-      { label: '待处理订单', value: m.pendingOrders == null ? '—' : number(m.pendingOrders), badge: `${number(m.activeUsers)} 活跃用户`, tone: 'purple', href: '/admin/other-services?tab=orders&status=pending' }
+      { label: '待处理订单', value: m.pendingOrders == null ? '—' : number(m.pendingOrders), badge: '', tone: 'purple', href: '/admin/other-services?tab=orders&status=pending' },
+      { label: '活跃用户', value: number(m.activeUsers), badge: '', tone: '' }
     ]
   }
   if (module.value === 'finance') {

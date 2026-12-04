@@ -56,6 +56,7 @@
           </template>
         </el-menu>
         <div class="workspace-mobile-actions">
+          <ThemeToggle />
           <el-button @click="$router.push('/market'); mobileNavigationOpen = false">前台模型市场</el-button>
           <el-button type="danger" plain @click="logout">退出登录</el-button>
         </div>
@@ -69,7 +70,7 @@
             @click="sidebarHidden = !sidebarHidden" />
           <el-button class="admin-menu-toggle" :icon="Menu" circle aria-label="打开管理后台菜单" @click="mobileNavigationOpen = true" />
         <div class="header-copy"><img class="mobile-brand-mark" :src="siteConfig.logoUrl" alt="" />
-          <strong>管理后台</strong>
+          <strong>{{ pageTitle }}</strong>
         </div>
         <div class="header-actions">
           <ThemeToggle />
@@ -131,6 +132,9 @@ const activeRoute = computed(() => {
   if (route.path === '/admin/reports') return '/admin/settings'
   return route.path
 })
+
+const pageTitle = computed(() => navItems.flatMap(item => item.children ?? [item])
+  .find(item => item.path === activeRoute.value)?.label ?? '管理后台')
 
 watch(() => route.fullPath, () => { mobileNavigationOpen.value = false })
 
@@ -358,5 +362,105 @@ const logout = async () => {
     max-height: 100svh;
     max-height: 100dvh;
   }
+}
+</style>
+<style>
+#app .admin-shell {
+  --sp-bg: var(--lnx-surface-soft);
+  --sp-glass: var(--lnx-surface);
+  --sp-glass-soft: var(--lnx-surface-soft);
+  --sp-canvas-image: none;
+  --sp-shadow: none;
+  --sp-shadow-hover: none;
+  --sp-specular: transparent;
+  --sp-cta-gradient: var(--lnx-brand-600);
+  --sp-cta-gradient-hover: var(--lnx-brand-700);
+}
+#app .admin-shell .admin-main .admin-page-toolbar {
+  padding: 0 0 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none;
+}
+#app .admin-shell .admin-page-toolbar::before,
+#app .admin-shell .admin-metrics .metric-card::before {
+  content: none;
+}
+#app .admin-shell .dashboard-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--lnx-line);
+  border: 1px solid var(--lnx-line);
+}
+#app .admin-shell .dashboard-metrics .metric-card,
+#app .admin-shell .usage-kpis article {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--lnx-surface) !important;
+  backdrop-filter: none;
+}
+#app .admin-shell .dashboard-metrics .metric-card div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-top: 8px;
+}
+#app .admin-shell .dashboard-metrics strong {
+  font-size: clamp(20px, 1.7vw, 28px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+#app .admin-shell .dashboard-metrics em,
+#app .admin-shell .panel-head small {
+  padding: 0;
+  color: var(--lnx-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+#app .admin-shell .dashboard-metrics .clickable:hover {
+  transform: none;
+  background: var(--lnx-surface-soft) !important;
+}
+#app .admin-shell :focus-visible {
+  outline: 2px solid var(--lnx-brand-600);
+  outline-offset: -2px;
+}
+#app .admin-shell .admin-main .el-button--primary:not(.is-disabled):not(.is-link):not(.is-text):not(.is-plain) {
+  box-shadow: none !important;
+  font-weight: 600;
+}
+#app .admin-shell .usage-empty {
+  padding: 16px 0;
+  color: var(--lnx-text-muted);
+  text-align: center;
+}
+@media (max-width: 700px) {
+  #app .admin-shell .admin-header {
+    flex-flow: row nowrap;
+    align-items: center;
+    min-height: 52px;
+    height: auto;
+    padding: 8px 16px;
+  }
+  #app .admin-shell .admin-header .header-actions { display: none; }
+  #app .admin-shell .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #app .admin-shell .dashboard-metrics .metric-card { padding: 12px; }
+  #app .admin-shell .gateway-workbench .admin-page-toolbar__filters,
+  #app .admin-shell .gateway-workbench .admin-page-toolbar__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app:has(.admin-shell) .locale-switch {
+    top: 10px;
+    bottom: auto;
+  }
+  #app .admin-shell .gateway-search { grid-column: 1 / -1; }
 }
 </style>

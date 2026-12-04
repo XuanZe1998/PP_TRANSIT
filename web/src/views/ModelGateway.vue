@@ -7,11 +7,17 @@
     <el-input class="gateway-search" v-model="query" clearable placeholder="搜索名称" @keyup.enter="filterChanged" @clear="filterChanged"/>
    </template>
    <template #actions>
-    <UpstreamConnect @connected="reloadAll"/><el-button :loading="loading" @click="load">刷新</el-button>
+    <UpstreamConnect @connected="reloadAll"/><el-button :icon="Refresh" :loading="loading" aria-label="刷新" title="刷新" @click="load" />
     <el-button type="primary" :loading="working" @click="synchronize()">同步目录</el-button>
     <el-button v-if="siteOptions.find(s=>s.id===siteId)?.adapter==='aiapibank'" :loading="working" @click="syncGroups(siteId)">同步上游分组</el-button>
-    <el-button v-if="siteId" @click="editSite">站点设置</el-button>
-    <el-button @click="pricingEditor?.show()">销售加价设置</el-button>
+    <el-dropdown v-if="siteId" trigger="click">
+      <el-button>设置</el-button>
+      <template #dropdown><el-dropdown-menu>
+        <el-dropdown-item @click="editSite">站点设置</el-dropdown-item>
+        <el-dropdown-item @click="pricingEditor?.show()">销售加价设置</el-dropdown-item>
+      </el-dropdown-menu></template>
+    </el-dropdown>
+    <el-button v-else @click="pricingEditor?.show()">销售加价设置</el-button>
    </template>
   </AdminPageToolbar>
   <div class="gateway-kpi-strip">
@@ -40,13 +46,30 @@
    <div class="actions" v-if="tab === 'models'"><el-select v-model="modelState" clearable placeholder="全部模型状态" @change="filterChanged"><el-option label="待导入" value="pending-import"/><el-option label="待定价" value="pending-price"/><el-option label="待发布" value="pending-publish"/><el-option label="已发布" value="published"/><el-option label="已停用" value="disabled"/></el-select><el-button :disabled="!selected.length || working" type="primary" @click="publish">{{modelState==='pending-import'?'导入所选模型':'自动处理并发布'}}</el-button><span>已选 {{ selected.length }} 个（当前页）</span></div>
    <p v-if="tab==='models' && modelState!=='pending-import'">发布会自动同步报价、应用已保存的加价规则并校验可用性；暂未满足条件的每15分钟重试，可随时取消。</p>
    <PagedTable scrollbar-always-on v-if="tab === 'channels'" :data="rows" v-loading="loading" list-id="ModelGateway-1" pagination="external">
-    <el-table-column prop="site_name" label="上游" min-width="120"/><el-table-column show-overflow-tooltip prop="group_name" label="上游分组" min-width="170"/>
+    <el-table-column prop="site_name" label="上游" min-width="176"/><el-table-column show-overflow-tooltip prop="group_name" label="上游分组" min-width="170"/>
     <el-table-column prop="model_count" label="模型" width="80"/><el-table-column label="前台渠道" min-width="160"><template #default="{row}">{{row.public_name}} <el-button link type="primary" @click="editPublicName(row)">站点设置</el-button></template></el-table-column>
     <el-table-column label="凭据 / 启用" width="130"><template #default="{row}"><el-tag :type="row.credential_configured?'success':'warning'">{{row.credential_configured?'Key 已配置':'缺少 Key'}}</el-tag><div>{{row.enabled?'已启用':'未启用'}}</div></template></el-table-column>
     <el-table-column label="测试健康" min-width="120"><template #default="{row}"><el-tag :type="row.health_status==='HEALTHY'?'success':row.health_status==='UNTESTED'?'info':'warning'">{{healthLabel(row.health_status)}}</el-tag></template></el-table-column>
     <el-table-column label="同步" min-width="130"><template #default="{row}"><el-tag :type="statusType(row.sync_status,row.sync_enabled)">{{statusLabel(row.sync_status)}}</el-tag><small v-if="!row.sync_enabled">自动同步已暂停</small></template></el-table-column>
     <el-table-column label="最近结果 / 原因" min-width="240"><template #default="{row}"><span :class="{'failure-text':row.sync_status==='ERROR'}">{{row.message || (row.sync_status==='ERROR'?'历史原因未记录':'尚未同步')}}</span><el-button v-if="row.message" link @click="detail=row">详情</el-button></template></el-table-column>
-    <el-table-column label="操作" min-width="245" fixed="right"><template #default="{row}"><el-button link type="primary" @click="editGroup(row)">设置</el-button><el-button link type="primary" @click="synchronize(row.id)">同步</el-button><el-button link @click="test(row)">测试</el-button><el-button v-if="!row.enabled" class="gateway-delete-action" link type="danger" :loading="deletingGroupId===row.id" :disabled="working || deletingGroupId!==undefined || ['QUEUED','RUNNING'].includes(row.sync_status)" @click="deleteGroup(row)">删除</el-button></template></el-table-column>
+    <el-table-column label="操作" width="88" fixed="right">
+      <template #default="{ row }">
+        <el-dropdown trigger="click">
+          <el-button link type="primary" :aria-label="row.site_name + ' / ' + row.group_name + ' 更多操作'">更多</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item disabled>{{ row.site_name }} / {{ row.group_name }}</el-dropdown-item>
+              <el-dropdown-item @click="editGroup(row)">设置</el-dropdown-item>
+              <el-dropdown-item @click="synchronize(row.id)">同步</el-dropdown-item>
+              <el-dropdown-item @click="test(row)">测试</el-dropdown-item>
+              <el-dropdown-item v-if="!row.enabled" divided class="gateway-delete-action"
+                :disabled="working || deletingGroupId!==undefined || ['QUEUED','RUNNING'].includes(row.sync_status)"
+                @click="deleteGroup(row)">删除</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </template>
+    </el-table-column>
    </PagedTable>
    <PagedTable scrollbar-always-on v-else-if="tab === 'models'" :data="rows" v-loading="loading" @selection-change="selected=$event" list-id="ModelGateway-2" pagination="external">
     <el-table-column type="selection" width="42"/><el-table-column show-overflow-tooltip prop="public_model_name" label="模型 / 路由" min-width="210"/><el-table-column prop="site_name" label="上游" min-width="115"/><el-table-column show-overflow-tooltip prop="group_name" label="上游分组" min-width="175"/>
@@ -69,6 +92,7 @@
  </div>
 </template>
 <script setup lang="ts">
+import { Refresh } from '@element-plus/icons-vue'
 import PagedTable from '@/components/PagedTable.vue'
 import AdminPageToolbar from '@/components/AdminPageToolbar.vue'
 import { computed, ref, onMounted } from 'vue'
@@ -177,6 +201,6 @@ async function deleteGroup(row:any){
 .panel{min-width: 0;padding:18px;border:1px solid var(--lnx-line);border-radius:var(--lnx-radius-card);background:var(--lnx-surface);box-shadow:var(--lnx-shadow-card)}
 .failure-text{color:var(--el-color-danger)}small{color:var(--el-text-color-secondary)}
 @media (max-width: 780px) { .gateway-kpi-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-:global(#app .gateway-workbench .el-button.gateway-delete-action) { color: var(--lnx-danger) !important; }
-:global(#app .gateway-workbench .el-button.gateway-delete-action.is-disabled) { opacity: .5; }
+:global(.el-dropdown-menu__item.gateway-delete-action:not(.is-disabled)) { color: var(--lnx-danger) !important; }
+:global(.el-dropdown-menu__item.gateway-delete-action.is-disabled) { opacity: .5; }
 </style>

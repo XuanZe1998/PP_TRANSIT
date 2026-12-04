@@ -25,7 +25,7 @@
         <v-chart class="usage-echart" :option="pieOption" autoresize />
       </article>
     </div>
-    <el-empty v-else description="当前筛选范围暂无模型调用数据" :image-size="72" />
+    <p v-else class="usage-empty">当前筛选范围暂无模型调用数据</p>
 
     <div v-if="showTable && dailyByModel.length" class="usage-daily-table">
       <div class="usage-table-title"><strong>每日模型明细</strong><span>完整数据，不合并“其他”</span></div>
