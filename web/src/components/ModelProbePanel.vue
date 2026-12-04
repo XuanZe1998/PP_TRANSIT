@@ -72,7 +72,7 @@
     <SelectablePagination v-if="total" class="probe-pagination" background layout="prev, pager, next"
       :total="total" v-model:page-size="pageSize" :current-page="page" @current-change="changePage" @size-change="changePage(1)"  list-id="ModelProbePanel-1"/>
 
-    <el-dialog v-model="detailVisible" :title="detailTitle" width="820px" class="probe-detail-dialog">
+    <el-dialog v-model="detailVisible" :title="detailTitle" width="min(820px, 94vw)" class="probe-detail-dialog">
       <el-descriptions v-if="detail" :column="2" border size="small" class="probe-desc">
         <el-descriptions-item label="状态">
           <el-tag :type="statusType(detail.status)" size="small">{{ statusLabel(detail.status) }}</el-tag>

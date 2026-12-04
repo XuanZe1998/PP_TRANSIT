@@ -73,7 +73,7 @@ const copyEndpoint = async () => {
 }
 </script>
 <style scoped>
-.user-keys-panel { display: grid; gap: 14px; }
+.user-keys-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .keys-endpoint-strip {
   display: flex;
   align-items: center;

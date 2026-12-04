@@ -1262,3 +1262,101 @@ body,
   backdrop-filter: blur(12px);
   border-color: var(--lnx-glass-border) !important;
 }
+
+/* ------------------------------------------------------------------
+   Global Layout & Text Overflow Guards (Desktop + Mobile, Light + Dark)
+------------------------------------------------------------------ */
+#app .paged-table {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#app .admin-page-toolbar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#app .el-form-item__content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#app .el-select {
+  max-width: 100%;
+}
+
+#app .el-select__wrapper,
+#app .el-select__selection {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#app .playground-request-panel .el-select__selected-item {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#app .probe-form .el-checkbox {
+  height: auto;
+  min-height: 32px;
+  max-width: 100%;
+  white-space: normal;
+  align-items: flex-start;
+  padding-block: 4px;
+}
+
+#app .probe-form .el-checkbox__input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+#app .probe-form .el-checkbox__label {
+  white-space: normal;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.el-dialog {
+  max-width: calc(100vw - 24px);
+}
+
+#app .admin-menu .el-menu-item,
+#app .admin-menu .el-sub-menu__title {
+  height: auto;
+  min-height: 40px;
+  line-height: 1.35;
+  padding-block: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#app .usage-filter-row {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#app .usage-filter-row > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+#app .redeem-row {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 680px) {
+  #app .el-button {
+    height: auto;
+    min-height: 36px;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.35;
+    padding-block: 7px;
+  }
+
+  #app .redeem-row > .el-button {
+    width: 100%;
+  }
+}

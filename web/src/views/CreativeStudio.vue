@@ -1214,6 +1214,28 @@ async function deleteConnection(connection: CreativeConnection) { try { await El
 @media (max-width: 640px) {
   .studio-nav {
     min-height: 60px;
+    gap: 10px;
+    padding: 8px 14px;
+  }
+
+  .studio-brand {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .studio-brand > span {
+    min-width: 0;
+  }
+
+  .studio-brand b {
+    font-size: 14px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .brand-orb,
+  .studio-nav-actions {
+    flex-shrink: 0;
   }
 
   .studio-nav nav,

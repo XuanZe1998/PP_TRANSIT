@@ -1856,12 +1856,14 @@ textarea {
 
 .activity-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
 }
 
-.activity-list div {
+.activity-list .activity-row {
   display: grid;
-  grid-template-columns: 12px 1fr;
+  grid-template-columns: 12px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
   padding: 12px;
@@ -1870,23 +1872,25 @@ textarea {
   background: var(--lnx-surface-soft);
 }
 
-.activity-list span {
+.activity-list .activity-row > span {
   width: 10px;
   height: 10px;
   margin-top: 6px;
   border-radius: 50%;
 }
 
-.activity-list p {
+.activity-list .activity-row p {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.activity-list strong,
-.activity-list small {
+.activity-list .activity-row strong,
+.activity-list .activity-row small {
   display: block;
 }
 
-.activity-list small {
+.activity-list .activity-row small {
   margin-top: 4px;
   color: var(--lnx-text-muted);
   line-height: 1.5;
@@ -4822,7 +4826,7 @@ small,
 }
 
 .quick-action,
-.activity-list > div,
+.activity-list .activity-row,
 .session-list > div,
 .oauth-binding,
 .access-item,
@@ -5186,7 +5190,7 @@ code,
 #app .settings-card,
 #app .report-card,
 #app .quick-action,
-#app .activity-list > div,
+#app .activity-list .activity-row,
 #app .session-list > div,
 #app .oauth-binding,
 #app .access-item,

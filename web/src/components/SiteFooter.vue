@@ -66,14 +66,15 @@ onMounted(async () => { try { legal.value = (await http.get('/api/public/legal')
   width: min(var(--lnx-content-width, 1248px), calc(100% - 48px));
   margin: auto;
   display: grid;
-  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
-  gap: 44px;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  gap: 32px;
 }
 
 .footer-identity {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .footer-brand {
@@ -111,14 +112,16 @@ onMounted(async () => { try { legal.value = (await http.get('/api/public/legal')
 
 .footer-columns {
   display: grid;
-  grid-template-columns: minmax(110px, 140px) minmax(120px, 160px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(100px, 128px) minmax(110px, 144px) minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
 }
 
 .footer-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .footer-col h3 {
@@ -132,8 +135,9 @@ onMounted(async () => { try { legal.value = (await http.get('/api/public/legal')
 
 .footer-legal-grid {
   display: grid;
-  grid-template-columns: repeat(5, max-content);
-  gap: 10px 18px;
+  grid-template-columns: repeat(5, minmax(0, auto));
+  gap: 10px 14px;
+  min-width: 0;
 }
 
 .site-legal-footer a,
