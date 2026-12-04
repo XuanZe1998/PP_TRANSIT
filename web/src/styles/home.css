@@ -18,13 +18,14 @@
 #app .home-page .hero-actions { margin: 30px 0; display: flex; gap: 12px; justify-content: flex-start; }
 #app .home-page .hero-actions .el-button { min-height: 46px; font-size: 16px; margin: 0; padding: 0 20px; }
 #app .home-page .hero-copy .hero-feature-grid {
-  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; margin: 26px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 26px 0 0; padding: 0;
 }
 #app .home-page .hero-feature-grid article {
   display: grid; align-content: start; justify-items: center; gap: 8px; margin: 0; min-height: auto; min-width: 0;
-  padding: 4px; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  padding: 12px 8px; border: 1px solid var(--sp-border) !important; border-radius: 12px;
+  background: var(--sp-glass) !important; backdrop-filter: blur(14px); box-shadow: var(--sp-shadow) !important;
 }
-#app .home-page .hero-feature-grid article + article { border-left: 1px solid var(--lnx-line) !important; }
+#app .home-page .hero-feature-grid article + article { border-left: 1px solid var(--sp-border) !important; }
 #app .home-page .hero-feature-grid p { margin: 0; text-align: center; min-width: 0; }
 #app .home-page .hero-feature-grid strong { font-size: 14px; }
 .hero-feature-svg svg { width: 25px; height: 25px; display: block; color: var(--lnx-text); }

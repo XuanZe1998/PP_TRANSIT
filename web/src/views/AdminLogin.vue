@@ -4,6 +4,7 @@
       <div class="brand-row">
         <div class="brand-mark"><img :src="siteConfig.logoUrl" alt="" /></div>
         <div>
+          <p class="spatial-eyebrow">ADMIN AUTHENTICATION</p>
           <h1>管理员登录</h1>
           <p>登录后才能访问后台渠道、模型映射和令牌管理。</p>
         </div>

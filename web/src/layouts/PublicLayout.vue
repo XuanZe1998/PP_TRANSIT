@@ -1,5 +1,12 @@
 <template>
-  <div class="public-site" :class="{ 'home-theme': route.path === '/' }">
+  <div
+    class="public-site"
+    :class="{
+      'home-theme': route.path === '/',
+      'is-market-route': route.path === '/market',
+      'is-services-route': route.path === '/services'
+    }"
+  >
     <header class="site-nav">
       <div class="site-nav-inner">
         <button class="site-brand" @click="go('/')">

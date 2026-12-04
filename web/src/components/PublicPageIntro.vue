@@ -1,5 +1,6 @@
 <template>
   <section v-if="copy" class="site-section public-page-intro">
+    <p class="spatial-eyebrow">{{ pagePath === '/pricing' ? 'SPATIAL BILLING & PRICING' : 'SPATIAL DEVELOPER DOCS' }}</p>
     <h1>{{ copy.heading }}</h1>
     <p>{{ copy.summary }}</p>
     <p>{{ copy.detail }}</p>

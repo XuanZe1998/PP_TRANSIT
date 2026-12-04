@@ -1,6 +1,7 @@
 <template>
   <section class="console-toolbar admin-page-toolbar">
     <div class="admin-page-toolbar__heading">
+      <p class="spatial-eyebrow">{{ eyebrow || 'ADMIN OPERATIONS LAB' }}</p>
       <h1>{{ title }}</h1>
       <p>{{ description }}</p>
     </div>
@@ -19,6 +20,7 @@
 defineProps<{
   title: string
   description: string
+  eyebrow?: string
 }>()
 </script>
 

@@ -1,0 +1,489 @@
+/* ==========================================================================
+   Spatial Glass / Sci-Fi Lab — Global Design System Layer
+   Benchmark: AI Subscription Storefront (web/src/styles/subscriptions.css)
+   Strict Isolation: Model Market (.is-market-route / .market-page) and
+   AI Subscription (.is-services-route / .other-services-page) are protected.
+   ========================================================================== */
+
+:root {
+  --sp-bg: #f4f7fb;
+  --sp-glass: rgba(255, 255, 255, 0.78);
+  --sp-glass-strong: rgba(255, 255, 255, 0.90);
+  --sp-glass-soft: rgba(241, 246, 253, 0.78);
+  --sp-border: rgba(148, 163, 184, 0.28);
+  --sp-border-strong: rgba(100, 116, 139, 0.36);
+  --sp-specular: rgba(255, 255, 255, 0.85);
+  --sp-grid-line: rgba(37, 99, 235, 0.05);
+  --sp-dot: rgba(15, 23, 42, 0.09);
+  --sp-aurora-1: rgba(56, 189, 248, 0.20);
+  --sp-aurora-2: rgba(139, 92, 246, 0.14);
+  --sp-aurora-3: rgba(16, 185, 129, 0.14);
+  --sp-hud-tick: rgba(100, 116, 139, 0.42);
+  --sp-shadow: 0 8px 28px rgba(15, 23, 42, 0.06), inset 0 1px 0 var(--sp-specular);
+  --sp-shadow-hover: 0 12px 32px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --sp-shadow-overlay: 0 22px 54px rgba(15, 23, 42, 0.14), inset 0 1px 0 var(--sp-specular);
+  --sp-radius-control: 10px;
+  --sp-radius-card: 14px;
+  --sp-radius-lg: 16px;
+  --sp-accent-gradient: linear-gradient(90deg, #06b6d4, #2563eb);
+  --sp-cta-gradient: linear-gradient(135deg, #06b6d4, #2563eb 58%, #4f46e5);
+  --sp-cta-gradient-hover: linear-gradient(135deg, #0891b2, #1d4ed8 58%, #4338ca);
+  --sp-canvas-image:
+    radial-gradient(ellipse 56% 42% at 14% 8%, var(--sp-aurora-1), transparent 72%),
+    radial-gradient(ellipse 48% 38% at 88% 12%, var(--sp-aurora-2), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 54% 92%, var(--sp-aurora-3), transparent 74%),
+    radial-gradient(var(--sp-dot) 1px, transparent 1px),
+    linear-gradient(to right, var(--sp-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sp-grid-line) 1px, transparent 1px);
+  --sp-canvas-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 48px 48px, 48px 48px;
+}
+
+:root[data-theme='dark'] {
+  --sp-bg: #070c17;
+  --sp-glass: rgba(15, 23, 42, 0.74);
+  --sp-glass-strong: rgba(15, 23, 42, 0.88);
+  --sp-glass-soft: rgba(22, 32, 51, 0.78);
+  --sp-border: rgba(148, 163, 184, 0.20);
+  --sp-border-strong: rgba(148, 163, 184, 0.34);
+  --sp-specular: rgba(255, 255, 255, 0.08);
+  --sp-grid-line: rgba(56, 189, 248, 0.06);
+  --sp-dot: rgba(148, 163, 184, 0.14);
+  --sp-aurora-1: rgba(56, 189, 248, 0.18);
+  --sp-aurora-2: rgba(139, 92, 246, 0.18);
+  --sp-aurora-3: rgba(16, 185, 129, 0.12);
+  --sp-hud-tick: rgba(148, 163, 184, 0.48);
+  --sp-shadow: 0 14px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--sp-specular);
+  --sp-shadow-hover: 0 16px 44px rgba(6, 182, 212, 0.18), inset 0 1px 0 rgba(56, 189, 248, 0.22);
+  --sp-shadow-overlay: 0 28px 68px rgba(0, 0, 0, 0.68), inset 0 1px 0 var(--sp-specular);
+  --sp-accent-gradient: linear-gradient(90deg, #06b6d4, #3b82f6);
+  --sp-cta-gradient: linear-gradient(135deg, #06b6d4, #2563eb 56%, #7c3aed);
+  --sp-cta-gradient-hover: linear-gradient(135deg, #22d3ee, #3b82f6 56%, #8b5cf6);
+}
+
+/* --------------------------------------------------------------------------
+   1. Unified Spatial Aurora + Dot Matrix + Grid Canvas
+   (Strictly excludes Model Market & AI Subscription which owns its own canvas)
+   -------------------------------------------------------------------------- */
+#app .public-site:not(.is-market-route):not(.is-services-route),
+#app .user-console-page,
+#app .user-console,
+#app .user-console-page .user-main,
+#app .admin-shell,
+#app .admin-shell .admin-main,
+#app .admin-login,
+#app .creative-studio,
+#app .agent-page,
+#app .organization-page,
+#app .referral-console,
+#app .legal-page,
+#app .billing-downloads-shell,
+#app .payment-result,
+#app .flow-shell,
+#app .product-item-page {
+  background-color: var(--sp-bg) !important;
+  background-image: var(--sp-canvas-image) !important;
+  background-size: var(--sp-canvas-size) !important;
+  background-attachment: fixed;
+}
+
+#app .billing-downloads-shell {
+  min-height: 100dvh;
+  padding: 24px 16px 56px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Spatial Eyebrow Typography
+   -------------------------------------------------------------------------- */
+.spatial-eyebrow {
+  margin: 0 0 6px;
+  color: var(--lnx-brand-600);
+  font-family: var(--lnx-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   3. Public Navigation & Workspace Chrome (Protected: .is-market-route)
+   -------------------------------------------------------------------------- */
+#app .public-site:not(.is-market-route) .site-nav {
+  background: var(--sp-glass) !important;
+  border-bottom: 1px solid var(--sp-border) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--sp-shadow) !important;
+}
+
+#app .public-site:not(.is-market-route) .site-links button {
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+#app .public-site:not(.is-market-route) .site-links button.active::after {
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--sp-accent-gradient);
+}
+
+#app .public-site:not(.is-market-route) .site-actions .site-auth-button {
+  border-radius: var(--sp-radius-control);
+  border-color: var(--sp-border);
+  background: var(--sp-glass-strong);
+}
+
+#app .public-site:not(.is-market-route) .site-actions .site-auth-button.primary {
+  border: 0 !important;
+  border-radius: var(--sp-radius-control);
+  background: var(--sp-cta-gradient) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.24);
+}
+
+#app .public-site:not(.is-market-route) .site-actions .site-auth-button.primary:hover {
+  background: var(--sp-cta-gradient-hover) !important;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34);
+}
+
+/* Sidebars & Topbars for User Console, Admin Console, Agent, Studio */
+#app .user-sidebar,
+#app .admin-shell .admin-aside {
+  background: var(--sp-glass-strong) !important;
+  backdrop-filter: blur(18px);
+  border-right: 1px solid var(--sp-border) !important;
+  box-shadow: var(--sp-shadow) !important;
+}
+
+#app .admin-shell .admin-header,
+#app .user-mobile-header,
+#app .agent-header,
+#app .creative-studio .studio-nav,
+#app .utility-nav {
+  background: var(--sp-glass) !important;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--sp-border) !important;
+  box-shadow: var(--sp-shadow) !important;
+}
+
+#app .user-nav button,
+#app .admin-menu :is(.el-menu-item, .el-sub-menu__title) {
+  border-radius: var(--sp-radius-control);
+}
+
+#app .user-nav button.active,
+#app .admin-menu .el-menu-item.is-active,
+#app .workspace-mobile-links button.active {
+  background: var(--sp-glass-soft) !important;
+  color: var(--lnx-brand-700) !important;
+  box-shadow: inset 3px 0 0 var(--lnx-brand-600), inset 0 1px 0 var(--sp-specular) !important;
+  font-weight: 700;
+}
+
+#app .sidebar-balance {
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-card);
+  background: var(--sp-glass-soft);
+  box-shadow: inset 0 1px 0 var(--sp-specular);
+}
+
+/* --------------------------------------------------------------------------
+   4. Unified Glass Hero & Toolbar Headers (Replacing flat border-radius:0)
+   -------------------------------------------------------------------------- */
+#app .user-console-page .console-hero,
+#app .admin-shell .admin-page-toolbar,
+#app .organization-page .page-heading,
+#app .referral-console .referral-heading,
+#app .detail-card.detail-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 24px !important;
+  border: 1px solid var(--sp-border) !important;
+  border-radius: var(--sp-radius-card) !important;
+  background: var(--sp-glass) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--sp-shadow) !important;
+  margin-bottom: 20px;
+}
+
+#app .user-console-page .console-hero::before,
+#app .admin-shell .admin-page-toolbar::before,
+#app .organization-page .page-heading::before,
+#app .referral-console .referral-heading::before,
+#app .detail-card.detail-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sp-accent-gradient);
+}
+
+#app .console-hero .eyebrow {
+  font-family: var(--lnx-font-mono);
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lnx-brand-600) !important;
+  margin-bottom: 6px;
+}
+
+#app .console-hero .eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  flex-basis: 6px;
+  border-radius: 50%;
+  background: var(--lnx-brand-600);
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.55);
+}
+
+#app .admin-page-toolbar__controls {
+  padding-top: 12px !important;
+  border-top: 1px solid var(--sp-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Unified HUD Metric / Stat Cards (Scoped outside .market-page)
+   -------------------------------------------------------------------------- */
+#app .public-site:not(.is-market-route) :is(.metric-card, .console-stat),
+#app .user-console-page :is(.metric-card, .console-stat),
+#app .admin-shell :is(.metric-card, .gateway-metrics > div, .report-summary > div, .usage-kpis article),
+#app .agent-metrics article,
+#app .referral-metrics article {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--sp-border) !important;
+  border-radius: var(--sp-radius-card) !important;
+  background: var(--sp-glass) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--sp-shadow) !important;
+}
+
+#app .user-console-page .console-stat::before,
+#app .admin-shell .metric-card::before,
+#app .agent-metrics article::before,
+#app .referral-metrics article::before {
+  content: '';
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lnx-brand-600), rgba(6, 182, 212, 0.35));
+}
+
+#app .user-console-page .console-stat[data-tone='green']::before {
+  background: linear-gradient(90deg, #10b981, rgba(16, 185, 129, 0.25));
+}
+#app .user-console-page .console-stat[data-tone='orange']::before {
+  background: linear-gradient(90deg, #f59e0b, rgba(245, 158, 11, 0.25));
+}
+#app .user-console-page .console-stat[data-tone='purple']::before {
+  background: linear-gradient(90deg, #8b5cf6, rgba(139, 92, 246, 0.25));
+}
+
+#app :is(.console-stat, .metric-card, .agent-metrics article, .referral-metrics article):hover {
+  border-color: var(--lnx-brand-500) !important;
+  box-shadow: var(--sp-shadow-hover) !important;
+}
+
+#app :is(.console-stat strong, .metric-card strong, .agent-metrics strong, .referral-metrics strong) {
+  font-family: var(--lnx-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   6. Unified Spatial Glass Content Panels & Cards
+   (Strictly excludes .market-page and .other-services-page)
+   -------------------------------------------------------------------------- */
+#app .public-site:not(.is-market-route):not(.is-services-route) :is(.panel, .pricing-card, .detail-card, .developer-docs, .el-card),
+#app .user-console-page :is(.panel, .console-panel, .chart-panel, .probe-form, .el-card, .usage-visual-card, .usage-stacked-chart, .overview-usage-chart),
+#app .admin-shell :is(.panel, .gateway-panel, .report-card, .settings-card, .security-card, .chart-panel, .probe-form, .el-card),
+#app .organization-page :is(.el-card, .section-card),
+#app .agent-page .agent-card,
+#app .referral-console .el-card,
+#app .legal-page article,
+#app .billing-downloads,
+#app .payment-result .el-card,
+#app .admin-login .login-panel,
+#app .creative-studio :is(.first-time-card, .mode-rail, .composer-card, .template-grid > button, .login-empty, .no-works, .work-card) {
+  border: 1px solid var(--sp-border) !important;
+  border-radius: var(--sp-radius-card) !important;
+  background: var(--sp-glass) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--sp-shadow) !important;
+}
+
+/* Inner soft glass blocks (wallet plan tiles, quick actions, activity rows) */
+#app .user-console-page .wallet-plan-grid article,
+#app .user-console-page .quick-list.refined button,
+#app .user-console-page .account-summary-grid > div,
+#app .user-console-page .access-row,
+#app .activity-list .activity-row,
+#app .legal-page dl,
+#app .pricing-disclosure-box {
+  border: 1px solid var(--sp-border) !important;
+  border-radius: 12px !important;
+  background: var(--sp-glass-soft) !important;
+  box-shadow: inset 0 1px 0 var(--sp-specular) !important;
+}
+
+#app .user-console-page .wallet-plan-grid article:hover,
+#app .user-console-page .quick-list.refined button:hover {
+  border-color: var(--lnx-brand-500) !important;
+  background: var(--sp-glass-strong) !important;
+  box-shadow: var(--sp-shadow-hover) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Unified Tabs, Tables, Forms, Buttons & Dialogs (Protected: .market-page)
+   -------------------------------------------------------------------------- */
+#app :not(.market-page) .el-tabs__nav-wrap::after {
+  height: 1px;
+  background: var(--sp-border);
+}
+
+#app :not(.market-page) .el-tabs__active-bar {
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--sp-accent-gradient);
+}
+
+#app :not(.market-page) .el-tabs__item.is-active {
+  color: var(--lnx-text);
+  font-weight: 700;
+}
+
+#app .public-site:not(.is-market-route) .el-table,
+#app .user-console-page .el-table,
+#app .admin-shell .el-table,
+#app .organization-page .el-table,
+#app .agent-page .el-table,
+#app .referral-console .el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--sp-glass-soft);
+  --el-table-row-hover-bg-color: var(--sp-glass-soft);
+  --el-table-border-color: var(--sp-border);
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sp-glass-strong);
+}
+
+#app .public-site:not(.is-market-route) .el-table th.el-table__cell,
+#app .user-console-page .el-table th.el-table__cell,
+#app .admin-shell .el-table th.el-table__cell,
+#app .organization-page .el-table th.el-table__cell,
+#app .agent-page .el-table th.el-table__cell,
+#app .referral-console .el-table th.el-table__cell {
+  background: var(--sp-glass-soft) !important;
+  color: var(--lnx-text-muted) !important;
+  font-weight: 700;
+}
+
+/* Primary Buttons across non-market surfaces */
+#app .public-site:not(.is-market-route):not(.is-services-route) .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .user-console-page .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .admin-shell .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .organization-page .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .agent-page .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .referral-console .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .admin-login .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .billing-downloads .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+#app .payment-result .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text),
+.el-overlay .el-dialog .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text) {
+  border: 0 !important;
+  border-radius: var(--sp-radius-control);
+  background: var(--sp-cta-gradient) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+#app .public-site:not(.is-market-route):not(.is-services-route) .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
+#app .user-console-page .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
+#app .admin-shell .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
+#app .organization-page .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
+#app .agent-page .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
+#app .referral-console .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
+#app .admin-login .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover,
+.el-overlay .el-dialog .el-button--primary:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text):hover {
+  background: var(--sp-cta-gradient-hover) !important;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Inputs & Selects (outside Model Market) */
+#app .public-site:not(.is-market-route) :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+#app .user-console-page :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+#app .admin-shell :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+#app .organization-page :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+#app .agent-page :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+#app .referral-console :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+#app .admin-login :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+.el-overlay .el-dialog :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner) {
+  border-radius: var(--sp-radius-control);
+  background: var(--sp-glass-strong) !important;
+  box-shadow: 0 0 0 1px var(--sp-border) inset !important;
+}
+
+#app .public-site:not(.is-market-route) :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus),
+#app .user-console-page :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus),
+#app .admin-shell :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus),
+.el-overlay .el-dialog :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus) {
+  box-shadow: 0 0 0 1px var(--lnx-brand-600) inset, 0 0 0 3px var(--lnx-focus-ring) !important;
+}
+
+/* Dialogs & Mobile Drawers (Protected: .market-filter-drawer) */
+.el-overlay .el-dialog {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--sp-border) !important;
+  border-radius: var(--sp-radius-lg) !important;
+  background: var(--sp-glass-strong) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--sp-shadow-overlay) !important;
+}
+
+.el-overlay .el-dialog::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sp-accent-gradient);
+}
+
+.el-overlay .el-dialog__header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--sp-border) !important;
+}
+
+.el-overlay .el-dialog__footer {
+  border-top: 1px solid var(--sp-border) !important;
+}
+
+.el-overlay .el-drawer:not(.market-filter-drawer) {
+  border-left: 1px solid var(--sp-border) !important;
+  background: var(--sp-glass-strong) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--sp-shadow-overlay) !important;
+}
+
+.site-mobile-menu,
+.workspace-mobile-menu {
+  background: transparent !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 720px) {
+  #app .user-console-page .console-hero,
+  #app .admin-shell .admin-page-toolbar,
+  #app .organization-page .page-heading,
+  #app .referral-console .referral-heading {
+    padding: 16px !important;
+  }
+}

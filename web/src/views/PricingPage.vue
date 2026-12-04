@@ -121,14 +121,27 @@ const disclosure = computed(() => isEnglish.value
 }
 
 .pricing-card-enhanced {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 28px;
 }
 
+.pricing-card-enhanced::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sp-accent-gradient, linear-gradient(90deg, #06b6d4, #2563eb));
+}
+
 .pricing-card-featured {
-  border-color: var(--lnx-brand-600) !important;
+  border-color: var(--lnx-brand-500) !important;
+  box-shadow: 0 0 0 1px var(--lnx-brand-500), var(--sp-shadow-hover) !important;
 }
 
 .pricing-pill {

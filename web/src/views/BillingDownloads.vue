@@ -1,5 +1,7 @@
 <template>
+  <div class="billing-downloads-shell">
   <main class="billing-downloads" v-loading="loading">
+    <p class="spatial-eyebrow">BILLING & RECEIPT</p>
     <h1>账单与收据</h1>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <el-descriptions v-if="order" :column="1" border>
@@ -15,6 +17,7 @@
     <p v-if="order && !receiptAvailable">支付确认后可下载收据。</p>
     <router-link :to="recharge ? '/console/wallet' : '/services'">返回订单页面</router-link>
   </main>
+  </div>
 </template>
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'

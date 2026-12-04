@@ -2,6 +2,7 @@
   <div class="home-page">
     <section class="site-hero">
       <div class="hero-copy">
+        <p class="spatial-eyebrow">SPATIAL AI GATEWAY</p>
         <h1 :aria-label="hero.title"><span v-for="line in heroLines" :key="line">{{ line }}</span></h1>
         <p class="hero-desc">{{ hero.description }}</p>
         <p class="hero-promise">{{ hero.promise }}</p>
