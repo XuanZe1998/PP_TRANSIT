@@ -1166,3 +1166,99 @@
   #app .admin-shell.sidebar-hidden > .admin-aside { display: none; }
 }
 @media (max-width: 980px) { #app .desktop-sidebar-toggle { display: none; } }
+
+/* ------------------------------------------------------------------
+   Spatial Glass / Sci-Fi Lab & Dark Luminous Aurora Global Layer
+------------------------------------------------------------------ */
+body,
+#app .public-site,
+#app .user-console,
+#app .admin-shell,
+#app .admin-shell .admin-main,
+#app .creative-studio,
+#app .agent-page,
+#app .organization-page,
+#app .referral-console,
+#app .legal-page,
+#app .admin-login {
+  background-color: var(--lnx-bg);
+  background-image: var(--lnx-page-gradient);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+#app :is(.site-nav, .user-sidebar, .admin-aside, .admin-header, .studio-nav, .agent-header) {
+  background: var(--lnx-nav-bg) !important;
+  backdrop-filter: blur(12px);
+  border-color: var(--lnx-glass-border) !important;
+}
+
+#app :is(
+  .panel,
+  .console-panel,
+  .gateway-panel,
+  .market-card,
+  .market-filter-panel,
+  .market-toolbar,
+  .market-guide,
+  .pricing-card,
+  .report-card,
+  .settings-card,
+  .security-card,
+  .el-card,
+  .console-hero,
+  .admin-page-toolbar,
+  .developer-docs,
+  .legal-page article,
+  .billing-downloads,
+  .agent-card,
+  .agent-metrics article,
+  .referral-heading,
+  .referral-metrics article,
+  .page-heading,
+  .vmcard-panel,
+  .contact-panel,
+  .admin-evolution,
+  .config-tabs,
+  .probe-form,
+  .composer-card,
+  .mode-rail,
+  .first-time-card,
+  .template-grid > button,
+  .work-card,
+  .admin-login .login-panel
+) {
+  background: var(--lnx-glass) !important;
+  backdrop-filter: blur(12px);
+  border-color: var(--lnx-glass-border) !important;
+  box-shadow: var(--lnx-shadow-card) !important;
+}
+
+#app :is(.metric-card, .console-stat, .market-stats article, .gateway-kpi-item) {
+  background: var(--lnx-glass-strong) !important;
+  backdrop-filter: blur(12px);
+  border-color: var(--lnx-glass-border) !important;
+  box-shadow: var(--lnx-shadow-card) !important;
+}
+
+#app :is(.metric-card, .console-stat, .market-card, .pricing-card, .gateway-kpi-item, .template-grid > button):hover {
+  border-color: var(--lnx-brand-500) !important;
+  box-shadow: var(--lnx-shadow-card-hover) !important;
+}
+
+:root[data-theme='dark'] #app :is(.user-nav button.active, .admin-menu .el-menu-item.is-active, .mode-rail > button.active, .site-links button.active) {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(59, 130, 246, 0.16)) !important;
+  border-color: rgba(56, 189, 248, 0.34) !important;
+  color: #7dd3fc !important;
+}
+
+:root[data-theme='dark'] #app :is(.public-site, .site-hero) {
+  background-color: var(--lnx-bg) !important;
+  background-image: var(--lnx-page-gradient) !important;
+}
+
+:root[data-theme='dark'] #app :is(.site-nav, .market-toolbar, .market-guide, .hero-product, .routing-map) {
+  background: var(--lnx-glass) !important;
+  backdrop-filter: blur(12px);
+  border-color: var(--lnx-glass-border) !important;
+}

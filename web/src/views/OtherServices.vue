@@ -1,8 +1,25 @@
 <template>
-  <section class="other-services-page site-section">
+  <section class="other-services-page site-section spatial-lab-shell">
+    <div class="spatial-backdrop" aria-hidden="true" />
+    <SpatialParticleCanvas />
+
     <div class="services-hero" :class="{ 'without-notice': !notice.enabled }">
       <div class="services-heading">
-        <h1>AI订阅</h1>
+        <div class="services-title-row">
+          <div>
+            <p class="spatial-eyebrow">SPATIAL SUBSCRIPTION LAB</p>
+            <h1>AI订阅</h1>
+          </div>
+          <button
+            type="button"
+            class="spatial-theme-btn"
+            :aria-pressed="themeMode === 'dark'"
+            @click="toggleTheme"
+          >
+            <span class="theme-orb" aria-hidden="true" />
+            <span>{{ themeMode === 'dark' ? '浅色科技' : '暗黑流光' }}</span>
+          </button>
+        </div>
       </div>
       <aside v-if="notice.enabled" class="subscription-notice" aria-labelledby="subscription-notice-title">
         <span class="subscription-notice-icon" aria-hidden="true">!</span>
@@ -18,39 +35,178 @@
       <button type="button" :aria-pressed="section === 'catalog'" @click="section = 'catalog'">服务目录</button>
       <button type="button" :aria-pressed="section === 'orders'" @click="showOrders">我的订单</button>
     </nav>
+
     <template v-if="section === 'catalog'">
+      <div class="trust-action-bar">
+        <div class="trust-badges" aria-label="服务保障">
+          <span class="trust-badge">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5 2.2v4c0 3.2-2.1 5.6-5 6.8-2.9-1.2-5-3.6-5-6.8v-4l5-2.2z" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M5.7 8.1l1.5 1.5 3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            官方直充
+          </span>
+          <span class="trust-badge">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5L3.8 8.7H8L7 14.5l5.2-7.2H8L9 1.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
+            卡密自动发货
+          </span>
+          <span class="trust-badge">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M5.5 8.1l1.7 1.7 3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            质保订阅
+          </span>
+          <span class="trust-badge">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 0110 0v2.5a1.5 1.5 0 01-1.5 1.5h-1V8.5h2M3 8.5h2V12H4.5A1.5 1.5 0 013 10.5V8z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            24h 客服
+          </span>
+        </div>
+        <el-button
+          v-if="headerRedemptionPath"
+          class="redeem-shortcut-btn"
+          @click="goToHeaderRedemption"
+        >
+          <svg viewBox="0 0 16 16" class="redeem-shortcut-icon" aria-hidden="true"><path d="M10.5 3.5a3 3 0 100 6 3 3 0 000-6zM2 12.5l5.5-5.5M4 10.5l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          已有卡密？去兑换
+        </el-button>
+      </div>
+
       <el-skeleton v-if="loading" :rows="6" animated />
       <el-result v-else-if="catalogError" icon="warning" title="服务目录加载失败"><template #extra><el-button @click="loadCatalog">重试</el-button></template></el-result>
       <el-empty v-else-if="!services.length" description="暂无AI订阅" />
       <div v-else class="subscription-shop">
         <div class="subscription-list">
-          <article v-for="service in services" :key="service.id" class="service-card subscription-product" :class="{ selected: selectedService?.id === service.id }">
-            <img class="subscription-art" crossorigin="anonymous" :src="service.imageUrl && !failedImages.has(service.id) ? resolveApiResourceUrl(service.imageUrl) : fallbackArt(service)" alt="" @error="markImageFailed(service.id)" />
-            <div class="subscription-info">
-              <h2><button type="button" class="select-service" :aria-pressed="selectedService?.id === service.id" @click="selectProduct(service)">{{ service.name }}</button></h2>
-              <p v-if="service.description" class="subscription-description">{{ service.description }}</p>
-              <p class="subscription-stock"><span v-if="service.productType === 'CARD_KEY'">卡密自动发货</span><span v-else-if="service.fulfillmentMode === 'MANUAL_PROCESSING'">人工处理</span><span v-if="service.availableStock != null">可用库存：{{ service.availableStock }}</span></p>
-              <div class="service-price"><strong>{{ formatMoney(service.amountCents, service.currency) }}</strong><small>商品 {{ formatMoney(service.priceCents, service.currency) }} + 服务费 {{ formatMoney(service.serviceFeeCents, service.currency) }}</small></div>
-              <el-button v-if="service.redemptionConfigured" class="redemption-link" link @click="router.push(service.redemptionPath || '/services/' + service.id + '/redeem')">去兑换</el-button>
-            </div>
-          </article>
-          <ListPagination v-if="serviceTotal > 0" v-model:page="servicePage" v-model:size="serviceSize" :total="serviceTotal" :allow-all="false" @change="loadCatalog" />
+          <div class="subscription-grid">
+            <article
+              v-for="(service, idx) in services"
+              :key="service.id"
+              class="service-card subscription-product hud-card"
+              :class="{ selected: selectedService?.id === service.id }"
+              :style="cardStyleVars(service, idx)"
+              @mousemove="onCardMouseMove"
+            >
+              <span class="hud-top-ribbon" aria-hidden="true" />
+              <span class="hud-corner tl" aria-hidden="true" />
+              <span class="hud-corner tr" aria-hidden="true" />
+              <span class="hud-corner bl" aria-hidden="true" />
+              <span class="hud-corner br" aria-hidden="true" />
+
+              <span v-if="tierOf(service, idx).recommendedBadge" class="hud-recommended-badge">
+                {{ tierOf(service, idx).recommendedBadge }}
+              </span>
+
+              <div class="hud-card-head">
+                <span class="hud-icon-badge" aria-hidden="true">
+                  <img v-if="false && service.imageUrl && !failedImages.has(service.id)" crossorigin="anonymous" :src="resolveApiResourceUrl(service.imageUrl)" alt="" @error="markImageFailed(service.id)" />
+                  <svg v-if="tierOf(service, idx).icon === 'spark'" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
+                  <svg v-else-if="tierOf(service, idx).icon === 'bolt'" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12L13 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
+                  <svg v-else-if="tierOf(service, idx).icon === 'orbit'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor" /><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-28 12 12)" fill="none" stroke="currentColor" stroke-width="1.6" /><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(28 12 12)" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                  <svg v-else viewBox="0 0 24 24"><path d="M12 3l8.5 14.5H3.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><path d="M12 3v14.5M7.8 10.5h8.4" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+                </span>
+                <div class="hud-title-wrap">
+                  <h2>
+                    <button
+                      type="button"
+                      class="select-service"
+                      :aria-pressed="selectedService?.id === service.id"
+                      @click="selectProduct(service)"
+                    >{{ service.name }}</button>
+                  </h2>
+                  <div class="hud-sub-pills">
+                    <span v-if="extractOfficialUsdTag(service.name, service.description)" class="official-usd-pill">
+                      {{ extractOfficialUsdTag(service.name, service.description) }}
+                    </span>
+                    <span class="hud-stock-pill" :class="`tone-${resolveStockDisplay(service.availableStock).tone}`">
+                      <i aria-hidden="true" />{{ resolveStockDisplay(service.availableStock).text }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="extractFeatureTags(service.description).length" class="hud-feature-tags">
+                <span v-for="tag in extractFeatureTags(service.description)" :key="tag">{{ tag }}</span>
+              </div>
+              <p v-else-if="service.description" class="subscription-description">{{ service.description }}</p>
+
+              <div class="hud-power-row">
+                <span class="hud-power-label">算力等级</span>
+                <div class="hud-led-meter" :aria-label="`算力等级 ${tierOf(service, idx).ledCount} / 5`">
+                  <i v-for="bar in 5" :key="bar" :class="{ lit: bar <= tierOf(service, idx).ledCount }" />
+                </div>
+              </div>
+
+              <div class="service-price">
+                <strong>{{ formatCompactPrice(service.amountCents, service.currency) }}</strong>
+                <small>商品 {{ formatMoney(service.priceCents, service.currency) }} + 服务费 {{ formatMoney(service.serviceFeeCents, service.currency) }}</small>
+              </div>
+            </article>
+          </div>
+          <ListPagination
+            v-if="serviceTotal > serviceSize"
+            v-model:page="servicePage"
+            v-model:size="serviceSize"
+            :total="serviceTotal"
+            :allow-all="false"
+            @change="loadCatalog"
+          />
         </div>
-        <aside v-if="selectedService" class="subscription-summary" aria-labelledby="subscription-summary-title">
+
+        <aside
+          v-if="selectedService"
+          class="subscription-summary spatial-summary"
+          :style="selectedStyleVars"
+          aria-labelledby="subscription-summary-title"
+        >
           <h2 id="subscription-summary-title" tabindex="-1" ref="summaryTitle">订单确认</h2>
+
+          <div class="selected-tier-preview">
+            <span class="preview-dot" aria-hidden="true" />
+            <div class="preview-copy">
+              <small>当前已选套餐</small>
+              <strong>{{ selectedService.name }}</strong>
+            </div>
+            <span v-if="selectedTier.recommendedBadge" class="preview-badge">{{ selectedTier.recommendedBadge }}</span>
+          </div>
+
           <dl>
-            <div><dt>商品</dt><dd>{{ selectedService.name }}</dd></div>
             <div><dt><label for="catalog-quantity">购买数量</label></dt><dd><el-input-number id="catalog-quantity" v-model="orderForm.quantity" :min="1" :max="selectedService.maxPurchaseQuantity || 1" :disabled="!authenticated" @change="refreshQuote" /></dd></div>
-            <div><dt><label for="catalog-coupon">优惠码（选填）</label></dt><dd><el-input id="catalog-coupon" v-model="orderForm.couponCode" :disabled="!authenticated" maxlength="80" clearable @input="invalidateQuote" @change="refreshQuote" /></dd></div>
+            <div class="coupon-row">
+              <template v-if="!couponExpanded && !orderForm.couponCode">
+                <button type="button" class="coupon-expand-trigger" @click="couponExpanded = true">+ 使用优惠码</button>
+              </template>
+              <template v-else>
+                <dt><label for="catalog-coupon">优惠码（选填）</label></dt>
+                <dd><el-input id="catalog-coupon" v-model="orderForm.couponCode" :disabled="!authenticated" maxlength="80" clearable placeholder="输入优惠码" @input="invalidateQuote" @change="refreshQuote" /></dd>
+              </template>
+            </div>
           </dl>
+
           <dl aria-live="polite">
             <div><dt>商品金额</dt><dd>{{ formatMoney(quote?.merchandiseSubtotalCents ?? catalogAmount(selectedService.priceCents), selectedService.currency) }}</dd></div>
             <div v-if="quote?.wholesaleDiscountCents"><dt>阶梯优惠</dt><dd>−{{ formatMoney(quote.wholesaleDiscountCents, quote.currency) }}</dd></div>
             <div v-if="quote?.couponDiscountCents"><dt>优惠码抵扣</dt><dd>−{{ formatMoney(quote.couponDiscountCents, quote.currency) }}</dd></div>
-            <div><dt>服务费</dt><dd>{{ formatMoney(quote?.serviceFeeCents ?? catalogAmount(selectedService.serviceFeeCents), selectedService.currency) }}</dd></div>
+            <div>
+              <dt>服务费</dt>
+              <dd>
+                <span v-if="effectiveServiceFeeCents === 0" class="free-fee-badge">免服务费</span>
+                <template v-else>{{ formatMoney(effectiveServiceFeeCents, selectedService.currency) }}</template>
+              </dd>
+            </div>
           </dl>
-          <div class="summary-total"><span>应付金额</span><strong>{{ formatMoney(quote?.amountCents ?? catalogAmount(selectedService.amountCents), selectedService.currency) }}</strong></div>
-          <el-button type="primary" class="service-buy-button" :disabled="!selectedService.orderEnabled || selectedService.availableStock === 0 || quote?.available === false" :loading="quoteLoading" @click="openOrderDialog(selectedService)"><span v-if="selectedService.availableStock === 0">已售罄</span><span v-else-if="customActionLabel">{{ customActionLabel }}</span><span v-else>填写账单信息</span></el-button>
+
+          <div class="summary-total">
+            <span>应付金额</span>
+            <strong>{{ formatCompactPrice(quote?.amountCents ?? catalogAmount(selectedService.amountCents), selectedService.currency) }}</strong>
+          </div>
+
+          <el-button
+            type="primary"
+            class="service-buy-button"
+            :aria-label="buyButtonAriaLabel"
+            :disabled="!selectedService.orderEnabled || selectedService.availableStock === 0 || quote?.available === false"
+            :loading="quoteLoading"
+            @click="openOrderDialog(selectedService)"
+          >
+            <span v-if="selectedService.availableStock === 0">已售罄</span>
+            <span v-else-if="customActionLabel">{{ customActionLabel }}</span>
+            <span v-else>立即购买 · {{ formatCompactPrice(quote?.amountCents ?? catalogAmount(selectedService.amountCents), selectedService.currency) }} →</span>
+          </el-button>
+          <p class="summary-security-note">加密卡密自动发货 · 账单与收据随时可下载</p>
         </aside>
       </div>
     </template>
@@ -262,6 +418,15 @@ import { createPollingTask } from '@/utils/polling'
 import { downloadFile } from '@/utils/download'
 import { getToken, getUser } from '@/utils/auth'
 import { rememberedConsent, rememberConsent } from '@/utils/checkoutConsent'
+import { themeMode, toggleTheme } from '@/utils/theme'
+import SpatialParticleCanvas from '@/components/SpatialParticleCanvas.vue'
+import {
+  extractFeatureTags,
+  extractOfficialUsdTag,
+  formatCompactPrice,
+  resolveStockDisplay,
+  resolveSubscriptionTier,
+} from '@/utils/subscriptionDisplay'
 
 type OtherService = {
   referralOffer?: { mode: string; fixed_cents: number; rate_bps: number; display_text?: string }
@@ -454,6 +619,65 @@ const customActionLabel = computed(() => {
   return label && label !== '立即购买' ? label : ''
 })
 const summaryTitle = ref<HTMLElement | null>(null)
+const couponExpanded = ref(false)
+
+function tierOf(service: OtherService, index = 0) {
+  return resolveSubscriptionTier(service.name, index)
+}
+
+function cardStyleVars(service: OtherService, index: number) {
+  const tier = tierOf(service, index)
+  return {
+    '--tier-accent': tier.accent,
+    '--tier-soft': tier.accentSoft,
+    '--tier-border': tier.accentBorder,
+    '--tier-glow': tier.glow,
+  } as Record<string, string>
+}
+
+const selectedTier = computed(() => {
+  if (!selectedService.value) return resolveSubscriptionTier('', 0)
+  const idx = services.value.findIndex(item => item.id === selectedService.value?.id)
+  return resolveSubscriptionTier(selectedService.value.name, idx >= 0 ? idx : 0)
+})
+
+const selectedStyleVars = computed(() => ({
+  '--tier-accent': selectedTier.value.accent,
+  '--tier-soft': selectedTier.value.accentSoft,
+  '--tier-border': selectedTier.value.accentBorder,
+  '--tier-glow': selectedTier.value.glow,
+} as Record<string, string>))
+
+const headerRedemptionPath = computed(() => {
+  if (selectedService.value?.redemptionConfigured) {
+    return selectedService.value.redemptionPath || `/services/${selectedService.value.id}/redeem`
+  }
+  const first = services.value.find(item => item.redemptionConfigured)
+  return first ? (first.redemptionPath || `/services/${first.id}/redeem`) : ''
+})
+
+function goToHeaderRedemption() {
+  if (headerRedemptionPath.value) router.push(headerRedemptionPath.value)
+}
+
+const effectiveServiceFeeCents = computed(() => {
+  if (!selectedService.value) return undefined
+  return quote.value?.serviceFeeCents ?? catalogAmount(selectedService.value.serviceFeeCents)
+})
+
+const buyButtonAriaLabel = computed(() => {
+  if (!selectedService.value) return '填写账单信息'
+  if (selectedService.value.availableStock === 0) return '已售罄'
+  return customActionLabel.value || '填写账单信息'
+})
+
+function onCardMouseMove(event: MouseEvent) {
+  const target = event.currentTarget as HTMLElement | null
+  if (!target) return
+  const rect = target.getBoundingClientRect()
+  target.style.setProperty('--mouse-x', `${Math.round(event.clientX - rect.left)}px`)
+  target.style.setProperty('--mouse-y', `${Math.round(event.clientY - rect.top)}px`)
+}
 
 function selectProduct(service: OtherService) {
   selectService(service)

@@ -13,21 +13,30 @@
   --lnx-cyan-50: #ecfeff;
 
   --lnx-signal: linear-gradient(90deg, #00bfea, #347cff 55%, #7936ff);
-  --lnx-brand-gradient: var(--lnx-action);
-  --lnx-brand-gradient-hover: var(--lnx-action-hover);
-  --lnx-page-gradient: none;
-  --lnx-card-gradient: linear-gradient(#ffffff, #ffffff);
-  --lnx-soft-gradient: linear-gradient(#f1f5f9, #f1f5f9);
+  --lnx-brand-gradient: linear-gradient(135deg, #06b6d4, #2563eb 58%, #4f46e5);
+  --lnx-brand-gradient-hover: linear-gradient(135deg, #0891b2, #1d4ed8 58%, #4338ca);
+  --lnx-page-gradient:
+    radial-gradient(ellipse 58% 44% at 12% 4%, rgba(56, 189, 248, 0.16), transparent 72%),
+    radial-gradient(ellipse 50% 40% at 88% 8%, rgba(139, 92, 246, 0.11), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 54% 94%, rgba(16, 185, 129, 0.09), transparent 74%),
+    linear-gradient(to right, rgba(37, 99, 235, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.032) 1px, transparent 1px);
+  --lnx-glass: rgba(255, 255, 255, 0.78);
+  --lnx-glass-strong: rgba(255, 255, 255, 0.90);
+  --lnx-glass-border: rgba(148, 163, 184, 0.28);
+  --lnx-specular: rgba(255, 255, 255, 0.86);
+  --lnx-card-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(248, 251, 255, 0.78));
+  --lnx-soft-gradient: linear-gradient(180deg, rgba(241, 246, 253, 0.86), rgba(235, 243, 252, 0.82));
 
-  --lnx-bg: #ffffff;
+  --lnx-bg: #f4f7fb;
   --lnx-surface: #ffffff;
-  --lnx-surface-soft: #f7f8fa;
-  --lnx-surface-muted: #eff1f4;
-  --lnx-line: #dce0e6;
-  --lnx-line-strong: #cbd5e1;
-  --lnx-text: #181a1f;
-  --lnx-text-regular: #363b45;
-  --lnx-text-muted: #57616e;
+  --lnx-surface-soft: #f2f6fc;
+  --lnx-surface-muted: #e8eef7;
+  --lnx-line: #dbe4f0;
+  --lnx-line-strong: #c2d0e2;
+  --lnx-text: #0f172a;
+  --lnx-text-regular: #334155;
+  --lnx-text-muted: #64748b;
   --lnx-text-placeholder: #94a3b8;
 
   --lnx-success: #047857;
@@ -43,10 +52,10 @@
   --lnx-radius-card: 8px;
   --lnx-radius-lg: 12px;
   --lnx-radius-pill: 999px;
-  --lnx-shadow-card: 0 1px 3px rgba(24, 28, 38, .04);
-  --lnx-shadow-card-hover: 0 2px 6px rgba(15, 23, 42, .06), 0 10px 24px rgba(15, 23, 42, .06);
-  --lnx-shadow-overlay: 0 20px 48px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
-  --lnx-focus-ring: rgba(37, 99, 235, .18);
+  --lnx-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 6px 22px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.035);
+  --lnx-shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 30px rgba(37, 99, 235, 0.1), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --lnx-shadow-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 20px 48px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --lnx-focus-ring: rgba(37, 99, 235, .20);
   --lnx-content-width: 1248px;
   --lnx-user-sidebar: 248px;
   --lnx-admin-sidebar: 256px;
@@ -61,8 +70,8 @@
   --lnx-type-body: 14px;
   --lnx-type-title: clamp(20px, 1.6vw, 26px);
   --lnx-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-  --lnx-nav-height: 68px;
-  --lnx-nav-bg: #ffffff;
+  --lnx-nav-height: 60px;
+  --lnx-nav-bg: rgba(255, 255, 255, 0.78);
   --lnx-action: #232529;
   --lnx-menu-text: #303641;
   --lnx-action-hover: #373b43;
@@ -122,12 +131,22 @@
   --lnx-cyan-600: #06b6d4;
   --lnx-cyan-50: #0e2a36;
 
-  --lnx-brand-gradient: var(--lnx-action);
-  --lnx-brand-gradient-hover: var(--lnx-action-hover);
-  --lnx-card-gradient: linear-gradient(#0f172a, #0f172a);
-  --lnx-soft-gradient: linear-gradient(#162033, #162033);
+  --lnx-brand-gradient: linear-gradient(135deg, #06b6d4, #2563eb 56%, #7c3aed);
+  --lnx-brand-gradient-hover: linear-gradient(135deg, #22d3ee, #3b82f6 56%, #8b5cf6);
+  --lnx-page-gradient:
+    radial-gradient(ellipse 56% 44% at 14% 6%, rgba(6, 182, 212, 0.16), transparent 72%),
+    radial-gradient(ellipse 50% 42% at 86% 10%, rgba(139, 92, 246, 0.16), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 52% 94%, rgba(37, 99, 235, 0.13), transparent 74%),
+    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  --lnx-glass: rgba(15, 23, 42, 0.74);
+  --lnx-glass-strong: rgba(15, 23, 42, 0.86);
+  --lnx-glass-border: rgba(148, 163, 184, 0.22);
+  --lnx-specular: rgba(255, 255, 255, 0.07);
+  --lnx-card-gradient: linear-gradient(180deg, rgba(15, 23, 42, 0.82), rgba(11, 18, 34, 0.74));
+  --lnx-soft-gradient: linear-gradient(180deg, rgba(22, 32, 51, 0.84), rgba(15, 23, 42, 0.78));
 
-  --lnx-nav-bg: rgba(11, 17, 32, 0.86);
+  --lnx-nav-bg: rgba(11, 17, 32, 0.78);
   --lnx-action: #2563eb;
   --lnx-menu-text: var(--lnx-text-regular);
   --lnx-action-hover: #3b82f6;
@@ -137,25 +156,25 @@
   --lnx-surface: #0f172a;
   --lnx-surface-soft: #162033;
   --lnx-surface-muted: #1e293b;
-  --lnx-line: rgba(148, 163, 184, 0.16);
-  --lnx-line-strong: rgba(148, 163, 184, 0.30);
+  --lnx-line: rgba(148, 163, 184, 0.18);
+  --lnx-line-strong: rgba(148, 163, 184, 0.34);
   --lnx-text: #f1f5f9;
   --lnx-text-regular: #cbd5e1;
   --lnx-text-muted: #94a3b8;
   --lnx-text-placeholder: #64748b;
 
   --lnx-success: #34d399;
-  --lnx-success-surface: rgba(16, 185, 129, 0.12);
+  --lnx-success-surface: rgba(16, 185, 129, 0.14);
   --lnx-warning: #fbbf24;
-  --lnx-warning-surface: rgba(245, 158, 11, 0.12);
+  --lnx-warning-surface: rgba(245, 158, 11, 0.14);
   --lnx-danger: #fb7185;
-  --lnx-danger-surface: rgba(244, 63, 94, 0.12);
+  --lnx-danger-surface: rgba(244, 63, 94, 0.14);
   --lnx-info: #60a5fa;
-  --lnx-info-surface: rgba(59, 130, 246, 0.14);
+  --lnx-info-surface: rgba(59, 130, 246, 0.16);
 
-  --lnx-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 3px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .24);
-  --lnx-shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(0, 0, 0, .48);
-  --lnx-shadow-overlay: 0 24px 64px rgba(0, 0, 0, .65);
+  --lnx-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 26px rgba(0, 0, 0, 0.42);
+  --lnx-shadow-card-hover: inset 0 1px 0 rgba(56, 189, 248, 0.24), 0 12px 32px rgba(6, 182, 212, 0.16);
+  --lnx-shadow-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.68);
   --lnx-focus-ring: rgba(59, 130, 246, .35);
   --lnx-code-bg: #070c17;
   --lnx-code-surface: #0e1628;

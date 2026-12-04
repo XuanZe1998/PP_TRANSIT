@@ -85,15 +85,17 @@ const submit = async () => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: var(--lnx-bg);
+  background-color: var(--lnx-bg);
+  background-image: var(--lnx-page-gradient);
 }
 
 .login-panel {
   width: min(440px, 100%);
   padding: 36px 32px;
-  border: 1px solid var(--lnx-line);
+  border: 1px solid var(--lnx-glass-border, var(--lnx-line));
   border-radius: var(--lnx-radius-lg, 12px);
-  background: var(--lnx-surface);
+  background: var(--lnx-glass, var(--lnx-surface));
+  backdrop-filter: blur(14px);
   box-shadow: var(--lnx-shadow-overlay);
 }
 

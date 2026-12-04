@@ -100,6 +100,7 @@ declare module 'vue' {
     SelectablePagination: typeof import('./components/SelectablePagination.vue')['default']
     ServiceInventoryManager: typeof import('./components/ServiceInventoryManager.vue')['default']
     SiteFooter: typeof import('./components/SiteFooter.vue')['default']
+    SpatialParticleCanvas: typeof import('./components/SpatialParticleCanvas.vue')['default']
     TechBackdrop: typeof import('./components/TechBackdrop.vue')['default']
     ThemeToggle: typeof import('./components/ThemeToggle.vue')['default']
     UpstreamConnect: typeof import('./components/UpstreamConnect.vue')['default']
