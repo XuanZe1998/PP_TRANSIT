@@ -29,7 +29,7 @@ describe('model marketplace layout', () => {
   })
 
   it('uses the gateway icon and keeps the desktop grid responsive', () => {
-    expect(source('src/views/ModelMarket.vue')).toContain('/model-icons/model-gateway.png')
+    expect(source('src/views/ModelMarket.vue')).toContain('/art/catalog-chip.webp')
 
     const css = source('src/style.css')
     expect(css).toMatch(/\.market-grid\s*\{[^}]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s)

@@ -58,14 +58,9 @@ test('home model labels fit the network on narrow screens', async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const network = page.locator('.gateway-network')
-  const labels = network.locator('text')
-  await expect(labels).toHaveCount(6)
-  const fits = await network.evaluate(svg => {
-    const frame = svg.getBoundingClientRect()
-    return Array.from(svg.querySelectorAll('text')).every(label => {
-      const rect = label.getBoundingClientRect()
-      return rect.width > 0 && rect.left >= frame.left && rect.right <= frame.right
-    })
-  })
-  expect(fits).toBe(true)
+  await network.evaluate((img: HTMLImageElement) => img.decode())
+  const box = await network.boundingBox()
+  expect(box!.width).toBeGreaterThan(280)
+  expect(box!.x).toBeGreaterThanOrEqual(0)
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390)
 })

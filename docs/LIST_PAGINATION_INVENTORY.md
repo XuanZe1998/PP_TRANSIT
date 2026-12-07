@@ -79,7 +79,7 @@
 | web/src/views/ModelGateway.vue | ModelGateway-2 | `rows` | 页面服务端分页 |
 | web/src/views/ModelGateway.vue | ModelGateway-3 | `rows` | 页面服务端分页 |
 | web/src/views/ModelGateway.vue | ModelGateway-4 | `batchResults` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
-| web/src/views/ModelMarket.vue | ModelMarket-1 | `页面数据` | 页面服务端分页 |
+| web/src/views/ModelMarket.vue | ModelMarket-1 | `页面数据` | 服务端搜索、筛选、排序与分页；桌面表格和移动端卡片共享页码与每页数量 |
 | web/src/views/OrganizationConsole.vue | OrganizationConsole-1 | `members` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/views/OrganizationConsole.vue | OrganizationConsole-2 | `tokens` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |
 | web/src/views/OrganizationConsole.vue | OrganizationConsole-3 | `usage` | 统一组件；集合来源使用兼容分页，本地派生数据分页 |

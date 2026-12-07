@@ -13,7 +13,7 @@ test('home renders the model network without chart renderer and keeps login avai
   await expect(page.locator('.home-page > *')).toHaveCount(1)
   await expect(page.locator('.home-page > section.site-hero')).toBeVisible()
   await expect(page.locator('.gateway-network')).toBeVisible()
-  await expect(page.locator('.gateway-network')).toContainText('DeepSeek')
+  await expect(page.locator('.gateway-network')).toHaveAttribute('alt', /DeepSeek/)
   expect(scripts.some(url => url.includes('installCanvasRenderer'))).toBe(false)
   expect(scripts.some(url => url.includes('/translateEnglish-'))).toBe(false)
   await expect(page.locator('.particle-canvas')).toHaveCount(0)

@@ -2,23 +2,16 @@
   <section class="site-section market-page">
     <div class="market-hero">
       <div class="market-hero-copy">
-        <p class="spatial-eyebrow">SPATIAL MODEL CATALOG</p>
-        <div class="market-hero-heading-row">
-          <h1>模型广场</h1>
-          <div class="market-hero-label"><img src="/model-icons/model-gateway.png" alt="统一模型网关" /><span>统一模型目录</span></div>
-        </div>
+        <h1>模型广场</h1>
+        <p>按发布方、模型能力和公开定价查找模型。</p>
       </div>
-      <div class="market-stats">
-        <article><span>目录模型</span><strong>{{ loading || error ? '—' : total }}</strong></article>
-        <article><span>模型发布方</span><strong>{{ loading || error ? '—' : facets.publishers?.length || 0 }}</strong></article>
-      </div>
+      <img src="/art/catalog-chip.webp" alt="" class="catalog-art" />
     </div>
 
     <div v-if="error" class="market-fallback-note" role="alert">{{ error }}</div>
     <div ref="resultsElement" class="market-catalog">
       <div class="market-toolbar">
-          <div class="market-result-count"><strong>{{ loading || error ? '—' : total }}</strong><span> 个模型</span></div>
-          <el-input v-model="filters.query" clearable placeholder="搜索模型名称或发布方" class="market-search" />
+          <el-input v-model="filters.query" clearable placeholder="搜索模型名称或发布方" class="market-search" :prefix-icon="Search" />
           <el-select v-model="filters.sort" class="market-select" aria-label="排序方式">
             <el-option label="优先级（高到低）" value="priority" />
             <el-option label="价格（低到高）" value="price_asc" />
@@ -28,19 +21,19 @@
             <el-option label="最近核价" value="recent" />
           </el-select>
           <div class="market-view-toggle" role="group" aria-label="视图切换">
-            <button type="button" :class="{ active: viewMode === 'cards' }" @click="viewMode = 'cards'">卡片</button>
-            <button type="button" :class="{ active: viewMode === 'table' }" @click="viewMode = 'table'">表格</button>
+            <button type="button" :aria-pressed="viewMode === 'cards'" :class="{ active: viewMode === 'cards' }" @click="viewMode = 'cards'">卡片</button>
+            <button type="button" :aria-pressed="viewMode === 'table'" :class="{ active: viewMode === 'table' }" @click="viewMode = 'table'">表格</button>
           </div>
-          <el-button class="market-mobile-filter" @click="filtersOpen = true">筛选</el-button>
-          <el-button class="market-refresh" :loading="loading" @click="fetchCatalog">刷新</el-button>
+          <el-button class="market-mobile-filter" :disabled="!hasFacetOptions" @click="filtersOpen = true">筛选</el-button>
+          <el-button class="market-refresh" aria-label="刷新" title="刷新" :icon="Refresh" :loading="loading" @click="fetchCatalog" />
       </div>
 
       <div v-if="activeFilters.length" class="market-active-filters">
         <span>已选条件</span><button v-for="item in activeFilters" :key="`${item.key}-${item.value}`" type="button" @click="toggleFacet(item.key, item.value)">{{ item.label }} ×</button>
       </div>
 
-      <div class="market-catalog-shell">
-        <aside class="market-filter-panel" :style="{ height: marketResultsHeight ? `${marketResultsHeight}px` : undefined }">
+      <div class="market-catalog-shell" :class="{ 'catalog-without-filters': !hasFacetOptions }">
+        <aside v-if="hasFacetOptions" class="market-filter-panel" :style="{ height: marketResultsHeight ? `${marketResultsHeight}px` : undefined }">
           <header><div><span class="market-filter-icon">≡</span><h2>筛选</h2></div><button type="button" :disabled="!hasFilters" @click="clearFilters">重置</button></header>
           <div v-for="group in facetGroups" v-show="group.options.length" :key="group.key" class="market-filter-group">
             <h3>{{ group.title }}</h3>
@@ -74,14 +67,15 @@
           <article v-for="index in 6" :key="index" class="market-card"><el-skeleton :rows="6" animated /></article>
         </div>
         <div v-else-if="models.length && viewMode === 'table'" class="market-table-wrap">
-          <PagedTable :data="models" border style="width: 100%" list-id="ModelMarket-table" pagination="external">
+          <PagedTable :data="models" style="width: 100%" list-id="ModelMarket-table" pagination="external">
             <el-table-column label="模型" min-width="220">
               <template #default="{ row }">
                 <div class="market-table-model">
                   <span class="market-publisher-icon"><img v-if="publisherIcon(row.publisherCode)" :src="publisherIcon(row.publisherCode)" :alt="`${row.publisherName} 图标`" /><span v-else class="market-publisher-fallback">{{ (row.publisherName || '未').slice(0, 1) }}</span></span>
                   <div>
                     <RouterLink :to="'/market/' + encodeURIComponent(row.publicName)" class="market-table-link">{{ row.displayName || row.upstreamModelName || row.publicName }}</RouterLink>
-                    <small>{{ row.publisherName || '未声明' }} · {{ row.publicName }}</small>
+                    <span>{{ row.publisherName || '未声明' }}</span>
+                    <small>{{ row.publicName }}</small>
                   </div>
                 </div>
               </template>
@@ -92,8 +86,9 @@
             <el-table-column label="公开定价" min-width="200">
               <template #default="{ row }"><ModelSalePricing :model="row" :rebate-bps="customerRebateBps" compact public-only /></template>
             </el-table-column>
-            <el-table-column label="操作" width="170" fixed="right">
+            <el-table-column label="操作" width="198" fixed="right">
               <template #default="{ row }">
+                <RouterLink :to="'/market/' + encodeURIComponent(row.publicName)" class="market-table-link">查看详情</RouterLink>
                 <el-button link size="small" @click="copyModel(row.publicName)">复制</el-button>
                 <el-button link type="primary" size="small" @click="callModel(row)">立即调用</el-button>
               </template>
@@ -158,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+import { Refresh, Search } from '@element-plus/icons-vue'
 import ListPagination from '@/components/ListPagination.vue'
 import PagedTable from '@/components/PagedTable.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
@@ -182,7 +178,7 @@ const filterDefinitions: Array<{ key: FilterKey; title: string }> = [
 
 const router = useRouter(); const route = useRoute()
 const loading = ref(false); const error = ref(''); const models = ref<PublicModelOffer[]>([]); const facets = ref<ModelFacets>({})
-const viewMode = ref<'cards' | 'table'>('cards')
+const viewMode = ref<'cards' | 'table'>(window.matchMedia('(max-width: 900px)').matches ? 'cards' : 'table')
 const total = ref(0); const page = ref(1); const pageSize = ref(DEFAULT_PAGE_SIZE); const filtersOpen = ref(false); const resultsElement = ref<HTMLElement | null>(null)
 const marketResultsElement = ref<HTMLElement | null>(null); const marketResultsHeight = ref(0); let marketResultsObserver: ResizeObserver | undefined
 const callVisible = ref(false); const callTarget = ref<PublicModelOffer | null>(null)
@@ -190,6 +186,7 @@ const customerRebateBps = ref(0); let timer: ReturnType<typeof setTimeout> | und
 const filters = reactive<FilterState>({ query: '', sort: 'priority', publishers: [], categories: [], capabilities: [], inputModalities: [], outputModalities: [], protocols: [], pricingUnits: [], priceStatuses: [] })
 
 const facetGroups = computed(() => filterDefinitions.map(group => ({ ...group, options: facets.value[group.key] || [], selected: filters[group.key] })))
+const hasFacetOptions = computed(() => facetGroups.value.some(group => group.options.length > 0))
 const activeFilters = computed(() => filterDefinitions.flatMap(group => filters[group.key].map(value => ({ key: group.key, value, label: facets.value[group.key]?.find(item => item.value === value)?.label || value }))))
 const hasFilters = computed(() => Boolean(filters.query || filters.sort !== 'priority' || activeFilters.value.length))
 const emptyDescription = computed(() => error.value ? '读取列表失败' : hasFilters.value ? '没有找到匹配模型' : '暂无已上架模型')
