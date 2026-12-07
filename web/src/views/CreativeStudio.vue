@@ -3,12 +3,12 @@
     <header class="studio-nav">
       <button class="studio-brand" @click="router.push('/')"><img class="studio-logo" :src="siteConfig.logoUrl" alt="" /><span><b>灵感工坊</b><small>AI 创作聚合平台</small></span></button>
       <nav><button class="active">开始创作</button><button @click="scrollTo('template-zone')">灵感模板</button><button @click="scrollTo('works-zone')">我的作品</button></nav>
-      <div class="studio-nav-actions"><span class="provider-pill" :class="{ ready: providerConfigured }"><i></i>{{ providerConfigured ? 'Seedance 已连接' : '等待连接模型' }}</span><el-button class="back-main-button" plain round aria-label="返回主界面" @click="router.push('/')">← 返回主界面</el-button><el-button v-if="loggedIn" text @click="openConnectionDialog">模型设置</el-button><el-button v-if="!loggedIn" round @click="login">登录后创作</el-button><el-button v-else round @click="router.push('/console')">控制台</el-button></div>
+      <div class="studio-nav-actions"><span class="provider-pill" :class="{ ready: providerConfigured }"><i></i>{{ providerConfigured ? 'Seedance 已连接' : '等待连接模型' }}</span><ThemeToggle /><el-button class="back-main-button" plain round aria-label="返回主界面" @click="router.push('/')">← 返回主界面</el-button><el-button v-if="loggedIn" text @click="openConnectionDialog">模型设置</el-button><el-button v-if="!loggedIn" round @click="login">登录后创作</el-button><el-button v-else round @click="router.push('/console')">控制台</el-button></div>
     </header>
 
     <main class="studio-main">
       <section class="studio-intro">
-        <div><p class="studio-eyebrow">从一个念头，到一支片子</p><h1>不用写复杂提示词，<br><em>把想法说出来就好。</em></h1><p class="intro-copy">选择一个创作方式，填入你想呈现的画面；平台会把任务交给最合适的模型。第一站是 Seedance，后续模型会统一出现在这里。</p></div>
+        <div><p class="spatial-eyebrow">SPATIAL CREATIVE STUDIO</p><p class="studio-eyebrow">从一个念头，到一支片子</p><h1>不用写复杂提示词，<br><em>把想法说出来就好。</em></h1><p class="intro-copy">选择一个创作方式，填入你想呈现的画面；平台会把任务交给最合适的模型。第一站是 Seedance，后续模型会统一出现在这里。</p></div>
         <aside class="first-time-card"><span>01</span><div><b>第一次使用？</b><p>先选「快速成片」→ 写一句画面描述 → 用 5 秒、720p 预览。</p></div></aside>
       </section>
 
@@ -90,6 +90,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AutoMovieStudio from '@/components/AutoMovieStudio.vue'
 import XiaoyunqueStudio from '@/components/XiaoyunqueStudio.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import http, { getHttpErrorMessage } from '@/utils/http'
 import { getToken } from '@/utils/auth'
 

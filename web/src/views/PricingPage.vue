@@ -77,18 +77,32 @@ const disclosure = computed(() => isEnglish.value
 
 <style scoped>
 .pricing-page-section {
+  width: min(1400px, calc(100% - 48px));
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding-bottom: 56px;
+  gap: 20px;
+  padding: 0 0 56px;
 }
 
 .pricing-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
   flex-wrap: wrap;
+  padding: 20px 24px;
+  border: 1px solid var(--sp-border, var(--lnx-line));
+  border-radius: var(--sp-radius-card, 14px);
+  background: var(--sp-glass, var(--lnx-surface));
+  backdrop-filter: blur(16px);
+  box-shadow: var(--sp-shadow, var(--lnx-shadow-card));
+}
+
+.pricing-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
+  gap: 20px;
+  align-items: stretch;
 }
 
 .pricing-eyebrow {

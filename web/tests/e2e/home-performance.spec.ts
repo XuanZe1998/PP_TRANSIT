@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('home loads summary without chart renderer and keeps login available', async ({ page }) => {
+test('home renders the model network without chart renderer and keeps login available', async ({ page }) => {
   const scripts: string[] = []
   page.on('request', request => {
     if (request.resourceType() === 'script') scripts.push(request.url())
@@ -12,8 +12,8 @@ test('home loads summary without chart renderer and keeps login available', asyn
   await page.goto('/')
   await expect(page.locator('.home-page > *')).toHaveCount(1)
   await expect(page.locator('.home-page > section.site-hero')).toBeVisible()
-  await expect(page.locator('.routing-stats')).toContainText('207')
-  await expect(page.locator('.routing-stats')).toContainText('2')
+  await expect(page.locator('.gateway-network')).toBeVisible()
+  await expect(page.locator('.gateway-network')).toContainText('DeepSeek')
   expect(scripts.some(url => url.includes('installCanvasRenderer'))).toBe(false)
   expect(scripts.some(url => url.includes('/translateEnglish-'))).toBe(false)
   await expect(page.locator('.particle-canvas')).toHaveCount(0)
@@ -29,7 +29,8 @@ test('mobile summary failure leaves page usable and does not claim zero models',
   await page.route('**/public/site-config', route => route.fulfill({ json: {} }))
   await page.goto('/')
   await expect(page.locator('h1')).toBeVisible()
-  await expect(page.locator('.routing-stats strong').first()).toHaveText('—')
+  await page.getByRole('button', { name: '查看模型广场' }).click()
+  await expect(page).toHaveURL(/market/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 

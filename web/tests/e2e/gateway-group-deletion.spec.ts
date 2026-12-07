@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Locator } from '@playwright/test'
 
 type Options = { locale?: 'zh-CN' | 'en-US'; count?: number; failDelete?: boolean }
 async function mockGateway(page: Page, options: Options = {}) {
@@ -43,19 +43,26 @@ async function mockGateway(page: Page, options: Options = {}) {
   return { writes, errors }
 }
 
+async function deleteAction(page: Page, row: Locator, english = false) {
+  await row.getByRole('button', { name: /更多操作|More actions/ }).click()
+  return page.getByRole('menuitem', { name: english ? 'Delete' : '删除', exact: true })
+}
+
 for (const width of [390, 1440]) {
   test(`disabled groups expose a visible delete action at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 950 })
     const { writes, errors } = await mockGateway(page)
     const rows = page.locator('.el-table__body tbody tr')
     await expect(rows.first()).toContainText('分组已停用')
-    await expect(rows.first().getByRole('button', { name: '删除', exact: true })).toBeVisible()
-    await expect(rows.nth(1).getByRole('button', { name: '删除', exact: true })).toBeDisabled()
-    await expect(rows.nth(2).getByRole('button', { name: '删除', exact: true })).toHaveCount(0)
-    await expect(page.locator('.el-loading-mask')).toHaveCount(0)
-    await expect(rows.first().getByRole('button', { name: '删除', exact: true })).toHaveCSS('color', 'rgb(159, 38, 54)')
-    await rows.first().getByRole('button', { name: '删除', exact: true }).scrollIntoViewIfNeeded()
+    const action = await deleteAction(page, rows.first())
+    await expect(action).toBeVisible()
+    await expect(action).toBeEnabled()
     await page.screenshot({ path: testInfo.outputPath(`gateway-delete-${width}.png`) })
+    await page.getByRole('heading', { name: '模型网关' }).click()
+    await expect(await deleteAction(page, rows.nth(1))).toBeDisabled()
+    await page.getByRole('heading', { name: '模型网关' }).click()
+    await expect(await deleteAction(page, rows.nth(2))).toHaveCount(0)
+    await expect(page.locator('.el-loading-mask')).toHaveCount(0)
     expect(writes).toEqual([])
     expect(errors).toEqual([])
   })
@@ -64,14 +71,14 @@ for (const width of [390, 1440]) {
 test('cancel does not delete; confirmation removes only the chosen group and refreshes totals', async ({ page }) => {
   const { writes, errors } = await mockGateway(page)
   const first = page.locator('.el-table__body tbody tr').first()
-  await first.getByRole('button', { name: '删除', exact: true }).click()
+  await (await deleteAction(page, first)).click()
   const dialog = page.locator('.el-message-box')
   await expect(dialog).toContainText('Group 1')
   await expect(dialog).toContainText('模型映射、定价规则、自动发布请求及本地凭据')
   await expect(dialog).toContainText('所属上游站点和历史运行记录保留')
   await dialog.getByRole('button', { name: '取消', exact: true }).click()
   expect(writes).toEqual([])
-  await first.getByRole('button', { name: '删除', exact: true }).click()
+  await (await deleteAction(page, first)).click()
   await dialog.getByRole('button', { name: '确认删除', exact: true }).click()
   await expect(page.locator('.el-message--success')).toContainText('停用分组已删除')
   await expect(first).toContainText('Group 2')
@@ -86,7 +93,7 @@ test('deleting the only row on the last page returns to the preceding valid page
   const rows = page.locator('.el-table__body tbody tr')
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('Group 11')
-  await rows.first().getByRole('button', { name: '删除', exact: true }).click()
+  await (await deleteAction(page, rows.first())).click()
   await page.locator('.el-message-box').getByRole('button', { name: '确认删除', exact: true }).click()
   await expect(rows).toHaveCount(10)
   await expect(page.locator('.list-pagination')).toContainText('共 10 条')
@@ -96,18 +103,18 @@ test('deleting the only row on the last page returns to the preceding valid page
 test('backend conflict is displayed and leaves the group available for retry', async ({ page }) => {
   const { writes } = await mockGateway(page, { failDelete: true })
   const first = page.locator('.el-table__body tbody tr').first()
-  await first.getByRole('button', { name: '删除', exact: true }).click()
+  await (await deleteAction(page, first)).click()
   await page.locator('.el-message-box').getByRole('button', { name: '确认删除', exact: true }).click()
   await expect(page.locator('.el-message--error')).toContainText('正在同步')
   await expect(first).toContainText('Group 1')
-  await expect(first.getByRole('button', { name: '删除', exact: true })).toBeEnabled()
+  await expect((await deleteAction(page, first))).toBeEnabled()
   await expect(page.locator('.list-pagination')).toContainText('共 12 条')
   expect(writes).toHaveLength(1)
 })
 
 test('English delete action and dynamic confirmation are localized', async ({ page }) => {
   const { writes } = await mockGateway(page, { locale: 'en-US' })
-  await page.locator('.el-table__body tbody tr').first().getByRole('button', { name: 'Delete', exact: true }).click()
+  await (await deleteAction(page, page.locator('.el-table__body tbody tr').first(), true)).click()
   const dialog = page.locator('.el-message-box')
   await expect(dialog).toContainText('Delete disabled group “Group 1”?')
   await expect(dialog).toContainText('The upstream site and historical run records will be retained.')

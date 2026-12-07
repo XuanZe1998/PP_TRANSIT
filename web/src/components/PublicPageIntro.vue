@@ -18,23 +18,53 @@ const copy = computed(() => {
 </script>
 <style scoped>
 .public-page-intro {
-  padding: 36px 0 12px;
+  position: relative;
+  overflow: hidden;
+  width: min(1400px, calc(100% - 48px));
+  margin: 24px auto 20px;
+  padding: 24px 28px;
+  border: 1px solid var(--sp-border, var(--lnx-line));
+  border-radius: var(--sp-radius-card, 14px);
+  background: var(--sp-glass, var(--lnx-surface)) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: var(--sp-shadow, var(--lnx-shadow-card));
+}
+
+.public-page-intro::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sp-accent-gradient, linear-gradient(90deg, #06b6d4, #2563eb));
 }
 
 .public-page-intro h1 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   color: var(--lnx-text);
-  font-size: clamp(26px, 3.4vw, 36px);
+  font-size: clamp(26px, 2.8vw, 38px);
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   line-height: 1.2;
 }
 
 .public-page-intro p {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   max-width: 820px;
   color: var(--lnx-text-muted);
   font-size: 14px;
-  line-height: 1.75;
+  line-height: 1.7;
+}
+
+.public-page-intro p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .public-page-intro {
+    width: calc(100% - 28px);
+    padding: 18px 16px;
+  }
 }
 </style>

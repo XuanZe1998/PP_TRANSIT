@@ -75,7 +75,7 @@ describe('model marketplace helpers', () => {
     const router = source('src/router/index.ts')
     expect(home).toContain('class="site-hero"')
     expect(home).not.toContain('home-commercial-band')
-    expect(home).toContain("'/api/public/models/summary'")
+    expect(home).not.toContain("'/api/public/models/summary'")
     expect(home).not.toContain("'/api/public/models'")
     expect(home).not.toContain('28 ms')
     expect(router).toContain("const ModelMarket=()=>import('@/views/ModelMarket.vue')")

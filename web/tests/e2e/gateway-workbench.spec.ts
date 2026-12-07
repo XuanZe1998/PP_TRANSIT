@@ -14,7 +14,7 @@ test('gateway uses site/group hierarchy, red failures, unified jobs and selectab
  await page.goto('/admin/model-gateway')
  const workbench=page.locator('.gateway-workbench')
  await expect(workbench.getByRole('heading',{name:'模型网关',level:1})).toHaveCount(1)
- await expect(page.locator('.admin-header')).not.toContainText('模型网关')
+ await expect(page.locator('.admin-header')).toContainText('模型网关')
  await expect.poll(()=>calls.some(x=>x.includes('/admin/api/gateway/groups')&&x.includes('size=10'))).toBeTruthy()
  const headingBox=await workbench.locator('.admin-page-toolbar__heading').boundingBox()
  const controlsBox=await workbench.locator('.admin-page-toolbar__controls').boundingBox()

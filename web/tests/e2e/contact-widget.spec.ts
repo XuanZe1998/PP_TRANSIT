@@ -54,14 +54,18 @@ test('contact entry is collapsed across public, user and admin routes and can be
   }
 })
 
-test('home feature cards do not clip their labels on narrow screens', async ({ page }) => {
+test('home model labels fit the network on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  const cards = page.locator('.hero-feature-grid article')
-  await expect(cards).toHaveCount(4)
-  const clipped = await cards.evaluateAll(nodes => nodes.some(card => {
-    const text = card.querySelector('p')!
-    return text.scrollWidth > text.clientWidth + 1 || card.scrollWidth > card.clientWidth + 1
-  }))
-  expect(clipped).toBe(false)
+  const network = page.locator('.gateway-network')
+  const labels = network.locator('text')
+  await expect(labels).toHaveCount(6)
+  const fits = await network.evaluate(svg => {
+    const frame = svg.getBoundingClientRect()
+    return Array.from(svg.querySelectorAll('text')).every(label => {
+      const rect = label.getBoundingClientRect()
+      return rect.width > 0 && rect.left >= frame.left && rect.right <= frame.right
+    })
+  })
+  expect(fits).toBe(true)
 })

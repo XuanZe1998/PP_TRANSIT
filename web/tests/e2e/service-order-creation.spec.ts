@@ -60,7 +60,7 @@ test('agent link carries the displayed price into the order request', async ({ p
 test('payment readiness does not disable consent or creation of an unpaid service order', async ({ page }) => {
   await page.setViewportSize({ width: 1716, height: 1000 })
   const { dialog, creates, payments } = await prepare(page, 'closed-payment')
-  await expect(page.getByRole('heading', { name: 'AI订阅', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '订阅 AI 服务', exact: true })).toBeVisible()
   await expect(page.locator('.site-links')).toContainText('AI订阅')
   await expect(page.locator('.site-links')).not.toContainText('订阅服务')
   const buy = page.getByRole('button', { name: '填写账单信息', exact: true })
@@ -68,7 +68,7 @@ test('payment readiness does not disable consent or creation of an unpaid servic
   await dialog.getByRole('button', { name: '取消', exact: true }).click()
   await buy.hover()
   await expect(buy).toHaveCSS('color', 'rgb(255, 255, 255)')
-  await expect(buy).toHaveCSS('background-color', 'rgb(55, 59, 67)')
+  await expect(buy).toHaveCSS('background-color', 'rgb(29, 79, 216)')
   const footerRows = await page.locator('.site-legal-footer nav a').evaluateAll(elements => {
     const rows: Record<string, number> = {}
     for (const el of elements) { const top = String(Math.round(el.getBoundingClientRect().top)); rows[top] = (rows[top] || 0) + 1 }

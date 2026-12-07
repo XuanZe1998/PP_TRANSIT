@@ -83,15 +83,32 @@ onMounted(load)
 </script>
 <style scoped>
 .developer-docs {
+  position: relative;
+  overflow: hidden;
   display: grid;
   min-width: 0;
   gap: 20px;
   margin-bottom: 48px;
   padding: 28px;
-  border: 1px solid var(--lnx-line);
-  border-radius: var(--lnx-radius-lg);
-  background: var(--lnx-surface);
-  box-shadow: var(--lnx-shadow-card);
+  border: 1px solid var(--sp-border, var(--lnx-line));
+  border-radius: var(--sp-radius-card, 14px);
+  background: var(--sp-glass, var(--lnx-surface));
+  backdrop-filter: blur(16px);
+  box-shadow: var(--sp-shadow, var(--lnx-shadow-card));
+}
+
+.developer-docs.site-section {
+  width: min(1400px, calc(100% - 48px));
+}
+
+.developer-docs::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sp-accent-gradient, linear-gradient(90deg, #06b6d4, #2563eb));
 }
 
 .developer-docs > * {

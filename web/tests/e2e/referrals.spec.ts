@@ -158,7 +158,7 @@ test('subscription cards hide referral copy and align single-line prices', async
     await expect(page.locator('.service-card')).not.toContainText(['专属奖励', '每份最高返'])
     await expect(page.locator('.service-referral-copy')).toHaveCount(0)
     const cards = await page.locator('.service-card').evaluateAll(elements => elements.map(card => {
-      const price = card.querySelector('.service-price')!
+      const price = card.querySelector('.card-price')!
       const total = price.querySelector('strong')!
       const detail = price.querySelector('small')!
       const range = document.createRange()

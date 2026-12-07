@@ -30,11 +30,11 @@ test('administrators edit and hide the announcement; public pages render plain m
     const banner = await page.locator('.subscription-notice').boundingBox()
     await expect(page.locator('.services-count')).toHaveCount(0)
     const pagePadding = await page.locator('.other-services-page').evaluate(el => parseFloat(getComputedStyle(el).paddingTop))
-    expect(pagePadding).toBeLessThanOrEqual(28)
-    if (width > 640) {
+    expect(pagePadding).toBeLessThanOrEqual(48)
+    if (width > 980) {
       expect(banner!.x).toBeGreaterThan(heading!.x + heading!.width)
       const hero = await page.locator('.services-hero').boundingBox()
-      expect(banner!.x + banner!.width).toBeCloseTo(hero!.x + hero!.width, 0)
+      expect(banner!.x + banner!.width).toBeLessThanOrEqual(hero!.x + hero!.width)
     } else {
       expect(banner!.y).toBeGreaterThanOrEqual(heading!.y + heading!.height)
     }

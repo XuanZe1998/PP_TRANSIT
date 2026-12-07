@@ -1,34 +1,20 @@
 <template>
-  <section class="other-services-page site-section spatial-lab-shell">
-    <div class="spatial-backdrop" aria-hidden="true" />
-    <SpatialParticleCanvas />
-
-    <div class="services-hero" :class="{ 'without-notice': !notice.enabled }">
+  <section class="other-services-page site-section showroom-shell" data-ed="15">
+    <div class="services-hero">
       <div class="services-heading">
-        <div class="services-title-row">
-          <div>
-            <p class="spatial-eyebrow">SPATIAL SUBSCRIPTION LAB</p>
-            <h1>AI订阅</h1>
-          </div>
-          <button
-            type="button"
-            class="spatial-theme-btn"
-            :aria-pressed="themeMode === 'dark'"
-            @click="toggleTheme"
-          >
-            <span class="theme-orb" aria-hidden="true" />
-            <span>{{ themeMode === 'dark' ? '浅色科技' : '暗黑流光' }}</span>
-          </button>
-        </div>
+        <p class="spatial-eyebrow">SUBSCRIPTIONS / AI 订阅</p>
+        <h1>订阅 AI 服务</h1>
+        <p class="services-description">选择订阅服务，核对费用后创建订单。</p>
       </div>
       <aside v-if="notice.enabled" class="subscription-notice" aria-labelledby="subscription-notice-title">
-        <span class="subscription-notice-icon" aria-hidden="true">!</span>
-        <div>
+        <span class="notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M12 8v5M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        </span>
+        <div class="notice-body">
           <h2 id="subscription-notice-title">{{ notice.title }}</h2>
           <p>{{ notice.content }}</p>
         </div>
       </aside>
-      <p class="services-description">选择订阅服务，核对费用后创建订单。</p>
     </div>
 
     <nav class="subscription-tabs" aria-label="AI订阅">
@@ -38,30 +24,12 @@
 
     <template v-if="section === 'catalog'">
       <div class="trust-action-bar">
-        <div class="trust-badges" aria-label="服务保障">
-          <span class="trust-badge">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5 2.2v4c0 3.2-2.1 5.6-5 6.8-2.9-1.2-5-3.6-5-6.8v-4l5-2.2z" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M5.7 8.1l1.5 1.5 3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            官方直充
-          </span>
-          <span class="trust-badge">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5L3.8 8.7H8L7 14.5l5.2-7.2H8L9 1.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
-            卡密自动发货
-          </span>
-          <span class="trust-badge">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M5.5 8.1l1.7 1.7 3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            质保订阅
-          </span>
-          <span class="trust-badge">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 0110 0v2.5a1.5 1.5 0 01-1.5 1.5h-1V8.5h2M3 8.5h2V12H4.5A1.5 1.5 0 013 10.5V8z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            24h 客服
-          </span>
-        </div>
+        <p class="trust-line">官方直充 · 卡密自动发货 · 质保订阅 · 24h 客服</p>
         <el-button
           v-if="headerRedemptionPath"
           class="redeem-shortcut-btn"
           @click="goToHeaderRedemption"
         >
-          <svg viewBox="0 0 16 16" class="redeem-shortcut-icon" aria-hidden="true"><path d="M10.5 3.5a3 3 0 100 6 3 3 0 000-6zM2 12.5l5.5-5.5M4 10.5l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
           已有卡密？去兑换
         </el-button>
       </div>
@@ -75,69 +43,48 @@
             <article
               v-for="(service, idx) in services"
               :key="service.id"
-              class="service-card subscription-product hud-card"
-              :class="{ selected: selectedService?.id === service.id }"
+              class="service-card subscription-product"
+              :class="{ selected: selectedService?.id === service.id, soldout: service.availableStock === 0 }"
               :style="cardStyleVars(service, idx)"
-              @mousemove="onCardMouseMove"
+              role="button"
+              tabindex="0"
+              :aria-pressed="selectedService?.id === service.id"
+              @click="selectProduct(service)"
+              @keydown.enter.prevent="selectProduct(service)"
+              @keydown.space.prevent="selectProduct(service)"
             >
-              <span class="hud-top-ribbon" aria-hidden="true" />
-              <span class="hud-corner tl" aria-hidden="true" />
-              <span class="hud-corner tr" aria-hidden="true" />
-              <span class="hud-corner bl" aria-hidden="true" />
-              <span class="hud-corner br" aria-hidden="true" />
-
-              <span v-if="tierOf(service, idx).recommendedBadge" class="hud-recommended-badge">
-                {{ tierOf(service, idx).recommendedBadge }}
+              <div class="card-media">
+                <img
+                  v-if="service.imageUrl && !failedImages.has(service.id)"
+                  crossorigin="anonymous"
+                  :src="resolveApiResourceUrl(service.imageUrl)"
+                  alt=""
+                  @error="markImageFailed(service.id)"
+                />
+                <img
+                  v-else-if="failedImages.has(service.id)"
+                  crossorigin="anonymous"
+                  :src="fallbackArt(service)"
+                  alt=""
+                />
+                <svg v-if="!service.imageUrl" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+              </div>
+              <div class="card-body">
+                <h3>{{ service.name }}</h3>
+                <p class="card-desc">{{ extractFeatureTags(service.description).join(' · ') || service.description }}</p>
+                <div class="card-price">
+                  <strong>{{ formatCompactPrice(service.amountCents, service.currency) }}</strong>
+                  <small>商品 {{ formatMoney(service.priceCents, service.currency) }} + 服务费 {{ formatMoney(service.serviceFeeCents, service.currency) }}</small>
+                </div>
+              </div>
+              <span v-if="service.availableStock === 0" class="card-soldout">已售罄</span>
+              <span v-else class="card-pick" :class="{ done: selectedService?.id === service.id }">
+                {{ selectedService?.id === service.id ? '已选择' : '选择' }}
               </span>
-
-              <div class="hud-card-head">
-                <span class="hud-icon-badge" aria-hidden="true">
-                  <img v-if="false && service.imageUrl && !failedImages.has(service.id)" crossorigin="anonymous" :src="resolveApiResourceUrl(service.imageUrl)" alt="" @error="markImageFailed(service.id)" />
-                  <svg v-if="tierOf(service, idx).icon === 'spark'" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
-                  <svg v-else-if="tierOf(service, idx).icon === 'bolt'" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12L13 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
-                  <svg v-else-if="tierOf(service, idx).icon === 'orbit'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor" /><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-28 12 12)" fill="none" stroke="currentColor" stroke-width="1.6" /><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(28 12 12)" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
-                  <svg v-else viewBox="0 0 24 24"><path d="M12 3l8.5 14.5H3.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><path d="M12 3v14.5M7.8 10.5h8.4" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
-                </span>
-                <div class="hud-title-wrap">
-                  <h2>
-                    <button
-                      type="button"
-                      class="select-service"
-                      :aria-pressed="selectedService?.id === service.id"
-                      @click="selectProduct(service)"
-                    >{{ service.name }}</button>
-                  </h2>
-                  <div class="hud-sub-pills">
-                    <span v-if="extractOfficialUsdTag(service.name, service.description)" class="official-usd-pill">
-                      {{ extractOfficialUsdTag(service.name, service.description) }}
-                    </span>
-                    <span class="hud-stock-pill" :class="`tone-${resolveStockDisplay(service.availableStock).tone}`">
-                      <i aria-hidden="true" />{{ resolveStockDisplay(service.availableStock).text }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div v-if="extractFeatureTags(service.description).length" class="hud-feature-tags">
-                <span v-for="tag in extractFeatureTags(service.description)" :key="tag">{{ tag }}</span>
-              </div>
-              <p v-else-if="service.description" class="subscription-description">{{ service.description }}</p>
-
-              <div class="hud-power-row">
-                <span class="hud-power-label">算力等级</span>
-                <div class="hud-led-meter" :aria-label="`算力等级 ${tierOf(service, idx).ledCount} / 5`">
-                  <i v-for="bar in 5" :key="bar" :class="{ lit: bar <= tierOf(service, idx).ledCount }" />
-                </div>
-              </div>
-
-              <div class="service-price">
-                <strong>{{ formatCompactPrice(service.amountCents, service.currency) }}</strong>
-                <small>商品 {{ formatMoney(service.priceCents, service.currency) }} + 服务费 {{ formatMoney(service.serviceFeeCents, service.currency) }}</small>
-              </div>
             </article>
           </div>
           <ListPagination
-            v-if="serviceTotal > serviceSize"
+            v-if="serviceTotal > 0"
             v-model:page="servicePage"
             v-model:size="serviceSize"
             :total="serviceTotal"
@@ -148,19 +95,17 @@
 
         <aside
           v-if="selectedService"
-          class="subscription-summary spatial-summary"
+          class="subscription-summary editorial-summary"
           :style="selectedStyleVars"
           aria-labelledby="subscription-summary-title"
         >
           <h2 id="subscription-summary-title" tabindex="-1" ref="summaryTitle">订单确认</h2>
 
           <div class="selected-tier-preview">
-            <span class="preview-dot" aria-hidden="true" />
             <div class="preview-copy">
               <small>当前已选套餐</small>
               <strong>{{ selectedService.name }}</strong>
             </div>
-            <span v-if="selectedTier.recommendedBadge" class="preview-badge">{{ selectedTier.recommendedBadge }}</span>
           </div>
 
           <dl>
@@ -204,7 +149,7 @@
           >
             <span v-if="selectedService.availableStock === 0">已售罄</span>
             <span v-else-if="customActionLabel">{{ customActionLabel }}</span>
-            <span v-else>立即购买 · {{ formatCompactPrice(quote?.amountCents ?? catalogAmount(selectedService.amountCents), selectedService.currency) }} →</span>
+            <span v-else>填写账单信息 · {{ formatCompactPrice(quote?.amountCents ?? catalogAmount(selectedService.amountCents), selectedService.currency) }}</span>
           </el-button>
           <p class="summary-security-note">加密卡密自动发货 · 账单与收据随时可下载</p>
         </aside>
@@ -411,6 +356,7 @@ import { fulfillmentStatusLabel, orderStatusLabel } from '@/utils/serviceOrderSt
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { formatCurrencyCents } from '@/utils/money'
 import { useRoute, useRouter } from 'vue-router'
+import '../styles/subscriptions.css'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import http, { createIdempotencyKey, getHttpDownloadErrorMessage, getHttpErrorMessage, resolveApiResourceUrl } from '@/utils/http'
@@ -418,13 +364,9 @@ import { createPollingTask } from '@/utils/polling'
 import { downloadFile } from '@/utils/download'
 import { getToken, getUser } from '@/utils/auth'
 import { rememberedConsent, rememberConsent } from '@/utils/checkoutConsent'
-import { themeMode, toggleTheme } from '@/utils/theme'
-import SpatialParticleCanvas from '@/components/SpatialParticleCanvas.vue'
 import {
   extractFeatureTags,
-  extractOfficialUsdTag,
   formatCompactPrice,
-  resolveStockDisplay,
   resolveSubscriptionTier,
 } from '@/utils/subscriptionDisplay'
 
@@ -1082,179 +1024,4 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped>
-.other-services-page.site-section { padding-top: 28px; }
-.services-hero {
-  grid-template-columns: minmax(140px, .3fr) minmax(0, 1fr);
-  grid-template-areas: "heading notice" "description description";
-  align-items: center;
-  gap: 12px 20px;
-  margin-bottom: 0;
-}
-.services-hero.without-notice {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "heading" "description";
-}
-.services-heading { grid-area: heading; }
-.services-heading .eyebrow { margin: 0 0 10px; }
-.services-description { grid-area: description; margin: 0; font-size: 16px; line-height: 1.75; }
-.services-count { grid-area: count; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
-.subscription-notice { grid-area: notice; min-width: 0; }
-.subscription-notice h2 { overflow-wrap: anywhere; }
-@media (max-width: 640px) {
-  .other-services-page.site-section { padding-top: 20px; }
-  .services-hero, .services-hero.without-notice {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "heading" "notice" "description";
-    gap: 16px;
-  }
-  .services-hero.without-notice { grid-template-areas: "heading" "description"; }
-  .services-heading h1 { font-size: 34px; }
-  .services-count { padding: 14px; }
-}
-
-.subscription-notice {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 18px 20px;
-  border: 1px solid var(--lnx-line-strong);
-  border-left: 4px solid var(--lnx-warning);
-  border-radius: var(--lnx-radius-card);
-  background: var(--lnx-warning-surface);
-  color: var(--lnx-warning);
-  box-shadow: var(--lnx-shadow-card);
-}
-.subscription-notice-icon {
-  flex: 0 0 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--lnx-warning);
-  color: var(--lnx-on-action);
-  font-size: 15px;
-  font-weight: 800;
-}
-.subscription-notice h2 { margin: 0 0 4px; font-size: 16px; color: var(--lnx-warning); }
-.subscription-notice p { margin: 0; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.subscription-notice > div { min-width: 0; }
-@media (max-width: 640px) {
-  .subscription-notice { padding: 18px 14px; gap: 12px; }
-}
-
-.service-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.service-image {
-  flex-shrink: 0;
-}
-
-.other-services-page,
-.service-orders {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.service-card-body {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 210px;
-  flex-direction: column;
-}
-
-.service-card-meta,
-.service-order-row,
-.orders-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.service-order-row {
-  flex-direction: column;
-  align-items: stretch;
-  margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid var(--lnx-line);
-}
-
-.service-price {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow-x: auto;
-}
-
-.service-order-row strong {
-  color: var(--lnx-text);
-  font-size: 22px;
-  white-space: nowrap;
-}
-
-.service-order-row small {
-  color: var(--lnx-text-muted);
-  font-size: clamp(10px, 2.6vw, 12px);
-  white-space: nowrap;
-}
-
-.service-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.service-actions .el-button + .el-button {
-  margin-left: 0;
-}
-
-.service-orders {
-  margin-top: 12px;
-  padding: 24px;
-  border: 1px solid var(--lnx-line);
-  border-radius: 12px;
-  background: var(--lnx-surface);
-}
-
-.orders-head h2 {
-  margin: 4px 0 0;
-}
-
-.billing-form {
-  margin-top: 20px;
-}
-
-.billing-form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 18px;
-}
-
-.billing-form-wide {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 640px) {
-  .service-order-row,
-  .orders-head {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .billing-form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .billing-form-wide {
-    grid-column: auto;
-  }
-}
-</style>
-
-<style src="../styles/subscriptions.css"></style>
+<style></style>

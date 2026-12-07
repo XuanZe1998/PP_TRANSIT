@@ -2,8 +2,11 @@
   <section class="site-section market-page">
     <div class="market-hero">
       <div class="market-hero-copy">
-        <div class="market-hero-label"><img src="/model-icons/model-gateway.png" alt="统一模型网关" /><span>统一模型目录</span></div>
-        <h1>模型广场</h1>
+        <p class="spatial-eyebrow">SPATIAL MODEL CATALOG</p>
+        <div class="market-hero-heading-row">
+          <h1>模型广场</h1>
+          <div class="market-hero-label"><img src="/model-icons/model-gateway.png" alt="统一模型网关" /><span>统一模型目录</span></div>
+        </div>
       </div>
       <div class="market-stats">
         <article><span>目录模型</span><strong>{{ loading || error ? '—' : total }}</strong></article>
