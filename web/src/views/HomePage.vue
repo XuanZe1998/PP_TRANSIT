@@ -18,6 +18,10 @@
       <div class="gateway-preview">
         <img class="gateway-network" src="/art/gateway-models.webp" fetchpriority="high"
           :alt="isEnglish ? 'One API connects GPT, Claude, Gemini, DeepSeek and Qwen' : '一个接口连接 GPT、Claude、Gemini、DeepSeek 和 Qwen'" />
+        <svg class="gateway-signals" viewBox="0 0 724 543" aria-hidden="true" focusable="false">
+          <path pathLength="1" d="M296 202 L318 202 Q331 202 337 191 L386 96 Q392 84 405 85 L451 87" />
+          <path pathLength="1" d="M279 305 L347 313 Q358 314 362 325 L369 343 Q372 352 382 354 L429 360" />
+        </svg>
       </div>
     </section>
   </div>
