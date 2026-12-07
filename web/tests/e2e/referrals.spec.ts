@@ -145,8 +145,9 @@ test('a delayed response cannot authorize a rule edited during preview', async (
 
 test('subscription cards hide referral copy and align single-line prices', async ({ page }) => {
   await prepare(page, false)
+  const imageUrl = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="navy"/></svg>')
   await page.route('**/service-orders/catalog?**', route => route.fulfill({ json: { total: 2, page: 1, size: 10, items: [
-    { id: 1, name: 'Custom subscription', description: '短说明', orderEnabled: true, priceCents: 125000, serviceFeeCents: 0, amountCents: 125000, currency: 'CNY',
+    { id: 1, name: 'Custom subscription', imageUrl, description: '短说明', orderEnabled: true, priceCents: 125000, serviceFeeCents: 0, amountCents: 125000, currency: 'CNY',
       referralOffer: { mode: 'FIXED', fixed_cents: 500, rate_bps: 0, display_text: '专属奖励 <b>5元</b>\n到账以订单为准' } },
     { id: 2, name: 'Default subscription', description: '较长的服务说明，包含订阅使用方式、有效期和注意事项。'.repeat(8), orderEnabled: true, redemptionConfigured: true, priceCents: 125000, serviceFeeCents: 0, amountCents: 125000, currency: 'CNY',
       referralOffer: { mode: 'FIXED', fixed_cents: 500, rate_bps: 0, display_text: '' } }
@@ -157,6 +158,11 @@ test('subscription cards hide referral copy and align single-line prices', async
     await expect(page.locator('.service-card')).toHaveCount(2)
     await expect(page.locator('.service-card')).not.toContainText(['专属奖励', '每份最高返'])
     await expect(page.locator('.service-referral-copy')).toHaveCount(0)
+    const picturedCard = page.locator('.service-card').first()
+    await picturedCard.locator('img').evaluate((img: HTMLImageElement) => img.decode())
+    const gap = await picturedCard.evaluate(card => card.querySelector('h3')!.getBoundingClientRect().top
+      - card.querySelector('img')!.getBoundingClientRect().bottom)
+    expect(gap).toBeGreaterThan(0)
     const cards = await page.locator('.service-card').evaluateAll(elements => elements.map(card => {
       const price = card.querySelector('.card-price')!
       const total = price.querySelector('strong')!

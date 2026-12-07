@@ -260,7 +260,10 @@ body:has(.other-services-page.showroom-shell) {
 
 .card-media {
   display: grid;
-  height: clamp(82px, 7vw, 108px);
+  aspect-ratio: 16 / 9;
+  flex: none;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
   place-items: center;
   background: var(--sh-media);
   border-bottom: 1px solid var(--sh-line);
@@ -274,9 +277,10 @@ body:has(.other-services-page.showroom-shell) {
 }
 
 .card-media img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .card-body {
