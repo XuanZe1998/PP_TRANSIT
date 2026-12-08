@@ -577,12 +577,6 @@ public class ServiceOrderService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Order receipt number is invalid");
         }
         requiredSnapshotText(order.getBillingName(), "billing name");
-        requiredSnapshotText(order.getBillingAddressLine1(), "billing address");
-        requiredSnapshotText(order.getBillingDistrict(), "billing district");
-        requiredSnapshotText(order.getBillingCity(), "billing city");
-        requiredSnapshotText(order.getBillingProvince(), "billing province");
-        requiredSnapshotText(order.getBillingPostalCode(), "billing postal code");
-        requiredSnapshotText(order.getBillingCountry(), "billing country");
         String email = requiredSnapshotText(order.getContactEmail(), "billing email");
         if (!EMAIL_PATTERN.matcher(email).matches()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Order billing email is invalid");

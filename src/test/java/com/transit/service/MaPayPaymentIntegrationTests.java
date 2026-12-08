@@ -30,7 +30,14 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest(properties = "payment.local-test-mode=true")
+@SpringBootTest(properties = {
+        "payment.local-test-mode=true",
+        "payment.documents.merchant.legal-name=Test Merchant",
+        "payment.documents.merchant.address-line-1=Test Street",
+        "payment.documents.merchant.address-line-2=Test City",
+        "payment.documents.merchant.country=China",
+        "payment.documents.merchant.contact-email=billing@example.com"
+})
 @Transactional
 class MaPayPaymentIntegrationTests {
     @Autowired RechargeOrderService rechargeOrderService;
@@ -46,7 +53,7 @@ class MaPayPaymentIntegrationTests {
     @Autowired MaPayLegacyPaymentMigration legacyMigration;
 
     @Test
-    void serviceOrderAcceptsMissingAddressAndStillValidatesProvidedPostalCode() {
+    void serviceOrderAcceptsMissingAddressAndStillValidatesProvidedPostalCode() throws Exception {
         User user = verifiedUser();
         OtherService product = automaticService("Optional address");
         commerceService.importInventory(product.getId(), "OPTIONAL-ADDRESS-CARD");
@@ -61,6 +68,15 @@ class MaPayPaymentIntegrationTests {
         assertThat(stored.getBillingProvince()).isEmpty();
         assertThat(stored.getBillingCity()).isEmpty();
         assertThat(stored.getBillingDistrict()).isEmpty();
+        var intent = paymentIntentService.getByBusiness(PaymentBusinessSettlementService.SERVICE_ORDER, created.getId());
+        paymentIntentService.receiveNotification(callback(intent, "MAPAY-OPTIONAL-ADDRESS"));
+        var attachments = orderService.emailDocuments(user, created.getId());
+        for (byte[] bytes : new byte[][] { orderService.buildInvoiceDownload(user, created.getId()),
+                orderService.buildReceiptDownload(user, created.getId()), attachments[0], attachments[1] }) {
+            try (var pdf = org.apache.pdfbox.Loader.loadPDF(bytes)) {
+                assertThat(pdf.getNumberOfPages()).isEqualTo(1);
+            }
+        }
         commerceService.importInventory(product.getId(), "OPTIONAL-ADDRESS-SECOND");
         request.setBillingCountry("China"); request.setBillingPostalCode("invalid");
         assertThatThrownBy(() -> orderService.createOrder(user, request))

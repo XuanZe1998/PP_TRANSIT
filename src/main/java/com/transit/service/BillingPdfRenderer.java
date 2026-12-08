@@ -124,12 +124,18 @@ final class BillingPdfRenderer {
         text(content, fonts.bold(), "Bill to", x, 641, 10);
         fittedText(content, fontFor(fonts, data.billingName()), data.billingName(), x, 625, 9.5f, 330);
         fittedText(content, fontFor(fonts, data.billingAddressLine1()), data.billingAddressLine1(), x, 609, 9.5f, 330);
-        String districtAndCity = java.util.Objects.toString(data.billingDistrict(), "") + ", " + java.util.Objects.toString(data.billingCity(), "");
+        String districtAndCity = joinAddressParts(", ", data.billingDistrict(), data.billingCity());
         fittedText(content, fontFor(fonts, districtAndCity), districtAndCity, x, 593, 9.5f, 330);
-        String provinceAndPostalCode = java.util.Objects.toString(data.billingProvince(), "") + " " + java.util.Objects.toString(data.billingPostalCode(), "");
+        String provinceAndPostalCode = joinAddressParts(" ", data.billingProvince(), data.billingPostalCode());
         fittedText(content, fontFor(fonts, provinceAndPostalCode), provinceAndPostalCode, x, 577, 9.5f, 330);
         fittedText(content, fontFor(fonts, data.billingCountry()), data.billingCountry(), x, 561, 9.5f, 330);
         fittedText(content, fonts.regular(), data.billingEmail(), x, 545, 9.5f, 330);
+    }
+
+    private String joinAddressParts(String separator, String... parts) {
+        return java.util.Arrays.stream(parts)
+                .filter(part -> part != null && !part.isBlank())
+                .collect(java.util.stream.Collectors.joining(separator));
     }
 
     private void drawInvoiceBody(PDPageContentStream content, FontSet fonts, DocumentData data) throws IOException {
